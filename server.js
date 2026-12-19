@@ -16,22 +16,70 @@ const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192 });
 
 /* ---------- contact masking ---------- */
 const BN = '০১২৩৪৫৬৭৮৯';
-function maskContacts(text) {
+// Normalize emoji / decorative digits to plain digits so they can be masked:
+// keycap 0️⃣1️⃣..., circled ①②, dingbat ❶❷, fullwidth ０１, superscript, 🔟 etc.
+const EMOJI_DIGITS = {
+  '⓪':'0','①':'1','②':'2','③':'3','④':'4','⑤':'5','⑥':'6','⑦':'7','⑧':'8','⑨':'9',
+  '⓿':'0','❶':'1','❷':'2','❸':'3','❹':'4','❺':'5','❻':'6','❼':'7','❽':'8','❾':'9','❿':'10',
+  '➀':'1','➁':'2','➂':'3','➃':'4','➄':'5','➅':'6','➆':'7','➇':'8','➈':'9','➉':'10',
+  '⓵':'1','⓶':'2','⓷':'3','⓸':'4','⓹':'5','⓺':'6','⓻':'7','⓼':'8','⓽':'9','⓾':'10',
+  '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9',
+  '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9',
+  '🔟':'10','🄀':'0',
+};
+function normalizeDigits(text) {
   let t = String(text);
+  // keycap sequences: digit + variation selector + combining enclosing keycap
+  t = t.replace(/([0-9#*])\uFE0F?\u20E3/g, '$1');
+  t = t.replace(/[\uFE0F\u20E3]/g, '');
+  // fullwidth digits
+  t = t.replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xFF10));
+  // circled numbers ⑩-⑳ etc.
+  t = t.replace(/[⑩-⑳]/g, (c) => String(c.charCodeAt(0) - 0x2469 + 10));
+  for (const [k, v] of Object.entries(EMOJI_DIGITS)) t = t.split(k).join(v);
+  return t;
+}
+// Spelled-out digits (English / Banglish / Bengali), used for long sequences
+const SPELLED_DIGITS = {
+  zero:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9',
+  shunno:'0', ek:'1', dui:'2', tin:'3', char:'4', panch:'5', pach:'5', choy:'6', sat:'7', aat:'8', at:'8', noy:'9',
+  'শূন্য':'0', 'এক':'1', 'দুই':'2', 'তিন':'3', 'চার':'4', 'পাঁচ':'5', 'ছয়':'6', 'সাত':'7', 'আট':'8', 'নয়':'9',
+};
+function spelledDigitCount(text) {
+  const tokens = String(text).toLowerCase().split(/[^a-z\u0980-\u09FF]+/).filter(Boolean);
+  return tokens.filter((w) => w in SPELLED_DIGITS).length;
+}
+function extractDigits(text) {
+  const t = normalizeDigits(text);
+  let d = '';
+  for (const ch of t) {
+    if (ch >= '0' && ch <= '9') d += ch;
+    else if (BN.includes(ch)) d += String(BN.indexOf(ch));
+  }
+  return d;
+}
+function maskContacts(text) {
+  let t = normalizeDigits(text);
   // emails
   t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[hidden]');
   // urls (http, www, bare domains with common tlds)
   t = t.replace(/\b(?:https?:\/\/|www\.)[^\s]+/gi, '[hidden]');
   t = t.replace(/\b[a-z0-9-]+\.(?:com|net|org|io|me|bd|info|xyz|site|online|app|dev|co|tv|gg|link|page)\b[^\s]*/gi, '[hidden]');
   // social handles / messenger apps with handle
-  t = t.replace(/\b(?:whatsapp|telegram|imo|messenger|facebook|instagram|snapchat|viber|signal)\s*[:@]?\s*@?[A-Za-z0-9._-]{3,}/gi, '[hidden]');
+  t = t.replace(/\b(?:whatsapp|telegram|imo|messenger|facebook|instagram|snapchat|viber|signal|bkash|nagad|rocket|upay)\s*[:@]?\s*@?[A-Za-z0-9._-]{3,}/gi, '[hidden]');
   t = t.replace(/(^|\s)@[A-Za-z0-9._]{3,}/g, '$1[hidden]');
+  // username-like tokens: word.word or word_word (hhff.bhyf, fyih_kkgc),
+  // single token, letters on both sides of . or _, total length >= 5.
+  // Normal punctuation ("Mr. Smith", "3.5", "e.g.") has spaces/short parts, untouched.
+  t = t.replace(/\b[A-Za-z][A-Za-z0-9]{1,}(?:[._][A-Za-z0-9]+)+\b/g, (m) => (m.length >= 5 ? '[hidden]' : m));
+  // spelled-out digit sequences: 7+ digit words in a row
+  const spelledWords = Object.keys(SPELLED_DIGITS).join('|');
+  t = t.replace(new RegExp(`\\b(?:${spelledWords})(?:[\\s,\\-]+(?:${spelledWords})){6,}\\b`, 'gi'), '[hidden]');
   // phone-like: sequences of digits (EN or BN) with spaces/dashes/dots, 7+ digits total
   t = t.replace(new RegExp(`[+${BN}0-9][${BN}0-9\\s.\\-()]{5,}[${BN}0-9]`, 'g'), (m) => {
     const digits = m.replace(/[^0-9০-৯]/g, '');
     return digits.length >= 7 ? '[hidden]' : m;
   });
-  // spelled-out-ish long digit runs already covered; bkash/nagad word + number handled by phone rule
   return t;
 }
 
@@ -48,21 +96,27 @@ const PROFANITY_STEMS = [
   // Banglish vulgar / sexual slang
   'chud', 'chudi', 'choda', 'chod', 'magi', 'randi', 'khanki', 'bainchod',
   'benchod', 'banchod', 'madarchod', 'putki', 'dhon', 'nunu', 'hoga',
-  'bhoda', 'voda', 'laura', 'leura', 'chutmarani',
+  'bhoda', 'voda', 'laura', 'leura', 'chutmarani', 'sona', 'chusa', 'chosha',
+  'chus', 'chos', 'gandu', 'harami', 'haramjada', 'kutta', 'kutte', 'shuor',
+  'shuyor', 'bal', 'khankir', 'magir', 'randir', 'chodna', 'chudna', 'chudir',
+  'magibaj', 'lund', 'lauda', 'bhosda', 'chut', 'choot', 'gaand', 'gand',
+  'bainchot', 'madarchot', 'khankimagi',
 ];
 // Bengali-script vulgar stems (substring match; these are specific enough
 // not to hit normal Bengali words).
 const PROFANITY_BN = [
   'চুদ', 'চোদ', 'মাগী', 'রেন্ডি', 'খানকি', 'বাইনচোদ', 'মাদারচোদ', 'পুটকি',
   'ধোন', 'নুনু', 'হোগা', 'গুদ', 'ভোদা', 'ল্যাওড়া', 'চুতমারানি', 'হারামি',
-  'শুয়োরের বাচ্চা', 'কুত্তার বাচ্চা',
+  'শুয়োরের বাচ্চা', 'কুত্তার বাচ্চা', 'সোনা', 'চোষা', 'চুষ', 'গাণ্ডু', 'কুত্তা',
+  'শুয়োর', 'বাল', 'মাগি', 'খানকির', 'মাগীর', 'চুদি', 'চোদা', 'গাঁড়', 'চুত',
+  'হারামজাদা', 'ল্যাওড়া', 'ভোদা',
 ];
 const LEET = { a: 'a@4', e: 'e3', i: 'i1!|', o: 'o0', s: 's$5', t: 't7', l: 'l1', g: 'g9', b: 'b8', u: 'uv', c: 'ck', k: 'kc' };
 function stemPattern(stem) {
-  return stem.split('').map((ch) => `[${LEET[ch] || ch}]+`).join('[^a-z0-9]{0,2}');
+  return stem.split('').map((ch, i, a) => `[${LEET[ch] || ch}]${i < a.length - 1 ? '+' : ''}`).join('[^a-z0-9]{0,2}');
 }
 const PROFANITY_RE = new RegExp(
-  `(?<![a-z0-9])(${PROFANITY_STEMS.map(stemPattern).join('|')})(?:s|es|ing|ed|er|ers|y)?(?![a-z0-9])`,
+  `(?<![a-z0-9])(${PROFANITY_STEMS.map(stemPattern).join('|')})(?:s|es|ing|ed|er|ers|y|ir|er|gula|gulo|ra|der|ta|ti)?(?![a-z0-9])`,
   'gi'
 );
 const PROFANITY_PHRASES = [
@@ -78,6 +132,37 @@ function maskProfanity(text) {
   return t;
 }
 function maskText(text) { return maskProfanity(maskContacts(text)); }
+
+
+/* Split-number guard: digits sent across several messages in one chat
+   (e.g. 4 digits, then 6, then 1) are accumulated per sender for 2 minutes.
+   Once the cumulative sequence reaches 7+ digits, digit chunks in the
+   current (and following, within window) messages are masked. */
+const DIGIT_WINDOW_MS = 120000;
+function guardSplitDigits(client, rawText, maskedText) {
+  const now = Date.now();
+  client.digitLog = (client.digitLog || []).filter((e) => now - e.t < DIGIT_WINDOW_MS);
+  const digits = extractDigits(rawText);
+  const spelled = spelledDigitCount(rawText);
+  const count = digits.length + spelled;
+  const letters = (normalizeDigits(rawText).match(/[A-Za-z\u0980-\u09FF]/g) || []).length;
+  const digitDominant = count >= 3 && letters <= count;
+  if (!digitDominant) {
+    // after a split-number block, mask even single trailing digits (4+6+1)
+    if (count && client.digitBlockedUntil && now < client.digitBlockedUntil) {
+      return { text: maskedText.replace(new RegExp(`[${BN}0-9]+`, 'g'), '[hidden]'), blocked: true };
+    }
+    return { text: maskedText, blocked: false };
+  }
+  const prior = client.digitLog.reduce((a, e) => a + e.count, 0);
+  client.digitLog.push({ t: now, count });
+  if (prior + count >= 7 && prior >= 3) {
+    client.digitBlockedUntil = now + DIGIT_WINDOW_MS;
+    let t = maskedText.replace(new RegExp(`[+${BN}0-9][${BN}0-9\\s.\\-()]*[${BN}0-9]|[${BN}0-9]+`, 'g'), '[hidden]');
+    return { text: t, blocked: true };
+  }
+  return { text: maskedText, blocked: false };
+}
 
 /* ---------- state (in-memory only) ---------- */
 const clients = new Set();
@@ -136,7 +221,7 @@ function tryMatch(client) {
 function pair(a, b) {
   a.partner = b; b.partner = a;
   a.state = b.state = 'chatting';
-  a.history = []; b.history = [];
+  a.history = []; b.history = []; a.digitLog = []; b.digitLog = []; a.digitBlockedUntil = 0; b.digitBlockedUntil = 0;
   const shared = a.interests.filter((i) => b.interests.includes(i));
   const sameCampus = !!(a.campus && b.campus && a.campus === b.campus);
   send(a.ws, { type: 'matched', shared, sameCampus });
@@ -187,7 +272,7 @@ wss.on('connection', (ws, req) => {
   const client = {
     id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h,
     state: 'idle', partner: null, intent: '', mood: '', campus: '', interests: [],
-    blocked: new Set(), history: [], msgTimes: [], queuedAt: 0, fallbackTimer: null, alive: true,
+    blocked: new Set(), history: [], msgTimes: [], digitLog: [], queuedAt: 0, fallbackTimer: null, alive: true,
   };
   clients.add(client);
   send(ws, { type: 'welcome', online: onlineCount() });
@@ -225,7 +310,9 @@ wss.on('connection', (ws, req) => {
         client.msgTimes.push(now);
         let text = typeof m.text === 'string' ? m.text.trim().slice(0, 1000) : '';
         if (!text) return;
-        text = maskText(text);
+        const guarded = guardSplitDigits(client, text, maskText(text));
+        text = guarded.text;
+        if (guarded.blocked) send(ws, { type: 'error', message: 'Sharing phone numbers or contact details is not allowed.' });
         const quote = typeof m.quote === 'string' ? maskText(m.quote.slice(0, 200)) : '';
         client.history.push(text); if (client.history.length > 20) client.history.shift();
         if (client.partner) { client.partner.history.push(text); if (client.partner.history.length > 20) client.partner.history.shift(); }
@@ -294,4 +381,4 @@ setInterval(() => {
 }, 30000).unref();
 
 server.listen(PORT, () => console.log(`Strangerly listening on ${PORT}`));
-module.exports = { maskContacts, maskProfanity, maskText };
+module.exports = { maskContacts, maskProfanity, maskText, normalizeDigits, extractDigits, guardSplitDigits };
