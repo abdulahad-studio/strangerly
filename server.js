@@ -35,6 +35,50 @@ function maskContacts(text) {
   return t;
 }
 
+/* ---------- profanity / sexual-content masking ---------- */
+// English + Banglish stems. Matched as whole words only (so "class",
+// "hello", "assessment" are untouched), with common evasions handled:
+// spaced/dotted letters (s e x, s.e.x), leet (s3x, fvck via u/v), repeats (fuuuck).
+const PROFANITY_STEMS = [
+  'sex', 'sexy', 'fuck', 'pussy', 'dick', 'cock', 'penis', 'vagina', 'nipple',
+  'boob', 'tit', 'asshole', 'bitch', 'bastard', 'slut', 'whore', 'porn', 'porno',
+  'horny', 'cum', 'masturbat', 'orgasm', 'nude', 'naked', 'rape', 'rapist',
+  'anal', 'blowjob', 'handjob', 'dildo', 'condom', 'erection', 'sperm', 'milf',
+  'motherfucker', 'bullshit', 'shit', 'piss', 'cunt', 'wank', 'jerkoff',
+  // Banglish vulgar / sexual slang
+  'chud', 'chudi', 'choda', 'chod', 'magi', 'randi', 'khanki', 'bainchod',
+  'benchod', 'banchod', 'madarchod', 'putki', 'dhon', 'nunu', 'hoga',
+  'bhoda', 'voda', 'laura', 'leura', 'chutmarani',
+];
+// Bengali-script vulgar stems (substring match; these are specific enough
+// not to hit normal Bengali words).
+const PROFANITY_BN = [
+  'চুদ', 'চোদ', 'মাগী', 'রেন্ডি', 'খানকি', 'বাইনচোদ', 'মাদারচোদ', 'পুটকি',
+  'ধোন', 'নুনু', 'হোগা', 'গুদ', 'ভোদা', 'ল্যাওড়া', 'চুতমারানি', 'হারামি',
+  'শুয়োরের বাচ্চা', 'কুত্তার বাচ্চা',
+];
+const LEET = { a: 'a@4', e: 'e3', i: 'i1!|', o: 'o0', s: 's$5', t: 't7', l: 'l1', g: 'g9', b: 'b8', u: 'uv', c: 'ck', k: 'kc' };
+function stemPattern(stem) {
+  return stem.split('').map((ch) => `[${LEET[ch] || ch}]+`).join('[^a-z0-9]{0,2}');
+}
+const PROFANITY_RE = new RegExp(
+  `(?<![a-z0-9])(${PROFANITY_STEMS.map(stemPattern).join('|')})(?:s|es|ing|ed|er|ers|y)?(?![a-z0-9])`,
+  'gi'
+);
+const PROFANITY_PHRASES = [
+  /\bsend\s+(?:me\s+)?nudes?\b/gi,
+  /\bkill\s+yourself\b/gi,
+  /\bkys\b/gi,
+];
+function maskProfanity(text) {
+  let t = String(text);
+  for (const re of PROFANITY_PHRASES) t = t.replace(re, '•••');
+  t = t.replace(PROFANITY_RE, '•••');
+  for (const w of PROFANITY_BN) t = t.split(w).join('•••');
+  return t;
+}
+function maskText(text) { return maskProfanity(maskContacts(text)); }
+
 /* ---------- state (in-memory only) ---------- */
 const clients = new Set();
 let queue = []; // waiting clients
@@ -128,10 +172,10 @@ function sanitizeGame(p) {
   if (!p || typeof p !== 'object' || !GAME_KINDS.has(p.kind)) return null;
   const out = { kind: p.kind };
   if (['story', 'match', 'quiz'].includes(p.game)) out.game = p.game;
-  if (p.story && typeof p.story === 'object') out.story = { title: String(p.story.title || '').slice(0, 80), opening: maskContacts(String(p.story.opening || '').slice(0, 300)) };
-  if (Array.isArray(p.pairs)) out.pairs = p.pairs.slice(0, 5).map((x) => Array.isArray(x) ? x.slice(0, 2).map((y) => String(y).slice(0, 60)) : []);
+  if (p.story && typeof p.story === 'object') out.story = { title: maskText(String(p.story.title || '').slice(0, 80)), opening: maskText(String(p.story.opening || '').slice(0, 300)) };
+  if (Array.isArray(p.pairs)) out.pairs = p.pairs.slice(0, 5).map((x) => Array.isArray(x) ? x.slice(0, 2).map((y) => maskText(String(y).slice(0, 60))) : []);
   if (Array.isArray(p.qids)) out.qids = p.qids.filter((x) => Number.isInteger(x) && x >= 0 && x < 1000).slice(0, 5);
-  if (typeof p.text === 'string') out.text = maskContacts(p.text.trim().slice(0, 220));
+  if (typeof p.text === 'string') out.text = maskText(p.text.trim().slice(0, 220));
   if (Number.isInteger(p.round) && p.round >= 0 && p.round < 10) out.round = p.round;
   if (Number.isInteger(p.choice) && p.choice >= 0 && p.choice < 10) out.choice = p.choice;
   return out;
@@ -181,8 +225,8 @@ wss.on('connection', (ws, req) => {
         client.msgTimes.push(now);
         let text = typeof m.text === 'string' ? m.text.trim().slice(0, 1000) : '';
         if (!text) return;
-        text = maskContacts(text);
-        const quote = typeof m.quote === 'string' ? maskContacts(m.quote.slice(0, 200)) : '';
+        text = maskText(text);
+        const quote = typeof m.quote === 'string' ? maskText(m.quote.slice(0, 200)) : '';
         client.history.push(text); if (client.history.length > 20) client.history.shift();
         if (client.partner) { client.partner.history.push(text); if (client.partner.history.length > 20) client.partner.history.shift(); }
         send(client.partner.ws, { type: 'message', text, quote: quote || undefined, id: m.id });
@@ -250,4 +294,4 @@ setInterval(() => {
 }, 30000).unref();
 
 server.listen(PORT, () => console.log(`Strangerly listening on ${PORT}`));
-module.exports = { maskContacts };
+module.exports = { maskContacts, maskProfanity, maskText };
