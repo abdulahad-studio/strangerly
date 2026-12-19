@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strangerly — Anonymous Stranger Chat</title>
+<meta name="description" content="Talk to a random stranger anonymously. No names, no judgment. Leave anytime.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0f14;--card:#131a22;--line:#22303d;--text:#eef4f8;--muted:#93a7b8;--accent:#2dd4bf;--accent2:#0ea5a4;--danger:#fb7185}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;display:flex;flex-direction:column}
+header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.logo{font-size:22px;font-weight:800;letter-spacing:.3px}.logo span{color:var(--accent)}
+.online{font-size:13px;color:var(--muted)}.online b{color:var(--accent)}
+main{flex:1;display:flex;flex-direction:column;max-width:640px;width:100%;margin:0 auto;padding:20px}
+#home{text-align:center;padding-top:6vh}
+h1{font-size:34px;line-height:1.15;margin-bottom:12px}
+.sub{color:var(--muted);font-size:16px;line-height:1.5;margin-bottom:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);color:#04211d;border-color:var(--accent);font-weight:700}
+.label{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
+.age{display:flex;gap:10px;justify-content:center;align-items:center;color:var(--muted);font-size:14px;margin:20px 0}
+.age input{width:20px;height:20px;accent-color:var(--accent2)}
+#start{width:100%;padding:18px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#03211d;font-size:19px;font-weight:800;cursor:pointer}
+#start:disabled{opacity:.45}
+.note{margin-top:16px;color:var(--muted);font-size:13px;line-height:1.6}
+#chat{display:none;flex:1;flex-direction:column;min-height:0}
+#status{text-align:center;color:var(--muted);font-size:14px;padding:8px}
+#msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 2px;min-height:200px}
+.msg{max-width:82%;padding:11px 14px;border-radius:18px;line-height:1.45;font-size:16px;word-break:break-word;position:relative;cursor:pointer}
+.me{align-self:flex-end;background:var(--accent2);color:#fff;border-bottom-right-radius:6px}
+.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.sys{align-self:center;color:var(--muted);font-size:13px;background:none;cursor:default;text-align:center}
+.quote{display:block;font-size:13px;opacity:.75;border-left:3px solid currentColor;padding-left:8px;margin-bottom:6px}
+.react{position:absolute;bottom:-10px;right:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 6px;font-size:13px}
+#typing{color:var(--muted);font-size:13px;min-height:18px;padding:0 4px}
+#quoteBar{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px;color:var(--muted)}
+#quoteBar button{float:right;background:none;border:0;color:var(--text);font-size:16px;cursor:pointer}
+.composer{display:flex;gap:8px;padding-top:8px}
+#input{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px;font-size:16px;outline:none}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:0 16px;font-size:15px;cursor:pointer}
+.btn.primary{background:var(--accent);color:#04211d;border-color:var(--accent);font-weight:800}
+.toolbar{display:flex;gap:8px;padding:10px 0}
+.toolbar .btn{flex:1;padding:12px}
+.menu{display:none;flex-direction:column;gap:8px;padding-bottom:10px}
+.menu.open{display:flex}
+.menu .btn{padding:13px;text-align:left}
+.menu .danger{color:var(--danger)}
+footer{padding:14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center;z-index:5}
+.sheet.open{display:flex}
+.sheetBox{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:20px}
+.sheetBox h3{margin-bottom:14px}
+.reactRow{display:flex;gap:6px;justify-content:space-between;margin-bottom:14px}
+.reactRow button{font-size:26px;background:none;border:0;cursor:pointer;padding:6px}
+.sheetBox .btn{width:100%;padding:14px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><div class="logo">Stranger<span>ly</span></div><div class="online"><b id="online">–</b> online</div></header>
+<main>
+  <section id="home">
+    <h1>Talk to a stranger.<br>Be yourself.</h1>
+    <p class="sub">No names · No judgment · Leave anytime</p>
+    <div class="label">I am here to</div>
+    <div class="chips" id="intents">
+      <button class="chip" data-v="listen">Just listen</button>
+      <button class="chip" data-v="vent">Vent</button>
+      <button class="chip" data-v="adda">Light adda</button>
+      <button class="chip" data-v="deep">Deep talk</button>
+    </div>
+    <div class="label">Interests (optional)</div>
+    <div class="chips" id="interests">
+      <button class="chip" data-v="music">Music</button>
+      <button class="chip" data-v="football">Football</button>
+      <button class="chip" data-v="tech">Tech</button>
+      <button class="chip" data-v="movies">Movies</button>
+      <button class="chip" data-v="study">Study</button>
+      <button class="chip" data-v="life">Life</button>
+    </div>
+    <label class="age"><input type="checkbox" id="age"> I confirm I am 18 or older</label>
+    <button id="start" disabled>Start chatting</button>
+    <p class="note">Anonymous text chat. Phone numbers, links and social handles are hidden automatically. Never share personal information. You can report or block anytime.</p>
+  </section>
+
+  <section id="chat">
+    <div id="status">Finding someone…</div>
+    <div id="msgs"></div>
+    <div id="typing"></div>
+    <div id="quoteBar"><button id="quoteCancel">✕</button><span id="quoteText"></span></div>
+    <div class="composer">
+      <input id="input" placeholder="Type a message…" maxlength="1000" autocomplete="off">
+      <button class="btn primary" id="send">Send</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="next">Next stranger</button>
+      <button class="btn" id="menuBtn">•••</button>
+      <button class="btn" id="end">End</button>
+    </div>
+    <div class="menu" id="menu">
+      <button class="btn danger" id="report">Report &amp; block</button>
+      <button class="btn" id="block">Block &amp; find new</button>
+    </div>
+  </section>
+</main>
+<footer>Made by Abdul Ahad</footer>
+
+<div class="sheet" id="sheet"><div class="sheetBox">
+  <h3>React or reply</h3>
+  <div class="reactRow" id="reactRow"></div>
+  <button class="btn" id="quoteBtn">Quote reply</button>
+  <button class="btn" id="sheetClose">Cancel</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let ws,intent='',interests=new Set(),matched=false,quote='',selected=null,msgSeq=0,typingTimer;
+document.querySelectorAll('#intents .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#intents .chip').forEach(x=>x.classList.remove('on'));if(intent===c.dataset.v){intent=''}else{intent=c.dataset.v;c.classList.add('on')}});
+document.querySelectorAll('#interests .chip').forEach(c=>c.onclick=()=>{c.classList.toggle('on');c.classList.contains('on')?interests.add(c.dataset.v):interests.delete(c.dataset.v)});
+$('age').onchange=e=>$('start').disabled=!e.target.checked;
+function connect(cb){
+  if(ws&&ws.readyState===1)return cb();
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  ws.onopen=cb;
+  ws.onmessage=e=>handle(JSON.parse(e.data));
+  ws.onclose=()=>{if(matched)sys('Connection lost. Tap Next stranger to reconnect.');matched=false};
+}
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+$('start').onclick=()=>{$('home').style.display='none';$('chat').style.display='flex';connect(find)};
+function find(){matched=false;$('msgs').innerHTML='';$('status').textContent='Finding someone…';send({type:'find',intent,interests:[...interests]})}
+function sys(t){const d=document.createElement('div');d.className='msg sys';d.textContent=t;$('msgs').appendChild(d);scroll()}
+function scroll(){$('msgs').scrollTop=$('msgs').scrollHeight}
+function bubble(text,who,quoteText,id){
+  const d=document.createElement('div');d.className='msg '+who;d.dataset.id=id||'';
+  if(quoteText){const q=document.createElement('span');q.className='quote';q.textContent=quoteText;d.appendChild(q)}
+  d.appendChild(document.createTextNode(text));
+  d.onclick=()=>{selected={el:d,text,id};$('sheet').classList.add('open')};
+  $('msgs').appendChild(d);scroll();return d;
+}
+function handle(m){
+  if(m.type==='online'||m.type==='welcome')$('online').textContent=m.count??m.online;
+  if(m.type==='queued'){$('status').textContent='Finding someone… ('+(m.online||'')+' online)'}
+  if(m.type==='matched'){matched=true;$('status').textContent='Connected to a stranger. Say hello!';sys('You are now chatting with a stranger. Be kind.')}
+  if(m.type==='message'){$('typing').textContent='';bubble(m.text,'them',m.quote,m.id)}
+  if(m.type==='sent'){/* server masked echo could update bubble; keep simple */}
+  if(m.type==='typing')$('typing').textContent=m.typing?'Stranger is typing…':'';
+  if(m.type==='reaction'){const el=document.querySelector(`[data-id="${m.id}"]`);if(el){let r=el.querySelector('.react');if(!r){r=document.createElement('span');r.className='react';el.appendChild(r)}r.textContent=m.emoji}}
+  if(m.type==='partner-left'){matched=false;$('status').textContent='Stranger left.';sys('Stranger left the chat.');setTimeout(()=>{if($('chat').style.display!=='none')find()},1200)}
+  if(m.type==='reported')sys('Reported. Thank you — finding someone new…');
+  if(m.type==='error')sys(m.message);
+}
+function doSend(){
+  const t=$('input').value.trim();if(!t||!matched)return;
+  const id='m'+(++msgSeq);
+  bubble(t,'me',quote,id);send({type:'message',text:t,quote,id});
+  $('input').value='';quote='';$('quoteBar').style.display='none';send({type:'typing',typing:false});
+}
+$('send').onclick=doSend;
+$('input').addEventListener('keydown',e=>{if(e.key==='Enter')doSend()});
+$('input').addEventListener('input',()=>{send({type:'typing',typing:true});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:'typing',typing:false}),1500)});
+$('next').onclick=()=>connect(()=>{send({type:'next'});$('msgs').innerHTML='';$('status').textContent='Finding someone…'});
+$('end').onclick=()=>{send({type:'stop'});matched=false;$('chat').style.display='none';$('home').style.display='block'};
+$('menuBtn').onclick=()=>$('menu').classList.toggle('open');
+$('report').onclick=()=>{send({type:'report',reason:'user report'});$('menu').classList.remove('open');$('msgs').innerHTML=''};
+$('block').onclick=()=>{send({type:'block'});$('menu').classList.remove('open');$('msgs').innerHTML=''};
+$('quoteCancel').onclick=()=>{quote='';$('quoteBar').style.display='none'};
+['❤️','😂','😮','😢','👍','🔥'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{if(selected){let r=selected.el.querySelector('.react');if(!r){r=document.createElement('span');r.className='react';selected.el.appendChild(r)}r.textContent=e;send({type:'reaction',emoji:e,id:selected.id})}$('sheet').classList.remove('open')};$('reactRow').appendChild(b)});
+$('quoteBtn').onclick=()=>{if(selected){quote=selected.text;$('quoteText').textContent='Replying to: '+quote;$('quoteBar').style.display='block';$('input').focus()}$('sheet').classList.remove('open')};
+$('sheetClose').onclick=()=>$('sheet').classList.remove('open');
+connect(()=>{});
+</script>
+</body>
+</html>
