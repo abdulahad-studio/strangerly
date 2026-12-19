@@ -71,6 +71,8 @@ function score(a, b) {
   if (a.intent === 'vent' && b.intent === 'listen') s += 3;
   const shared = a.interests.filter((i) => b.interests.includes(i)).length;
   s += shared;
+  if (a.mood && b.mood && a.mood === b.mood) s += 2;
+  if (a.campus && b.campus && a.campus === b.campus) s += 4;
   return s;
 }
 function tryMatch(client) {
@@ -91,8 +93,10 @@ function pair(a, b) {
   a.partner = b; b.partner = a;
   a.state = b.state = 'chatting';
   a.history = []; b.history = [];
-  send(a.ws, { type: 'matched' });
-  send(b.ws, { type: 'matched' });
+  const shared = a.interests.filter((i) => b.interests.includes(i));
+  const sameCampus = !!(a.campus && b.campus && a.campus === b.campus);
+  send(a.ws, { type: 'matched', shared, sameCampus });
+  send(b.ws, { type: 'matched', shared, sameCampus });
 }
 function enqueue(client) {
   client.state = 'queued'; client.queuedAt = Date.now(); client.partner = null;
@@ -112,13 +116,33 @@ function leavePartner(client, notifyType) {
   }
 }
 
+function applyPrefs(client, m) {
+  if (!m || typeof m !== 'object') return;
+  if (typeof m.intent === 'string') client.intent = ['listen', 'vent', 'adda', 'deep'].includes(m.intent) ? m.intent : '';
+  if (typeof m.mood === 'string') client.mood = ['sad', 'chat', 'english', 'probashi', 'culture'].includes(m.mood) ? m.mood : '';
+  if (Array.isArray(m.interests)) client.interests = m.interests.filter((x) => typeof x === 'string' && x.length <= 20).slice(0, 5);
+  if (typeof m.campus === 'string') client.campus = m.campus.trim().toLowerCase().slice(0, 60);
+}
+const GAME_KINDS = new Set(['invite', 'accept', 'decline', 'story-line', 'match-choice', 'quiz-answer']);
+function sanitizeGame(p) {
+  if (!p || typeof p !== 'object' || !GAME_KINDS.has(p.kind)) return null;
+  const out = { kind: p.kind };
+  if (['story', 'match', 'quiz'].includes(p.game)) out.game = p.game;
+  if (p.story && typeof p.story === 'object') out.story = { title: String(p.story.title || '').slice(0, 80), opening: maskContacts(String(p.story.opening || '').slice(0, 300)) };
+  if (Array.isArray(p.pairs)) out.pairs = p.pairs.slice(0, 5).map((x) => Array.isArray(x) ? x.slice(0, 2).map((y) => String(y).slice(0, 60)) : []);
+  if (Array.isArray(p.qids)) out.qids = p.qids.filter((x) => Number.isInteger(x) && x >= 0 && x < 1000).slice(0, 5);
+  if (typeof p.text === 'string') out.text = maskContacts(p.text.trim().slice(0, 220));
+  if (Number.isInteger(p.round) && p.round >= 0 && p.round < 10) out.round = p.round;
+  if (Number.isInteger(p.choice) && p.choice >= 0 && p.choice < 10) out.choice = p.choice;
+  return out;
+}
 wss.on('connection', (ws, req) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const h = hashIp(ip);
   if (!ipAllowed(h)) { send(ws, { type: 'error', message: 'Too many connections. Please wait a few minutes.' }); ws.close(1013, 'rate limit'); return; }
   const client = {
     id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h,
-    state: 'idle', partner: null, intent: '', interests: [],
+    state: 'idle', partner: null, intent: '', mood: '', campus: '', interests: [],
     blocked: new Set(), history: [], msgTimes: [], queuedAt: 0, fallbackTimer: null, alive: true,
   };
   clients.add(client);
@@ -132,14 +156,14 @@ wss.on('connection', (ws, req) => {
     switch (m.type) {
       case 'find': {
         if (client.state === 'chatting') leavePartner(client, 'partner-left');
-        client.intent = ['listen', 'vent', 'adda', 'deep'].includes(m.intent) ? m.intent : '';
-        client.interests = Array.isArray(m.interests) ? m.interests.filter((x) => typeof x === 'string').slice(0, 5) : [];
+        applyPrefs(client, m);
         enqueue(client);
         break;
       }
       case 'next': {
         queue = queue.filter((c) => c !== client);
         leavePartner(client, 'partner-left');
+        applyPrefs(client, m);
         enqueue(client);
         break;
       }
@@ -172,6 +196,20 @@ wss.on('connection', (ws, req) => {
       case 'reaction': {
         if (client.partner && typeof m.emoji === 'string' && m.emoji.length <= 8)
           send(client.partner.ws, { type: 'reaction', emoji: m.emoji, id: m.id });
+        break;
+      }
+      case 'game': {
+        if (!client.partner) return;
+        const now = Date.now();
+        client.msgTimes = client.msgTimes.filter((t) => now - t < 10000);
+        if (client.msgTimes.length >= 30) return;
+        client.msgTimes.push(now);
+        const payload = sanitizeGame(m.payload);
+        if (payload) send(client.partner.ws, { type: 'game', payload });
+        break;
+      }
+      case 'kind-goodbye': {
+        if (client.partner) send(client.partner.ws, { type: 'kind-goodbye' });
         break;
       }
       case 'report': {

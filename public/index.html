@@ -1,174 +1,368 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
 <title>Strangerly — Anonymous Stranger Chat</title>
-<meta name="description" content="Talk to a random stranger anonymously. No names, no judgment. Leave anytime.">
+<meta name="description" content="Strangerly — anonymous chat with a real stranger: today's one question, 9 PM Strangerly, Story Chain, Brain Battle and the Safety Shield. Made by Abdul Ahad.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0b0f14;--card:#131a22;--line:#22303d;--text:#eef4f8;--muted:#93a7b8;--accent:#2dd4bf;--accent2:#0ea5a4;--danger:#fb7185}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;display:flex;flex-direction:column}
-header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
-.logo{font-size:22px;font-weight:800;letter-spacing:.3px}.logo span{color:var(--accent)}
-.online{font-size:13px;color:var(--muted)}.online b{color:var(--accent)}
-main{flex:1;display:flex;flex-direction:column;max-width:640px;width:100%;margin:0 auto;padding:20px}
-#home{text-align:center;padding-top:6vh}
-h1{font-size:34px;line-height:1.15;margin-bottom:12px}
-.sub{color:var(--muted);font-size:16px;line-height:1.5;margin-bottom:28px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer}
-.chip.on{background:var(--accent);color:#04211d;border-color:var(--accent);font-weight:700}
-.label{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
-.age{display:flex;gap:10px;justify-content:center;align-items:center;color:var(--muted);font-size:14px;margin:20px 0}
-.age input{width:20px;height:20px;accent-color:var(--accent2)}
-#start{width:100%;padding:18px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#03211d;font-size:19px;font-weight:800;cursor:pointer}
-#start:disabled{opacity:.45}
-.note{margin-top:16px;color:var(--muted);font-size:13px;line-height:1.6}
-#chat{display:none;flex:1;flex-direction:column;min-height:0}
-#status{text-align:center;color:var(--muted);font-size:14px;padding:8px}
-#msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 2px;min-height:200px}
-.msg{max-width:82%;padding:11px 14px;border-radius:18px;line-height:1.45;font-size:16px;word-break:break-word;position:relative;cursor:pointer}
-.me{align-self:flex-end;background:var(--accent2);color:#fff;border-bottom-right-radius:6px}
-.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
-.sys{align-self:center;color:var(--muted);font-size:13px;background:none;cursor:default;text-align:center}
-.quote{display:block;font-size:13px;opacity:.75;border-left:3px solid currentColor;padding-left:8px;margin-bottom:6px}
-.react{position:absolute;bottom:-10px;right:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 6px;font-size:13px}
-#typing{color:var(--muted);font-size:13px;min-height:18px;padding:0 4px}
-#quoteBar{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px;color:var(--muted)}
-#quoteBar button{float:right;background:none;border:0;color:var(--text);font-size:16px;cursor:pointer}
-.composer{display:flex;gap:8px;padding-top:8px}
-#input{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px;font-size:16px;outline:none}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:0 16px;font-size:15px;cursor:pointer}
-.btn.primary{background:var(--accent);color:#04211d;border-color:var(--accent);font-weight:800}
-.toolbar{display:flex;gap:8px;padding:10px 0}
-.toolbar .btn{flex:1;padding:12px}
-.menu{display:none;flex-direction:column;gap:8px;padding-bottom:10px}
-.menu.open{display:flex}
-.menu .btn{padding:13px;text-align:left}
-.menu .danger{color:var(--danger)}
-footer{padding:14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
-.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center;z-index:5}
+:root{color-scheme:dark;--bg:#05231b;--surface:#0a2f24;--text:#ecf6f0;--dim:#a7c4b5;--border:#1e4f3e;--accent:#f6b73c;--on-accent:#2a1c02;--mint:#3ecf9a;--teal:#14b8a6;--danger:#ff6b6b;--glass:rgba(16,58,45,.62);--gb:rgba(126,231,195,.16)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif;color:var(--text);min-height:100dvh;background:radial-gradient(800px 420px at 50% -10%,rgba(20,184,166,.20),transparent 60%),linear-gradient(170deg,#052a20,#04231b 55%,#03201a);background-attachment:fixed}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:2.75rem;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.985)}button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea{font:inherit;color:var(--text)}a{color:var(--mint)}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}.hidden{display:none!important}.dim{color:var(--dim)}.small{font-size:.85rem}
+.glass{background:var(--glass);border:1px solid var(--gb);backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.text-gradient{background:linear-gradient(92deg,#f6b73c,#3ecf9a 65%,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn-primary{background:linear-gradient(135deg,#f8c65c,#f59e0b);color:var(--on-accent);font-weight:800;border-radius:16px;padding:16px 22px;box-shadow:0 10px 26px rgba(245,158,11,.32);width:100%;font-size:1.08rem}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--gb);border-radius:14px;padding:12px 16px;font-weight:600;width:100%}
+.home{max-width:620px;margin:0 auto;padding:18px 16px 34px;text-align:center;position:relative}
+.online-pill{position:absolute;top:16px;right:16px;display:inline-flex;gap:7px;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--gb);font-size:.85rem;color:var(--dim);font-weight:600}
+.live-dot{width:9px;height:9px;border-radius:50%;background:var(--mint);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,207,154,.5)}100%{box-shadow:0 0 0 10px transparent}}
+h1.brand{font-size:2.7rem;margin:64px 0 4px;line-height:1.15}
+.tagline{color:var(--dim);margin:0 0 26px;font-size:1.05rem}
+.intent-label{font-weight:600;margin:0 0 12px}.intent-label span{color:var(--dim);font-weight:400}
+.mood-chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.chip{padding:10px 16px;border-radius:999px;border:1px solid var(--gb);background:rgba(255,255,255,.05);font-weight:600}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,#f8c65c,#f59e0b);color:var(--on-accent);border-color:transparent}
+.match-prefs{margin:22px 0 4px;border:1px solid var(--gb);border-radius:18px;background:rgba(255,255,255,.035);text-align:left;overflow:hidden}
+.match-prefs summary{padding:16px 18px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center}
+.match-prefs summary::-webkit-details-marker{display:none}
+.match-prefs summary::after{content:"⌄";color:var(--dim)}
+.prefs-summary{color:var(--mint);font-size:.85rem;font-weight:600;margin-left:auto}
+.prefs-body{padding:2px 16px 18px}.prefs-sec-label{font-weight:700;margin:16px 0 9px}.prefs-sec-label span{color:var(--dim);font-weight:400}
+.prefs-body .mood-chips{justify-content:flex-start}
+.inline-form{display:flex;gap:8px}.inline-form input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--gb);border-radius:13px;padding:13px}
+.inline-form button{padding:0 16px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid var(--gb);font-weight:600}
+.age-compact{display:flex;gap:12px;align-items:center;justify-content:center;margin:22px 0 14px;cursor:pointer;font-size:1rem}
+.age-compact input{width:26px;height:26px;accent-color:#f59e0b;flex:none}
+.start-big{padding:19px;font-size:1.18rem;border-radius:18px}
+.home-strip{margin:20px 0 8px;color:var(--dim)}.cd-time{color:var(--accent);font-weight:800}
+.home-strip.live .cd-time{color:var(--mint)}
+.home-footer{display:flex;gap:10px;justify-content:center;align-items:center;color:var(--dim);margin-top:10px;flex-wrap:wrap}
+.home-footer button{color:var(--mint);text-decoration:underline;min-height:44px}
+.home-credit{color:var(--dim);margin:6px 0 0}
+.screen{padding-bottom:30px}
+#screen-matching{text-align:center;padding-top:76px}
+.match-orb{position:relative;width:130px;height:130px;margin:0 auto}
+.orb{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,#7ef0c1,#14b8a6 45%,#065f46 90%);box-shadow:0 18px 40px rgba(20,184,166,.4),inset 0 -10px 24px rgba(0,0,0,.25);animation:float 4.5s ease-in-out infinite;font-size:52px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.pulse-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(62,207,154,.6);animation:ring 1.8s ease-out infinite}.r2{animation-delay:.6s}.r3{animation-delay:1.2s}
+@keyframes ring{to{transform:scale(1.55);opacity:0}}
+#screen-chat{display:flex;flex-direction:column;height:100dvh}
+.chat-head{border-bottom:1px solid var(--gb);background:rgba(4,35,27,.94);backdrop-filter:blur(10px);flex:none}
+.chat-head .wrap{padding-top:10px;padding-bottom:10px}
+.partner-row{display:flex;align-items:center;gap:10px}
+.avatar{width:48px;height:48px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;color:#04231b;background:radial-gradient(circle at 32% 28%,#fde68a,#f59e0b 55%,#b45309)}
+.partner-name{font-weight:800}.partner-sub{color:var(--dim);font-size:.82rem}
+.head-actions{margin-left:auto;display:flex;gap:7px}
+.next-btn{background:linear-gradient(135deg,#f8c65c,#f59e0b);color:var(--on-accent);font-weight:800;border-radius:999px;padding:0 18px}
+.menu-btn{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--gb);font-size:20px}
+.norm-line{color:var(--dim);font-size:.84rem;margin-top:8px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.conn{color:var(--mint);font-weight:700}.meter-row{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:.8rem;color:var(--dim)}
+.meter{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.meter-fill{height:100%;width:4%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#f6b73c,#3ecf9a,#2dd4bf);transition:width .7s}
+.whisper{flex:none;margin:10px auto 0;width:calc(100% - 32px);max-width:588px;border-radius:16px;padding:11px 14px;border:1px solid rgba(246,183,60,.35);background:linear-gradient(135deg,rgba(246,183,60,.13),rgba(20,184,166,.10));display:flex;gap:10px;align-items:flex-start;font-size:.92rem;line-height:1.45}
+.whisper button{margin-left:auto;min-height:32px;color:var(--dim)}
+#messages{flex:1;min-height:0;overflow-y:auto;padding:14px 0 8px}
+.msg-row{display:flex;margin:8px 0;align-items:flex-end;gap:8px}.msg-row.me{justify-content:flex-end}
+.mini-avatar{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#04231b;background:radial-gradient(circle at 32% 28%,#fde68a,#f59e0b 60%,#b45309)}
+.bubble{max-width:80%;padding:11px 15px;border-radius:20px;line-height:1.55;position:relative;word-break:break-word;white-space:pre-wrap;cursor:pointer}
+.bubble.partner{background:rgba(255,255,255,.07);border:1px solid var(--gb);border-bottom-left-radius:6px}
+.bubble.me{background:linear-gradient(135deg,#0d9488,#065f46);border-bottom-right-radius:6px}
+.quote{display:block;font-size:.85rem;opacity:.8;border-left:3px solid var(--accent);padding-left:8px;margin-bottom:6px}
+.react-badge{position:absolute;bottom:-11px;right:7px;background:#0a2f24;border:1px solid var(--gb);border-radius:999px;padding:1px 7px;font-size:.85rem}
+.sys{text-align:center;color:var(--dim);font-size:.88rem;margin:14px 20px;line-height:1.5}
+.game-card{margin:14px auto;max-width:560px;border-radius:20px;padding:18px}
+.game-card h3{margin:0 0 6px}.game-card p{color:var(--dim);line-height:1.55}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opt{border-radius:16px;padding:15px;font-weight:700;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--gb);line-height:1.45}
+.opt.picked{background:rgba(246,183,60,.22);border-color:var(--accent)}
+.opt.correct{background:rgba(62,207,154,.22);border-color:var(--mint)}
+.opt.wrong{background:rgba(255,107,107,.18);border-color:var(--danger)}
+.story-lines{line-height:1.7}.story-lines p{margin:8px 0}
+.composer{flex:none;border-top:1px solid var(--gb);background:rgba(4,35,27,.95);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.composer .wrap{display:flex;gap:9px;align-items:flex-end}
+#composer-input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--gb);border-radius:16px;padding:14px;resize:none;max-height:110px;outline:none}
+#send-btn{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#f8c65c,#f59e0b);color:var(--on-accent);font-size:21px;font-weight:800;flex:none}
+.reply-box{flex:1;background:rgba(255,255,255,.06);border:1px solid var(--gb);border-left:3px solid var(--accent);border-radius:13px;padding:9px 12px;font-size:.9rem;margin-bottom:8px}
+.recip-box{width:100%;background:rgba(246,183,60,.1);border:1px solid rgba(246,183,60,.3);border-radius:16px;padding:12px;margin-bottom:8px}
+.recip-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+#typing{color:var(--dim);font-size:.86rem;min-height:20px;padding:2px 20px;flex:none}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.open{display:flex}
-.sheetBox{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:20px}
-.sheetBox h3{margin-bottom:14px}
-.reactRow{display:flex;gap:6px;justify-content:space-between;margin-bottom:14px}
-.reactRow button{font-size:26px;background:none;border:0;cursor:pointer;padding:6px}
-.sheetBox .btn{width:100%;padding:14px;margin-bottom:8px}
-</style>
-</head>
+.sheet-box{width:100%;max-width:640px;max-height:88dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px;background:#0a2f24;border:1px solid var(--gb)}
+.sheet-box h3{margin:0 0 12px;font-size:1.25rem}
+.sheet-btn{width:100%;text-align:left;padding:15px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid var(--gb);margin-bottom:9px;font-weight:600}
+.sheet-btn.danger{color:var(--danger)}
+.exp-card{width:100%;text-align:left;padding:17px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--gb);margin-bottom:11px}
+.exp-card h4{margin:0 0 5px;font-size:1.05rem}.exp-card p{margin:0;color:var(--dim);line-height:1.5;font-size:.92rem}
+.tag{display:inline-block;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:800;margin-bottom:7px}
+.react-row{display:flex;justify-content:space-between;margin-bottom:14px}.react-row button{font-size:28px;padding:7px}
+.faces{display:flex;justify-content:center;gap:8px}.faces button{font-size:34px;padding:8px;border-radius:14px}.faces button.on{background:rgba(246,183,60,.2)}
+textarea.feedback{width:100%;min-height:90px;background:rgba(255,255,255,.06);border:1px solid var(--gb);border-radius:15px;padding:13px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#ecf6f0;color:#05231b;font-weight:700;border-radius:999px;padding:11px 18px;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.switch{width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid var(--gb);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#cbd5e1;transition:.25s}
+.switch[aria-pressed="true"]{background:rgba(62,207,154,.45)}.switch[aria-pressed="true"]::after{left:22px;background:var(--mint)}
+@media(max-width:420px){h1.brand{font-size:2.35rem}.bubble{max-width:84%}}
+</style></head>
 <body>
-<header><div class="logo">Stranger<span>ly</span></div><div class="online"><b id="online">–</b> online</div></header>
-<main>
-  <section id="home">
-    <h1>Talk to a stranger.<br>Be yourself.</h1>
-    <p class="sub">No names · No judgment · Leave anytime</p>
-    <div class="label">I am here to</div>
-    <div class="chips" id="intents">
-      <button class="chip" data-v="listen">Just listen</button>
-      <button class="chip" data-v="vent">Vent</button>
-      <button class="chip" data-v="adda">Light adda</button>
-      <button class="chip" data-v="deep">Deep talk</button>
-    </div>
-    <div class="label">Interests (optional)</div>
-    <div class="chips" id="interests">
-      <button class="chip" data-v="music">Music</button>
-      <button class="chip" data-v="football">Football</button>
-      <button class="chip" data-v="tech">Tech</button>
-      <button class="chip" data-v="movies">Movies</button>
-      <button class="chip" data-v="study">Study</button>
-      <button class="chip" data-v="life">Life</button>
-    </div>
-    <label class="age"><input type="checkbox" id="age"> I confirm I am 18 or older</label>
-    <button id="start" disabled>Start chatting</button>
-    <p class="note">Anonymous text chat. Phone numbers, links and social handles are hidden automatically. Never share personal information. You can report or block anytime.</p>
-  </section>
+<section id="screen-home">
+ <div class="home">
+  <div class="online-pill"><span class="live-dot"></span><span><b id="online-count">–</b> online</span></div>
+  <h1 class="brand"><span class="text-gradient">Strangerly</span></h1>
+  <p class="tagline">Chat with a stranger — no name, no identity</p>
+  <p class="intent-label">What do you need right now? <span>(optional)</span></p>
+  <div class="mood-chips" id="home-intents"></div>
+  <details class="match-prefs" id="match-prefs">
+   <summary><span>Match preferences <span class="dim" style="font-weight:400">(optional)</span></span><span class="prefs-summary" id="prefs-summary"></span></summary>
+   <div class="prefs-body">
+    <p class="prefs-sec-label">Mood</p><div class="mood-chips" id="home-moods"></div>
+    <p class="prefs-sec-label">Match by interest <span>(pick up to 3)</span></p><div class="mood-chips" id="home-interests"></div>
+    <p class="prefs-sec-label">Same campus</p>
+    <p class="small dim">Type your university or campus only if you like. It is never shown to your partner — you will only see a quiet “Same campus” note if you match.</p>
+    <div class="inline-form"><input id="campus-input" autocomplete="off" maxlength="60" placeholder="University / campus (optional)"><button type="button" id="campus-clear">Clear</button></div>
+   </div>
+  </details>
+  <label class="age-compact"><input type="checkbox" id="age-check"><span>I am 18 years old or older</span></label>
+  <button class="btn-primary start-big" id="gate-start" disabled>Start chatting</button>
+  <p class="home-strip" id="countdown-banner"><span class="cd-time" id="countdown-text">9 PM Strangerly…</span><span> · Today's question in chat</span></p>
+  <div class="home-footer"><button type="button" id="home-safety">Safety &amp; transparency</button><span>·</span><span>Emergency <a href="tel:999">999</a></span></div>
+  <p class="home-credit">Made by Abdul Ahad</p>
+ </div>
+</section>
 
-  <section id="chat">
-    <div id="status">Finding someone…</div>
-    <div id="msgs"></div>
-    <div id="typing"></div>
-    <div id="quoteBar"><button id="quoteCancel">✕</button><span id="quoteText"></span></div>
-    <div class="composer">
-      <input id="input" placeholder="Type a message…" maxlength="1000" autocomplete="off">
-      <button class="btn primary" id="send">Send</button>
-    </div>
-    <div class="toolbar">
-      <button class="btn" id="next">Next stranger</button>
-      <button class="btn" id="menuBtn">•••</button>
-      <button class="btn" id="end">End</button>
-    </div>
-    <div class="menu" id="menu">
-      <button class="btn danger" id="report">Report &amp; block</button>
-      <button class="btn" id="block">Block &amp; find new</button>
-    </div>
-  </section>
-</main>
-<footer>Made by Abdul Ahad</footer>
+<section id="screen-matching" class="screen hidden"><div class="wrap">
+ <div class="match-orb"><div class="pulse-ring"></div><div class="pulse-ring r2"></div><div class="pulse-ring r3"></div><div class="orb">💬</div></div>
+ <h2 id="match-title" style="margin-top:38px">Finding a partner…</h2>
+ <p class="dim" id="match-sub" style="line-height:1.6">Looking for a real stranger who is online now.</p>
+ <p><span class="chip" id="match-online">– online</span></p>
+ <div id="match-actions" class="hidden" style="max-width:420px;margin:26px auto 0">
+  <button class="btn-primary" id="btn-manual-next" style="margin-bottom:11px">Connect with the next stranger</button>
+  <button class="btn-ghost" id="btn-match-home">Back to home</button>
+ </div>
+</div></section>
 
-<div class="sheet" id="sheet"><div class="sheetBox">
-  <h3>React or reply</h3>
-  <div class="reactRow" id="reactRow"></div>
-  <button class="btn" id="quoteBtn">Quote reply</button>
-  <button class="btn" id="sheetClose">Cancel</button>
-</div></div>
+<section id="screen-chat" class="hidden">
+ <div class="chat-head"><div class="wrap">
+  <div class="partner-row">
+   <div class="avatar">S</div>
+   <div style="min-width:0"><div class="partner-name">Stranger</div><div class="partner-sub" id="partner-sub">Real person · anonymous</div></div>
+   <div class="head-actions"><button class="next-btn" id="btn-next">Next</button><button class="menu-btn" id="btn-menu" aria-label="More options">⋯</button></div>
+  </div>
+  <div class="norm-line"><span>No names</span><span>·</span><span>No judgment</span><span>·</span><span class="conn" id="conn-status">● Connected</span><span id="match-notes"></span></div>
+  <div class="meter-row"><span>❤️ Fun meter</span><div class="meter"><div class="meter-fill" id="meter-fill"></div></div><span id="meter-label">Warming up</span></div>
+ </div></div>
+ <div class="whisper" id="whisper"><span>Today's question: <strong id="whisper-topic"></strong></span><button id="whisper-x" aria-label="Dismiss">✕</button></div>
+ <div id="messages"><div class="wrap" id="messages-inner"></div></div>
+ <div id="typing"></div>
+ <div class="composer">
+  <div class="wrap hidden" id="reciprocity"><div class="recip-box"><strong>Want to ask them something too?</strong><div class="recip-chips" id="recip-chips"></div></div></div>
+  <div class="wrap hidden" id="reply-preview"><div class="reply-box"><div class="small dim">Replying to</div><div id="reply-text"></div></div><button id="reply-cancel" aria-label="Cancel reply">✕</button></div>
+  <div class="wrap"><textarea id="composer-input" rows="1" maxlength="1000" placeholder="Type a message…"></textarea><button id="send-btn" aria-label="Send">➤</button></div>
+ </div>
+</section>
 
+<section id="screen-end" class="screen hidden"><div class="wrap" style="text-align:center;padding-top:42px">
+ <h2 style="font-size:1.9rem;margin:0 0 8px">Chat ended</h2>
+ <p class="dim" id="end-stats" style="line-height:1.6"></p>
+ <div class="glass" style="border-radius:22px;padding:20px;margin:20px 0;text-align:left">
+  <h3 style="margin:0 0 5px;text-align:center">How was it?</h3>
+  <div class="faces" id="faces"></div><p class="small" id="face-label" style="text-align:center;color:var(--accent);font-weight:700;min-height:1.3em"></p>
+  <textarea class="feedback" id="feedback-text" placeholder="What did you like, and what should change?"></textarea>
+  <div style="height:11px"></div><button class="btn-primary" id="btn-copy-feedback">Copy feedback</button>
+  <p class="small dim" style="text-align:center;line-height:1.6">Nothing written here is sent or stored — it only goes if you copy and send it yourself.</p>
+ </div>
+ <button class="btn-primary" id="btn-again" style="margin-bottom:11px">Chat with a new stranger</button>
+ <button class="btn-ghost" id="btn-end-home">Back to home</button>
+ <p class="home-credit">Made by Abdul Ahad</p>
+</div></section>
+
+<div class="sheet" id="sheet"><div class="sheet-box" id="sheet-box"></div></div>
 <script>
-const $=id=>document.getElementById(id);
-let ws,intent='',interests=new Set(),matched=false,quote='',selected=null,msgSeq=0,typingTimer;
-document.querySelectorAll('#intents .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#intents .chip').forEach(x=>x.classList.remove('on'));if(intent===c.dataset.v){intent=''}else{intent=c.dataset.v;c.classList.add('on')}});
-document.querySelectorAll('#interests .chip').forEach(c=>c.onclick=()=>{c.classList.toggle('on');c.classList.contains('on')?interests.add(c.dataset.v):interests.delete(c.dataset.v)});
-$('age').onchange=e=>$('start').disabled=!e.target.checked;
-function connect(cb){
-  if(ws&&ws.readyState===1)return cb();
-  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  ws.onopen=cb;
-  ws.onmessage=e=>handle(JSON.parse(e.data));
-  ws.onclose=()=>{if(matched)sys('Connection lost. Tap Next stranger to reconnect.');matched=false};
-}
+"use strict";
+const DATA={"quiz": [{"id": 0, "category": "riddle", "difficulty": 1, "question": "আমি যত কাটি, তত বড় হই। আমি কে?", "options": ["গাছ", "গর্ত", "কাপড়", "দড়ি"], "answer": 1, "explanation": "মাটি যত কাটা হয়, গর্ত তত বড় হয়।"}, {"id": 1, "category": "riddle", "difficulty": 1, "question": "আমার শহর আছে বাড়ি নেই, বন আছে গাছ নেই, নদী আছে পানি নেই। আমি কে?", "options": ["স্বপ্ন", "ছবি", "মানচিত্র", "গল্পের বই"], "answer": 2, "explanation": "মানচিত্রে সবই থাকে, কিন্তু আসল কিছুই থাকে না।"}, {"id": 2, "category": "riddle", "difficulty": 1, "question": "আমাকে ভাঙলেই কেবল ব্যবহার করা যায়। আমি কে?", "options": ["ডিম", "কাচ", "তালা", "ঘড়ি"], "answer": 0, "explanation": "ডিম না ভাঙলে রান্না বা খাওয়া যায় না।"}, {"id": 3, "category": "riddle", "difficulty": 1, "question": "আমার মাথা আছে, লেজ আছে, কিন্তু শরীর নেই। আমি কে?", "options": ["সাপ", "মাছ", "ঘুড়ি", "মুদ্রা"], "answer": 3, "explanation": "মুদ্রার এক পিঠ মাথা (head), অন্য পিঠ লেজ (tail)।"}, {"id": 4, "category": "riddle", "difficulty": 1, "question": "আমি সবসময় আসছি, কিন্তু কখনোই পৌঁছাই না। আমি কে?", "options": ["ট্রেন", "আগামীকাল", "বৃষ্টি", "অতিথি"], "answer": 1, "explanation": "আগামীকাল এলেই তা হয়ে যায় আজ।"}, {"id": 5, "category": "riddle", "difficulty": 1, "question": "যত শুকাই, ততই ভেজা হই। আমি কে?", "options": ["স্পঞ্জ", "মাটি", "তোয়ালে", "কাগজ"], "answer": 2, "explanation": "শরীর শুকাতে গিয়ে তোয়ালে নিজেই ভিজে যায়।"}, {"id": 6, "category": "riddle", "difficulty": 1, "question": "আমার গলা আছে, কিন্তু মাথা নেই। আমি কে?", "options": ["বোতল", "জিরাফ", "গিটার", "কলসি"], "answer": 0, "explanation": "বোতলের গলা থাকে, মাথা থাকে না।"}, {"id": 7, "category": "riddle", "difficulty": 1, "question": "মুখ আছে কথা নেই, বিছানা আছে ঘুম নেই। আমি কে?", "options": ["পুতুল", "নদী", "পাহাড়", "আয়না"], "answer": 1, "explanation": "নদীর মুখ ও তলদেশ (বিছানা) থাকে।"}, {"id": 8, "category": "riddle", "difficulty": 1, "question": "পায়ে হাঁটি না, তবু সারাদিন ঘুরতেই থাকি। আমি কে?", "options": ["পাখা", "চাকা", "ঘড়ির কাঁটা", "নৌকা"], "answer": 2, "explanation": "ঘড়ির কাঁটা থামে না, ঘুরতেই থাকে।"}, {"id": 9, "category": "riddle", "difficulty": 1, "question": "কোন ঘরে দরজা-জানালা কিছুই নেই?", "options": ["গুদামঘর", "মাশরুম (ব্যাঙের ছাতা)", "কারাগার", "ভূগর্ভস্থ ঘর"], "answer": 1, "explanation": "ইংরেজিতে mushroom-এর শেষে room থাকলেও দরজা নেই।"}, {"id": 10, "category": "riddle", "difficulty": 2, "question": "সার্জন বললেন, “রোগী আমার ছেলে।” কিন্তু রোগী বলল, “সার্জন আমার বাবা নন।” সার্জন কে?", "options": ["চাচা", "দাদা", "মা", "বড় ভাই"], "answer": 2, "explanation": "সার্জন রোগীর মা — মা-ও সার্জন হতে পারেন।"}, {"id": 11, "category": "riddle", "difficulty": 2, "question": "অভিধানে কোন শব্দটা সবসময় ভুল লেখা থাকে?", "options": ["কঠিন", "“ভুল” শব্দটা", "বিদেশি", "পুরনো"], "answer": 1, "explanation": "“ভুল” শব্দটাই অভিধানে ওই বানানেই থাকে।"}, {"id": 12, "category": "riddle", "difficulty": 2, "question": "তিন বন্ধু হোটেলে ৩০০ টাকা দিল, মালিক ৫০ ফেরত দিল, বেয়ারা ২০ রেখে ১০ করে ফেরত দিল। সবাই দিল ৯০ করে = ২৭০, বেয়ারার ২০, মোট ২৯০ — বাকি ১০ কই?", "options": ["বেয়ারা লুকিয়েছে", "মালিকের কাছে", "হিসাবটাই ভুল — ২৭০-এর ভেতরেই বেয়ারার ২০ আছে", "টাকাটা হারিয়ে গেছে"], "answer": 2, "explanation": "২৭০ = হোটেলের ২৫০ + বেয়ারার ২০। আলাদা করে যোগ করাই ভুল।"}, {"id": 13, "category": "riddle", "difficulty": 2, "question": "বাবার বয়স ৪০, ছেলের ২০। কত বছর পর বাবার বয়স ছেলের ঠিক দ্বিগুণ হবে?", "options": ["১০ বছর পর", "২০ বছর পর", "এখনই দ্বিগুণ, আর কখনো হবে না", "৫ বছর পর"], "answer": 2, "explanation": "বয়সের ব্যবধান সবসময় ২০ থাকবে, অনুপাত কমতেই থাকবে।"}, {"id": 14, "category": "riddle", "difficulty": 2, "question": "কোন মাসে ২৮ দিন থাকে?", "options": ["শুধু ফেব্রুয়ারি", "সব মাসেই", "কোনো মাসেই না", "শুধু অধিবর্ষে"], "answer": 1, "explanation": "প্রতিটি মাসেই অন্তত ২৮ দিন থাকে।"}, {"id": 15, "category": "riddle", "difficulty": 2, "question": "বৈদ্যুতিক ট্রেন দক্ষিণ দিকে যাচ্ছে। ধোঁয়া কোন দিকে যাবে?", "options": ["উত্তরে", "দক্ষিণে", "পূর্বে", "ধোঁয়াই হয় না"], "answer": 3, "explanation": "বৈদ্যুতিক ট্রেনে ধোঁয়া বের হয় না।"}, {"id": 16, "category": "riddle", "difficulty": 2, "question": "অন্ধকার ঘরে ঢুকলেন — সামনে ম্যাচ, মোমবাতি আর হারিকেন। প্রথমে কী জ্বালাবেন?", "options": ["মোমবাতি", "হারিকেন", "ম্যাচ", "যেকোনো একটা"], "answer": 2, "explanation": "ম্যাচ না জ্বালালে বাকিগুলো জ্বালানোই যাবে না।"}, {"id": 17, "category": "riddle", "difficulty": 2, "question": "কৃষকের ১৭টা ভেড়া ছিল, ৯টা ছাড়া সব মারা গেল। কয়টা বাকি রইল?", "options": ["৮টা", "৯টা", "১৭টা", "একটাও না"], "answer": 1, "explanation": "“৯টা ছাড়া সব” মানে ৯টাই বেঁচে আছে।"}, {"id": 18, "category": "riddle", "difficulty": 2, "question": "কোন জিনিসটা আপনার নিজের, অথচ অন্যরা আপনার চেয়ে বেশি ব্যবহার করে?", "options": ["ফোন", "আপনার নাম", "ছাতা", "কলম"], "answer": 1, "explanation": "নিজের নাম নিজে কমই বলেন, অন্যরাই ডাকে।"}, {"id": 19, "category": "riddle", "difficulty": 2, "question": "আমি পালকের চেয়েও হালকা, তবু সবচেয়ে শক্তিশালী মানুষও আমাকে বেশিক্ষণ ধরে রাখতে পারে না। আমি কে?", "options": ["ধোঁয়া", "নিঃশ্বাস", "আলো", "শব্দ"], "answer": 1, "explanation": "নিঃশ্বাস আটকে রাখা যায় মাত্র কিছুক্ষণ।"}, {"id": 20, "category": "riddle", "difficulty": 3, "question": "৯টা মুদ্রার একটা অন্যগুলোর চেয়ে হালকা। দাঁড়িপাল্লায় কমপক্ষে কতবার ওজন করে সেটা বের করা যায়?", "options": ["২ বার", "৩ বার", "৪ বার", "৮ বার"], "answer": 0, "explanation": "৩-৩-৩ ভাগ করে দুইবার ওজনেই হালকাটা ধরা যায়।"}, {"id": 21, "category": "riddle", "difficulty": 3, "question": "৫টা মেশিন ৫ মিনিটে ৫টা যন্ত্র বানায়। ১০০টা মেশিন ১০০টা যন্ত্র বানাতে কত মিনিট নেবে?", "options": ["১০০ মিনিট", "২০ মিনিট", "৫ মিনিট", "৫০ মিনিট"], "answer": 2, "explanation": "প্রতিটি মেশিনের ১টা যন্ত্র বানাতে ৫ মিনিটই লাগে।"}, {"id": 22, "category": "riddle", "difficulty": 3, "question": "ব্যাট আর বলের দাম মোট ১১০ টাকা। ব্যাটের দাম বলের চেয়ে ১০০ টাকা বেশি। বলের দাম কত?", "options": ["১০ টাকা", "৫ টাকা", "১৫ টাকা", "১ টাকা"], "answer": 1, "explanation": "বল ৫ হলে ব্যাট ১০৫, মোট ১১০ — ব্যবধান ঠিক ১০০।"}, {"id": 23, "category": "riddle", "difficulty": 3, "question": "পুকুরের শাপলা প্রতিদিন দ্বিগুণ বাড়ে। ৪৮ দিনে পুরো পুকুর ভরে যায়। অর্ধেক ভরেছিল কবে?", "options": ["২৪তম দিনে", "৪০তম দিনে", "৪৭তম দিনে", "৩৬তম দিনে"], "answer": 2, "explanation": "৪৭তম দিনে অর্ধেক, পরদিন দ্বিগুণ হয়ে পুরো।"}, {"id": 24, "category": "riddle", "difficulty": 3, "question": "ঘড়িতে ৩টা বাজতে (৩ বার ঢং) ৩ সেকেন্ড লাগলে ১২টা বাজতে কত সেকেন্ড লাগবে?", "options": ["১২ সেকেন্ড", "১৬.৫ সেকেন্ড", "১৮ সেকেন্ড", "৯ সেকেন্ড"], "answer": 1, "explanation": "৩ ঢংয়ের মাঝে ২টা ব্যবধান = ৩ সেকেন্ড, প্রতি ব্যবধান ১.৫। ১২ ঢংয়ে ১১ ব্যবধান = ১৬.৫।"}, {"id": 25, "category": "riddle", "difficulty": 3, "question": "দুজন একই মায়ের সন্তান, একই দিনে জন্ম, অথচ যমজ নয়। কীভাবে সম্ভব?", "options": ["একজন দত্তক", "তারা ত্রয়ী (triplet)-এর দুজন", "আলাদা বছরে জন্ম", "সম্ভব নয়"], "answer": 1, "explanation": "একসঙ্গে তিনজন জন্মালে যেকোনো দুজন যমজ নয়, ত্রয়ী।"}, {"id": 26, "category": "riddle", "difficulty": 3, "question": "নৌকায় একবারে একজনকে নেওয়া যায় — নেকড়ে, ছাগল আর বাঁধাকপি পার করতে হবে। প্রথমে কাকে নেবেন?", "options": ["নেকড়ে", "বাঁধাকপি", "ছাগল", "যেকোনো একজন"], "answer": 2, "explanation": "ছাগলকে আগে নিলে নেকড়ে বাঁধাকপি খাবে না।"}, {"id": 27, "category": "riddle", "difficulty": 3, "question": "“আমি এখন মিথ্যা বলছি” — এই বাক্যটা সত্য হলে কী দাঁড়ায়?", "options": ["বাক্যটা সত্য", "বাক্যটা মিথ্যা", "দুটোই একসঙ্গে — এটা একটা প্যারাডক্স", "কিছুই দাঁড়ায় না"], "answer": 2, "explanation": "সত্য হলে মিথ্যা, মিথ্যা হলে সত্য — বিখ্যাত মিথ্যাবাদী প্যারাডক্স।"}, {"id": 28, "category": "riddle", "difficulty": 3, "question": "তিনটি সুইচের একটা ঘরের বাল্বের। একবারই ঘরে ঢুকতে পারবেন। কোন সুইচ, বুঝবেন কীভাবে?", "options": ["তিনটাই জ্বালিয়ে ঢুকব", "একটা জ্বালিয়ে কিছুক্ষণ রেখে বন্ধ করব, আরেকটা জ্বালিয়ে ঢুকে বাল্ব গরম কিনা দেখব", "অনুমান করব", "বোঝা সম্ভব নয়"], "answer": 1, "explanation": "জ্বলন্ত বাল্ব = দ্বিতীয় সুইচ, গরম কিন্তু নেভা = প্রথম, ঠান্ডা নেভা = তৃতীয়।"}, {"id": 29, "category": "riddle", "difficulty": 3, "question": "দুটি দড়ির প্রতিটি পুড়তে ১ ঘণ্টা লাগে, কিন্তু অনিয়মিতভাবে পোড়ে। ঠিক ৪৫ মিনিট মাপবেন কীভাবে?", "options": ["দুটোই এক মাথায় জ্বালিয়ে", "একটা দুই মাথায়, অন্যটা এক মাথায় একসঙ্গে জ্বালিয়ে; প্রথমটা শেষ হলে অন্যটার অন্য মাথাও জ্বালিয়ে", "আধা কেটে জ্বালিয়ে", "সম্ভব নয়"], "answer": 1, "explanation": "দুই মাথায় জ্বালালে ৩০ মিনিটে শেষ; তখন অন্যটার বাকি ৩০ মিনিট দুই মাথায় জ্বালালে ১৫ — মোট ৪৫।"}, {"id": 30, "category": "science", "difficulty": 1, "question": "মানবদেহের সবচেয়ে বড় অঙ্গ কোনটি?", "options": ["যকৃৎ", "ত্বক", "ফুসফুস", "হৃৎপিণ্ড"], "answer": 1, "explanation": "ত্বক প্রায় ২ বর্গমিটার জুড়ে থাকে — দেহের সবচেয়ে বড় অঙ্গ।"}, {"id": 31, "category": "science", "difficulty": 1, "question": "শূন্য মাধ্যমে আলোর বেগ প্রায় কত?", "options": ["৩০ হাজার কিমি/সেকেন্ড", "৩ লক্ষ কিমি/সেকেন্ড", "৩০ লক্ষ কিমি/সেকেন্ড", "১ লক্ষ কিমি/সেকেন্ড"], "answer": 1, "explanation": "আলোর বেগ প্রায় ৩×১০⁸ মিটার/সেকেন্ড।"}, {"id": 32, "category": "science", "difficulty": 1, "question": "DNA-এর পূর্ণরূপ কোনটি?", "options": ["ডিঅক্সিরাইবোনিউক্লিক অ্যাসিড", "ডাইরাইবোনিউক্লিক অ্যাসিড", "ডিঅক্সিরাইবোজ নিউট্রাল অ্যাসিড", "ডাইনামিক নিউক্লিক অ্যাসিড"], "answer": 0, "explanation": "DNA = Deoxyribonucleic Acid, বংশগতির বাহক।"}, {"id": 33, "category": "science", "difficulty": 1, "question": "কোন গ্রহকে ‘লাল গ্রহ’ বলা হয়?", "options": ["শুক্র", "বৃহস্পতি", "মঙ্গল", "বুধ"], "answer": 2, "explanation": "মঙ্গলের মাটিতে লোহার অক্সাইড থাকায় লালচে দেখায়।"}, {"id": 34, "category": "science", "difficulty": 1, "question": "ইনসুলিন হরমোন কোন গ্রন্থি থেকে নিঃসৃত হয়?", "options": ["যকৃৎ", "অগ্ন্যাশয়", "থাইরয়েড", "পিটুইটারি"], "answer": 1, "explanation": "অগ্ন্যাশয়ের বিটা কোষ থেকে ইনসুলিন বের হয়।"}, {"id": 35, "category": "science", "difficulty": 1, "question": "কোনো দ্রবণের pH ৭-এর কম হলে সেটি—", "options": ["ক্ষারীয়", "নিরপেক্ষ", "অম্লীয়", "লবণাক্ত"], "answer": 2, "explanation": "pH < ৭ অম্লীয়, = ৭ নিরপেক্ষ, > ৭ ক্ষারীয়।"}, {"id": 36, "category": "science", "difficulty": 1, "question": "শব্দ কোন মাধ্যমে চলাচল করতে পারে না?", "options": ["পানি", "ইস্পাত", "বাতাস", "শূন্য (নির্বাত)"], "answer": 3, "explanation": "শব্দের জন্য মাধ্যম লাগে; শূন্যে শব্দ চলে না, আলো চলে।"}, {"id": 37, "category": "science", "difficulty": 1, "question": "সবচেয়ে হালকা মৌল কোনটি?", "options": ["হিলিয়াম", "হাইড্রোজেন", "লিথিয়াম", "অক্সিজেন"], "answer": 1, "explanation": "হাইড্রোজেনের পারমাণবিক সংখ্যা ১ — সবচেয়ে হালকা।"}, {"id": 38, "category": "science", "difficulty": 1, "question": "সালোকসংশ্লেষণে উদ্ভিদ কোন গ্যাস ছাড়ে?", "options": ["কার্বন ডাই-অক্সাইড", "নাইট্রোজেন", "অক্সিজেন", "হাইড্রোজেন"], "answer": 2, "explanation": "পানির বিয়োজনে অক্সিজেন মুক্ত হয়।"}, {"id": 39, "category": "science", "difficulty": 1, "question": "মানুষের স্বাভাবিক দেহতাপ প্রায় কত?", "options": ["৩৫°C", "৩৭°C", "৩৯°C", "৪০°C"], "answer": 1, "explanation": "স্বাভাবিক দেহতাপ প্রায় ৩৬.৫–৩৭.৫°C।"}, {"id": 40, "category": "science", "difficulty": 2, "question": "মাইটোকন্ড্রিয়াকে কোষের ‘পাওয়ার হাউস’ বলা হয় কেন?", "options": ["এটি প্রোটিন বানায়", "এটি ATP আকারে শক্তি তৈরি করে", "এটি বংশগতি বহন করে", "এটি কোষ ভাগ করে"], "answer": 1, "explanation": "শ্বসনের মাধ্যমে এখানেই বেশিরভাগ ATP তৈরি হয়।"}, {"id": 41, "category": "science", "difficulty": 2, "question": "সূর্যালোকের সাহায্যে ত্বকে কোন ভিটামিন তৈরি হয়?", "options": ["ভিটামিন A", "ভিটামিন C", "ভিটামিন D", "ভিটামিন K"], "answer": 2, "explanation": "রোদে ত্বক ভিটামিন D সংশ্লেষণ করে।"}, {"id": 42, "category": "science", "difficulty": 2, "question": "লোহায় মরিচা পড়া কোন ধরনের প্রক্রিয়া?", "options": ["বিজারণ", "জারণ", "বাষ্পীভবন", "ঘনীভবন"], "answer": 1, "explanation": "অক্সিজেন ও পানির সঙ্গে লোহার জারণে মরিচা পড়ে।"}, {"id": 43, "category": "science", "difficulty": 2, "question": "পৃথিবীর বায়ুমণ্ডলে সবচেয়ে বেশি পরিমাণে আছে কোন গ্যাস?", "options": ["অক্সিজেন", "কার্বন ডাই-অক্সাইড", "নাইট্রোজেন", "আর্গন"], "answer": 2, "explanation": "বাতাসের প্রায় ৭৮% নাইট্রোজেন, ২১% অক্সিজেন।"}, {"id": 44, "category": "science", "difficulty": 2, "question": "রক্তের ‘সর্বজনীন দাতা’ গ্রুপ কোনটি?", "options": ["AB পজিটিভ", "O নেগেটিভ", "A পজিটিভ", "B নেগেটিভ"], "answer": 1, "explanation": "O নেগেটিভ রক্ত প্রায় সবাইকে দেওয়া যায়।"}, {"id": 45, "category": "science", "difficulty": 2, "question": "নিউটনের তৃতীয় সূত্র অনুযায়ী—", "options": ["বস্তু স্থির থাকতে চায়", "বল = ভর × ত্বরণ", "প্রত্যেক ক্রিয়ার সমান ও বিপরীত প্রতিক্রিয়া আছে", "শক্তির সংরক্ষণ হয়"], "answer": 2, "explanation": "ক্রিয়া-প্রতিক্রিয়া জোড়া সবসময় সমান ও বিপরীতমুখী।"}, {"id": 46, "category": "science", "difficulty": 2, "question": "কক্ষ তাপমাত্রায় তরল থাকে কোন ধাতু?", "options": ["সীসা", "টিন", "পারদ", "অ্যালুমিনিয়াম"], "answer": 2, "explanation": "পারদের গলনাঙ্ক −৩৯°C, তাই সাধারণ তাপে তরল।"}, {"id": 47, "category": "science", "difficulty": 2, "question": "চাঁদের অভিকর্ষ পৃথিবীর তুলনায় প্রায়—", "options": ["অর্ধেক", "এক-ষষ্ঠাংশ", "এক-দশমাংশ", "সমান"], "answer": 1, "explanation": "চাঁদে ওজন পৃথিবীর প্রায় ছয় ভাগের এক ভাগ।"}, {"id": 48, "category": "science", "difficulty": 2, "question": "পেনিসিলিন আবিষ্কার করেন কে?", "options": ["লুই পাস্তুর", "আলেকজান্ডার ফ্লেমিং", "রবার্ট কখ", "জোনাস সল্ক"], "answer": 1, "explanation": "১৯২৮ সালে ফ্লেমিং ছত্রাক থেকে পেনিসিলিন আবিষ্কার করেন।"}, {"id": 49, "category": "science", "difficulty": 2, "question": "কোন তড়িৎচুম্বকীয় তরঙ্গের তরঙ্গদৈর্ঘ্য সবচেয়ে ছোট?", "options": ["অতিবেগুনি", "এক্স-রে", "গামা রশ্মি", "মাইক্রোওয়েভ"], "answer": 2, "explanation": "গামা রশ্মির শক্তি সবচেয়ে বেশি, তরঙ্গদৈর্ঘ্য সবচেয়ে ছোট।"}, {"id": 50, "category": "science", "difficulty": 3, "question": "E = mc² সমীকরণে c দিয়ে কী বোঝানো হয়?", "options": ["শব্দের বেগ", "আলোর বেগ", "আধান", "তাপমাত্রা"], "answer": 1, "explanation": "c হলো শূন্যে আলোর বেগ — ভর ও শক্তির সম্পর্কের ধ্রুবক।"}, {"id": 51, "category": "science", "difficulty": 3, "question": "হাইজেনবার্গের অনিশ্চয়তা নীতি অনুযায়ী একসঙ্গে নিখুঁতভাবে জানা যায় না—", "options": ["ভর ও আধান", "অবস্থান ও ভরবেগ", "শক্তি ও ভর", "তাপ ও চাপ"], "answer": 1, "explanation": "কণার অবস্থান যত নিখুঁত, ভরবেগ তত অনিশ্চিত।"}, {"id": 52, "category": "science", "difficulty": 3, "question": "মানুষের দেহকোষে ক্রোমোজোমের সংখ্যা কত?", "options": ["২৩টি", "৪৬টি", "৪৮টি", "৯২টি"], "answer": 1, "explanation": "২৩ জোড়া = ৪৬টি ক্রোমোজোম।"}, {"id": 53, "category": "science", "difficulty": 3, "question": "‘ঈশ্বর কণা’ নামে পরিচিত কণা কোনটি?", "options": ["নিউট্রিনো", "হিগস বোসন", "ফোটন", "গ্লুয়ন"], "answer": 1, "explanation": "২০১২ সালে CERN-এ হিগস বোসন শনাক্ত হয়।"}, {"id": 54, "category": "science", "difficulty": 3, "question": "দ্রবণের pH ৩ থেকে ২ হলে অম্লত্ব কত গুণ বাড়ে?", "options": ["২ গুণ", "৫ গুণ", "১০ গুণ", "১০০ গুণ"], "answer": 2, "explanation": "pH স্কেল লগারিদমিক — প্রতি ধাপে ১০ গুণ।"}, {"id": 55, "category": "science", "difficulty": 3, "question": "মোহস স্কেলে সবচেয়ে শক্ত প্রাকৃতিক পদার্থ কোনটি?", "options": ["কোয়ার্টজ", "হীরা", "টাইটানিয়াম", "নীলকান্তমণি"], "answer": 1, "explanation": "হীরার কাঠিন্য মোহস স্কেলে ১০ — সর্বোচ্চ।"}, {"id": 56, "category": "science", "difficulty": 3, "question": "ব্ল্যাক হোলের যে সীমানা পেরোলে আলোও ফিরতে পারে না, তাকে বলে—", "options": ["সিঙ্গুলারিটি", "ইভেন্ট হরাইজন", "অ্যাক্রিশন ডিস্ক", "শোয়ার্জশিল্ড ব্যাসার্ধ"], "answer": 1, "explanation": "ইভেন্ট হরাইজনের ভেতর থেকে কিছুই বেরোতে পারে না।"}, {"id": 57, "category": "science", "difficulty": 3, "question": "কোন গ্রন্থিকে ‘মাস্টার গ্ল্যান্ড’ বলা হয়?", "options": ["থাইরয়েড", "অ্যাড্রেনাল", "পিটুইটারি", "থাইমাস"], "answer": 2, "explanation": "পিটুইটারি অন্য অনেক গ্রন্থিকে নিয়ন্ত্রণ করে।"}, {"id": 58, "category": "science", "difficulty": 3, "question": "সোডিয়াম ক্লোরাইড (খাবার লবণ)-এ কোন ধরনের রাসায়নিক বন্ধন থাকে?", "options": ["সমযোজী", "আয়নিক", "ধাতব", "হাইড্রোজেন বন্ধন"], "answer": 1, "explanation": "Na⁺ ও Cl⁻ আয়নের আকর্ষণেই লবণের কেলাস গঠিত।"}, {"id": 59, "category": "science", "difficulty": 3, "question": "ভরের হিসাবে পুরো পৃথিবীতে সবচেয়ে বেশি মৌল কোনটি?", "options": ["অক্সিজেন", "সিলিকন", "লোহা", "অ্যালুমিনিয়াম"], "answer": 2, "explanation": "ভূত্বকে অক্সিজেন বেশি, কিন্তু কেন্দ্রসহ পুরো পৃথিবীতে লোহাই বেশি।"}, {"id": 60, "category": "math", "difficulty": 1, "question": "২৪০-এর ১৭.৫% কত?", "options": ["৩৬", "৪২", "৪৮", "৫২"], "answer": 1, "explanation": "২৪০ × ০.১৭৫ = ৪২।"}, {"id": 61, "category": "math", "difficulty": 1, "question": "x² − ৫x + ৬ = ০ সমীকরণের সমাধান কোনটি?", "options": ["x = ১, ৬", "x = ২, ৩", "x = −২, −৩", "x = ৫, ৬"], "answer": 1, "explanation": "(x−২)(x−৩) = ০, তাই x = ২ অথবা ৩।"}, {"id": 62, "category": "math", "difficulty": 1, "question": "ত্রিভুজের দুটি কোণ ৫০° ও ৬০° হলে তৃতীয় কোণ কত?", "options": ["৬০°", "৭০°", "৮০°", "৯০°"], "answer": 1, "explanation": "ত্রিভুজের কোণসমষ্টি ১৮০°, তাই ১৮০−১১০ = ৭০°।"}, {"id": 63, "category": "math", "difficulty": 1, "question": "ধারাটির পরের সংখ্যা কত? ৩, ৬, ১২, ২৪, ?", "options": ["৩৬", "৪০", "৪৮", "৫২"], "answer": 2, "explanation": "প্রতিবার দ্বিগুণ হচ্ছে — ২৪×২ = ৪৮।"}, {"id": 64, "category": "math", "difficulty": 1, "question": "একটি সংখ্যার ৪০% হলো ৮০। সংখ্যাটি কত?", "options": ["১৬০", "২০০", "২৪০", "৩২০"], "answer": 1, "explanation": "৮০ ÷ ০.৪০ = ২০০।"}, {"id": 65, "category": "math", "difficulty": 1, "question": "২¹⁰-এর মান কত?", "options": ["৫১২", "১০০০", "১০২৪", "২০৪৮"], "answer": 2, "explanation": "২¹⁰ = ১০২৪ — কম্পিউটিংয়ে বিখ্যাত সংখ্যা।"}, {"id": 66, "category": "math", "difficulty": 1, "question": "৫টি সংখ্যার গড় ১২। চারটির যোগফল ৪০ হলে পঞ্চম সংখ্যাটি কত?", "options": ["১২", "১৬", "২০", "২৪"], "answer": 2, "explanation": "মোট যোগফল ৬০, তাই পঞ্চম = ৬০−৪০ = ২০।"}, {"id": 67, "category": "math", "difficulty": 1, "question": "ব্যাসার্ধ ৭ সেমি হলে বৃত্তের পরিধি কত? (π = ২২/৭)", "options": ["২২ সেমি", "৪৪ সেমি", "১৫৪ সেমি", "৮৮ সেমি"], "answer": 1, "explanation": "পরিধি = ২πr = ২×(২২/৭)×৭ = ৪৪ সেমি।"}, {"id": 68, "category": "math", "difficulty": 1, "question": "৯৯²-এর মান কত?", "options": ["৯৮০১", "৯৯০১", "৯৭০১", "৯৯৯৯"], "answer": 0, "explanation": "(১০০−১)² = ১০০০০−২০০+১ = ৯৮০১।"}, {"id": 69, "category": "math", "difficulty": 1, "question": "দুটি মুদ্রা একসঙ্গে ছুড়লে দুটিতেই হেড পড়ার সম্ভাবনা কত?", "options": ["১/২", "১/৩", "১/৪", "৩/৪"], "answer": 2, "explanation": "সম্ভাব্য ফল ৪টি, অনুকূল ১টি — সম্ভাবনা ১/৪।"}, {"id": 70, "category": "math", "difficulty": 2, "question": "log₂ ৩২-এর মান কত?", "options": ["৪", "৫", "৬", "৮"], "answer": 1, "explanation": "২⁵ = ৩২, তাই log₂ ৩২ = ৫।"}, {"id": 71, "category": "math", "difficulty": 2, "question": "১ + ২ + ৩ + … + ১০০-এর যোগফল কত?", "options": ["৫০০০", "৫০৫০", "৫১০০", "৪৯৫০"], "answer": 1, "explanation": "১০০×১০১÷২ = ৫০৫০ — গাউসের বিখ্যাত হিসাব।"}, {"id": 72, "category": "math", "difficulty": 2, "question": "সমকোণী ত্রিভুজের অতিভুজ ১৩, এক বাহু ৫ হলে অন্য বাহু কত?", "options": ["৮", "১০", "১২", "১১"], "answer": 2, "explanation": "১৩²−৫² = ১৪৪, বর্গমূল ১২ (৫-১২-১৩ ত্রয়ী)।"}, {"id": 73, "category": "math", "difficulty": 2, "question": "দাম প্রথমে ২০% বাড়ল, পরে ২০% কমল। নিট পরিবর্তন কী?", "options": ["একই থাকল", "৪% কমল", "৪% বাড়ল", "২% কমল"], "answer": 1, "explanation": "১০০ → ১২০ → ৯৬, অর্থাৎ ৪% কম।"}, {"id": 74, "category": "math", "difficulty": 2, "question": "৭! ÷ ৫!-এর মান কত?", "options": ["৩৫", "৪২", "৪৯", "১২"], "answer": 1, "explanation": "৭!÷৫! = ৭×৬ = ৪২।"}, {"id": 75, "category": "math", "difficulty": 2, "question": "ধারাটির পরের সংখ্যা কত? ২, ৩, ৫, ৮, ১৩, ?", "options": ["১৮", "২০", "২১", "২৬"], "answer": 2, "explanation": "প্রতিটি সংখ্যা আগের দুটির যোগফল (ফিবোনাচ্চি ধারা)।"}, {"id": 76, "category": "math", "difficulty": 2, "question": "x + y = ১০ এবং xy = ২১ হলে x² + y² কত?", "options": ["৫০", "৫৮", "৬৪", "৭৯"], "answer": 1, "explanation": "(x+y)² − ২xy = ১০০ − ৪২ = ৫৮।"}, {"id": 77, "category": "math", "difficulty": 2, "question": "০.৯৯৯… (অসীম পর্যন্ত) এর মান আসলে কত?", "options": ["১-এর চেয়ে সামান্য কম", "ঠিক ১", "০.৯", "নির্ণয় করা যায় না"], "answer": 1, "explanation": "০.৯৯৯… আর ১-এর মধ্যে কোনো সংখ্যা নেই — ওরা সমান।"}, {"id": 78, "category": "math", "difficulty": 2, "question": "৫ জন থেকে ২ জনের কমিটি কতভাবে গঠন করা যায়?", "options": ["১০ভাবে", "২০ভাবে", "২৫ভাবে", "৫ভাবে"], "answer": 0, "explanation": "C(৫,২) = ৫×৪÷২ = ১০।"}, {"id": 79, "category": "math", "difficulty": 2, "question": "sin²θ + cos²θ-এর মান সবসময় কত?", "options": ["০", "১", "২", "θ-এর ওপর নির্ভর করে"], "answer": 1, "explanation": "এটি ত্রিকোণমিতির মৌলিক অভেদ — সবসময় ১।"}, {"id": 80, "category": "math", "difficulty": 3, "question": "২¹⁰⁰-এর একক স্থানীয় অঙ্ক কোনটি?", "options": ["২", "৪", "৬", "৮"], "answer": 2, "explanation": "একক অঙ্কের চক্র ২,৪,৮,৬ — ১০০÷৪ ভাগশেষ ০, তাই ৬।"}, {"id": 81, "category": "math", "difficulty": 3, "question": "নিচের কোনটি মৌলিক সংখ্যা?", "options": ["৯১", "৯৩", "৮৯", "৯৫"], "answer": 2, "explanation": "৯১=৭×১৩, ৯৩=৩×৩১, ৯৫=৫×১৯; ৮৯ মৌলিক।"}, {"id": 82, "category": "math", "difficulty": 3, "question": "x³-এর অন্তরজ (derivative) কোনটি?", "options": ["x²", "৩x²", "৩x", "x⁴/৪"], "answer": 1, "explanation": "d/dx (xⁿ) = n·xⁿ⁻¹, তাই ৩x²।"}, {"id": 83, "category": "math", "difficulty": 3, "question": "i¹⁰⁰-এর মান কত? (i = √−১)", "options": ["i", "−i", "১", "−১"], "answer": 2, "explanation": "i⁴ = ১, আর ১০০ চারের গুণিতক — তাই ১।"}, {"id": 84, "category": "math", "difficulty": 3, "question": "১/৩ + ১/৯ + ১/২৭ + … অসীম ধারার যোগফল কত?", "options": ["১", "১/২", "২/৩", "১/৩"], "answer": 1, "explanation": "গুণোত্তর ধারা: a/(১−r) = (১/৩)/(২/৩) = ১/২।"}, {"id": 85, "category": "math", "difficulty": 3, "question": "বর্গক্ষেত্রের কর্ণ ১০√২ হলে ক্ষেত্রফল কত?", "options": ["৫০", "১০০", "২০০", "১৪১"], "answer": 1, "explanation": "বাহু ১০, ক্ষেত্রফল ১০×১০ = ১০০।"}, {"id": 86, "category": "math", "difficulty": 3, "question": "P(A)=০.৬, P(B)=০.৫ এবং ঘটনা দুটি স্বাধীন হলে দুটিই ঘটার সম্ভাবনা কত?", "options": ["১.১", "০.৫৫", "০.৩", "০.১"], "answer": 2, "explanation": "স্বাধীন হলে গুণ: ০.৬×০.৫ = ০.৩।"}, {"id": 87, "category": "math", "difficulty": 3, "question": "১০০! (১০০ ফ্যাক্টরিয়াল)-এর শেষে কয়টি শূন্য আছে?", "options": ["২০টি", "২৪টি", "২৫টি", "১০টি"], "answer": 1, "explanation": "৫-এর গুণিতক গুনলে ২০+৪ = ২৪টি শূন্য।"}, {"id": 88, "category": "math", "difficulty": 3, "question": "log₂ ৮ + log₃ ৯-এর মান কত?", "options": ["৪", "৫", "৬", "১৭"], "answer": 1, "explanation": "log₂৮ = ৩, log₃৯ = ২, যোগফল ৫।"}, {"id": 89, "category": "math", "difficulty": 3, "question": "৪৮ ও ১৮০-এর ল.সা.গু. কত?", "options": ["৩৬০", "৭২০", "১৪৪০", "২৪০"], "answer": 1, "explanation": "৪৮=২⁴×৩, ১৮০=২²×৩²×৫, লসাগু = ২⁴×৩²×৫ = ৭২০।"}, {"id": 90, "category": "islam", "difficulty": 1, "question": "ইসলামের পাঁচ স্তম্ভের প্রথমটি কোনটি?", "options": ["নামাজ", "শাহাদা (কালিমা)", "রোজা", "হজ"], "answer": 1, "explanation": "শাহাদা — আল্লাহ ছাড়া কোনো ইলাহ নেই, মুহাম্মদ (সা.) তাঁর রাসূল।"}, {"id": 91, "category": "islam", "difficulty": 1, "question": "কুরআন নাজিল শুরু হয় কোন মাসে?", "options": ["মহররম", "রমজান", "শাওয়াল", "জিলহজ"], "answer": 1, "explanation": "রমজান মাসে লাইলাতুল কদরে প্রথম ওহি নাজিল হয়।"}, {"id": 92, "category": "islam", "difficulty": 1, "question": "প্রথম ওহি নাজিল হয়েছিল কোন গুহায়?", "options": ["সাওর গুহা", "হেরা গুহা", "কাহফ গুহা", "তুর পাহাড়ে"], "answer": 1, "explanation": "মক্কার জাবালে নূরের হেরা গুহায় প্রথম ওহি আসে।"}, {"id": 93, "category": "islam", "difficulty": 1, "question": "হজরত মুহাম্মদ (সা.)-এর জন্মস্থান কোনটি?", "options": ["মদিনা", "তায়েফ", "মক্কা", "জেরুজালেম"], "answer": 2, "explanation": "তিনি মক্কায় কুরাইশ বংশে জন্মগ্রহণ করেন।"}, {"id": 94, "category": "islam", "difficulty": 1, "question": "কুরআনের সবচেয়ে বড় সূরা কোনটি?", "options": ["আলে ইমরান", "আল-বাকারা", "আন-নিসা", "ইয়াসিন"], "answer": 1, "explanation": "সূরা আল-বাকারায় ২৮৬টি আয়াত আছে।"}, {"id": 95, "category": "islam", "difficulty": 1, "question": "প্রতিদিন কয় ওয়াক্ত নামাজ ফরজ?", "options": ["৩ ওয়াক্ত", "৪ ওয়াক্ত", "৫ ওয়াক্ত", "৭ ওয়াক্ত"], "answer": 2, "explanation": "ফজর, যোহর, আসর, মাগরিব, এশা — মোট পাঁচ ওয়াক্ত।"}, {"id": 96, "category": "islam", "difficulty": 1, "question": "মুসলমানরা নামাজে কোন দিকে মুখ করে দাঁড়ান?", "options": ["জেরুজালেমের দিকে", "মক্কার কাবার দিকে", "মদিনার দিকে", "পূর্ব দিকে"], "answer": 1, "explanation": "কিবলা হলো মক্কার মসজিদুল হারামের কাবা।"}, {"id": 97, "category": "islam", "difficulty": 1, "question": "ইসলামের প্রথম খলিফা কে ছিলেন?", "options": ["উমর (রা.)", "আবু বকর (রা.)", "উসমান (রা.)", "আলী (রা.)"], "answer": 1, "explanation": "রাসূল (সা.)-এর ইন্তেকালের পর আবু বকর (রা.) প্রথম খলিফা হন।"}, {"id": 98, "category": "islam", "difficulty": 1, "question": "পবিত্র কুরআনে মোট সূরা কয়টি?", "options": ["১০০টি", "১১৪টি", "১২০টি", "৮৬টি"], "answer": 1, "explanation": "কুরআনে ১১৪টি সূরা ও ৩০টি পারা আছে।"}, {"id": 99, "category": "islam", "difficulty": 1, "question": "ঈদুল ফিতর পালিত হয় কোন মাসের ১ তারিখে?", "options": ["রমজান", "শাওয়াল", "জিলকদ", "মহররম"], "answer": 1, "explanation": "রমজানের রোজা শেষে শাওয়ালের ১ তারিখ ঈদুল ফিতর।"}, {"id": 100, "category": "islam", "difficulty": 2, "question": "হিজরি সন গণনা শুরু হয় কোন ঘটনা থেকে?", "options": ["রাসূল (সা.)-এর জন্ম", "মক্কা থেকে মদিনায় হিজরত", "বদর যুদ্ধ", "মক্কা বিজয়"], "answer": 1, "explanation": "৬২২ খ্রিষ্টাব্দে হিজরত থেকেই হিজরি সনের শুরু।"}, {"id": 101, "category": "islam", "difficulty": 2, "question": "বদর যুদ্ধ সংঘটিত হয় কত হিজরিতে?", "options": ["১ম হিজরি", "২য় হিজরি", "৫ম হিজরি", "৮ম হিজরি"], "answer": 1, "explanation": "২য় হিজরির ১৭ রমজান বদর যুদ্ধ হয়।"}, {"id": 102, "category": "islam", "difficulty": 2, "question": "কোন সূরাকে ‘কুরআনের হৃদয়’ বলা হয়?", "options": ["আল-মুলক", "ইয়াসিন", "আর-রহমান", "আল-কাহফ"], "answer": 1, "explanation": "হাদিসে সূরা ইয়াসিনকে কুরআনের হৃদয় বলা হয়েছে।"}, {"id": 103, "category": "islam", "difficulty": 2, "question": "সহীহ বুখারীর সংকলক ইমাম বুখারীর পুরো নাম কোনটি?", "options": ["মুহাম্মদ ইবনে ইসমাইল আল-বুখারী", "মুসলিম ইবনে হাজ্জাজ", "আহমদ ইবনে হাম্বল", "মালিক ইবনে আনাস"], "answer": 0, "explanation": "ইমাম বুখারীর নাম মুহাম্মদ ইবনে ইসমাইল।"}, {"id": 104, "category": "islam", "difficulty": 2, "question": "পাঁচ ওয়াক্ত নামাজ ফরজ হয় কোন ঘটনার মাধ্যমে?", "options": ["হিজরত", "মিরাজ", "বিদায় হজ", "হুদায়বিয়ার সন্ধি"], "answer": 1, "explanation": "মিরাজের রাতে পাঁচ ওয়াক্ত নামাজ ফরজ হয়।"}, {"id": 105, "category": "islam", "difficulty": 2, "question": "কাবা ঘর নির্মাণে হজরত ইব্রাহিম (আ.)-এর সঙ্গে ছিলেন তাঁর কোন পুত্র?", "options": ["ইসহাক (আ.)", "ইসমাইল (আ.)", "ইউসুফ (আ.)", "ইয়াকুব (আ.)"], "answer": 1, "explanation": "ইব্রাহিম (আ.) ও ইসমাইল (আ.) মিলে কাবার ভিত্তি তোলেন।"}, {"id": 106, "category": "islam", "difficulty": 2, "question": "‘সাইফুল্লাহ’ (আল্লাহর তরবারি) উপাধি কার?", "options": ["হামজা (রা.)", "খালিদ ইবনে ওয়ালিদ (রা.)", "সাদ ইবনে আবি ওয়াক্কাস (রা.)", "জায়েদ ইবনে হারিসা (রা.)"], "answer": 1, "explanation": "মুতার যুদ্ধের পর রাসূল (সা.) খালিদ (রা.)-কে এ উপাধি দেন।"}, {"id": 107, "category": "islam", "difficulty": 2, "question": "ইসলামের ইতিহাসে নির্মিত প্রথম মসজিদ কোনটি?", "options": ["মসজিদে নববী", "মসজিদুল হারাম", "কুবা মসজিদ", "মসজিদুল আকসা"], "answer": 2, "explanation": "হিজরতের পথে মদিনার উপকণ্ঠে কুবা মসজিদ নির্মিত হয়।"}, {"id": 108, "category": "islam", "difficulty": 2, "question": "হুদায়বিয়ার সন্ধি হয় কত হিজরিতে?", "options": ["৪র্থ হিজরি", "৬ষ্ঠ হিজরি", "৮ম হিজরি", "১০ম হিজরি"], "answer": 1, "explanation": "৬ষ্ঠ হিজরিতে কুরাইশদের সঙ্গে হুদায়বিয়ার সন্ধি হয়।"}, {"id": 109, "category": "islam", "difficulty": 2, "question": "কুরআনে কোন নবীর নাম সবচেয়ে বেশিবার এসেছে?", "options": ["ইব্রাহিম (আ.)", "মুসা (আ.)", "ঈসা (আ.)", "নূহ (আ.)"], "answer": 1, "explanation": "মুসা (আ.)-এর নাম কুরআনে ১৩৬ বার এসেছে।"}, {"id": 110, "category": "islam", "difficulty": 3, "question": "কুরআনের সবচেয়ে ছোট সূরা কোনটি?", "options": ["আল-ইখলাস", "আল-কাওসার", "আন-নাসর", "আল-আসর"], "answer": 1, "explanation": "সূরা আল-কাওসারে মাত্র ৩টি আয়াত।"}, {"id": 111, "category": "islam", "difficulty": 3, "question": "কোন সূরার শুরুতে ‘বিসমিল্লাহ’ নেই?", "options": ["আল-আনফাল", "আত-তাওবা", "আল-হুজুরাত", "আল-মুমিনুন"], "answer": 1, "explanation": "সূরা আত-তাওবার শুরুতে বিসমিল্লাহ নেই।"}, {"id": 112, "category": "islam", "difficulty": 3, "question": "কোন সূরায় ‘বিসমিল্লাহ’ দুইবার এসেছে?", "options": ["আন-নামল", "হুদ", "ইউসুফ", "মারইয়াম"], "answer": 0, "explanation": "সূরা আন-নামলের শুরুতে ও ৩০ নম্বর আয়াতে বিসমিল্লাহ আছে।"}, {"id": 113, "category": "islam", "difficulty": 3, "question": "‘যুন-নূরাইন’ (দুই নূরের অধিকারী) উপাধি কার?", "options": ["আলী (রা.)", "উসমান (রা.)", "তালহা (রা.)", "যুবায়ের (রা.)"], "answer": 1, "explanation": "রাসূল (সা.)-এর দুই কন্যাকে বিয়ে করায় উসমান (রা.) এ উপাধি পান।"}, {"id": 114, "category": "islam", "difficulty": 3, "question": "ইসলামের প্রথম মুয়াজ্জিন কে ছিলেন?", "options": ["সালমান ফারসি (রা.)", "বিলাল ইবনে রাবাহ (রা.)", "আবদুল্লাহ ইবনে মাসউদ (রা.)", "আম্মার ইবনে ইয়াসির (রা.)"], "answer": 1, "explanation": "বিলাল (রা.) মসজিদে নববীর প্রথম মুয়াজ্জিন ছিলেন।"}, {"id": 115, "category": "islam", "difficulty": 3, "question": "ইমাম আবু হানিফা (রহ.)-এর জন্মস্থান কোনটি?", "options": ["বাগদাদ", "কুফা", "মদিনা", "দামেস্ক"], "answer": 1, "explanation": "তিনি ইরাকের কুফা নগরীতে জন্মগ্রহণ করেন।"}, {"id": 116, "category": "islam", "difficulty": 3, "question": "বিখ্যাত চিকিৎসা গ্রন্থ ‘আল-কানুন ফিত-তিব্ব’-এর লেখক কে?", "options": ["আল-খোয়ারিজমি", "ইবনে সিনা", "ইবনে খালদুন", "আল-বিরুনি"], "answer": 1, "explanation": "ইবনে সিনার এই গ্রন্থ শতাব্দীর পর শতাব্দী ইউরোপে পাঠ্য ছিল।"}, {"id": 117, "category": "islam", "difficulty": 3, "question": "বাগদাদের ‘বাইতুল হিকমা’ কোন খলিফার আমলে সবচেয়ে সমৃদ্ধ হয়?", "options": ["হারুনুর রশিদ", "আল-মামুন", "উমর ইবনে আবদুল আজিজ", "মুয়াবিয়া (রা.)"], "answer": 1, "explanation": "আল-মামুনের আমলে বাইতুল হিকমা জ্ঞানচর্চার কেন্দ্রে পরিণত হয়।"}, {"id": 118, "category": "islam", "difficulty": 3, "question": "কুরআনের মানসম্মত মুসহাফ প্রস্তুত করে বিভিন্ন অঞ্চলে পাঠান কোন খলিফা?", "options": ["আবু বকর (রা.)", "উমর (রা.)", "উসমান (রা.)", "আলী (রা.)"], "answer": 2, "explanation": "উসমান (রা.)-এর উদ্যোগে একই পাঠের মুসহাফ সর্বত্র পাঠানো হয়।"}, {"id": 119, "category": "islam", "difficulty": 3, "question": "হাদিসের ‘সিহাহ সিত্তাহ’ বলতে কয়টি গ্রন্থ বোঝায়?", "options": ["৪টি", "৬টি", "৮টি", "১০টি"], "answer": 1, "explanation": "বুখারী, মুসলিম, আবু দাউদ, তিরমিজি, নাসায়ি ও ইবনে মাজাহ — মোট ছয়টি।"}, {"id": 120, "category": "bdworld", "difficulty": 1, "question": "বাংলাদেশের জাতীয় কবি কে?", "options": ["রবীন্দ্রনাথ ঠাকুর", "কাজী নজরুল ইসলাম", "জসীমউদ্দীন", "সুকান্ত ভট্টাচার্য"], "answer": 1, "explanation": "কাজী নজরুল ইসলাম বাংলাদেশের জাতীয় কবি।"}, {"id": 121, "category": "bdworld", "difficulty": 1, "question": "বাংলাদেশের বিজয় দিবস কোন তারিখে?", "options": ["২৬ মার্চ", "১৬ ডিসেম্বর", "২১ ফেব্রুয়ারি", "১৪ ডিসেম্বর"], "answer": 1, "explanation": "১৯৭১ সালের ১৬ ডিসেম্বর বাংলাদেশ বিজয় অর্জন করে।"}, {"id": 122, "category": "bdworld", "difficulty": 1, "question": "সাধারণত বিশ্বের দীর্ঘতম নদী হিসেবে কোনটিকে ধরা হয়?", "options": ["আমাজন", "নীলনদ", "ইয়াংসি", "মিসিসিপি"], "answer": 1, "explanation": "নীলনদকে সাধারণত দীর্ঘতম নদী ধরা হয়; আমাজন পানির প্রবাহে সবচেয়ে বড়।"}, {"id": 123, "category": "bdworld", "difficulty": 1, "question": "বাংলাদেশের সংবিধান কার্যকর হয় কবে?", "options": ["২৬ মার্চ ১৯৭১", "১৬ ডিসেম্বর ১৯৭২", "১০ জানুয়ারি ১৯৭২", "৪ নভেম্বর ১৯৭২"], "answer": 1, "explanation": "১৯৭২ সালের ১৬ ডিসেম্বর সংবিধান কার্যকর হয়।"}, {"id": 124, "category": "bdworld", "difficulty": 1, "question": "‘সোনার তরী’ কাব্যগ্রন্থের রচয়িতা কে?", "options": ["কাজী নজরুল ইসলাম", "রবীন্দ্রনাথ ঠাকুর", "জীবনানন্দ দাশ", "আহসান হাবীব"], "answer": 1, "explanation": "‘সোনার তরী’ রবীন্দ্রনাথের বিখ্যাত কাব্যগ্রন্থ।"}, {"id": 125, "category": "bdworld", "difficulty": 1, "question": "বিশ্বের সবচেয়ে বড় মহাদেশ কোনটি?", "options": ["আফ্রিকা", "উত্তর আমেরিকা", "এশিয়া", "ইউরোপ"], "answer": 2, "explanation": "আয়তন ও জনসংখ্যা দুটোতেই এশিয়া সবচেয়ে বড়।"}, {"id": 126, "category": "bdworld", "difficulty": 1, "question": "ঢাকা বিশ্ববিদ্যালয় প্রতিষ্ঠিত হয় কোন সালে?", "options": ["১৯০৫", "১৯২১", "১৯৪৭", "১৯৫২"], "answer": 1, "explanation": "১৯২১ সালে ঢাকা বিশ্ববিদ্যালয় প্রতিষ্ঠিত হয়।"}, {"id": 127, "category": "bdworld", "difficulty": 1, "question": "জাতিসংঘের সদর দপ্তর কোথায়?", "options": ["জেনেভা", "লন্ডন", "নিউইয়র্ক", "প্যারিস"], "answer": 2, "explanation": "জাতিসংঘের সদর দপ্তর যুক্তরাষ্ট্রের নিউইয়র্কে।"}, {"id": 128, "category": "bdworld", "difficulty": 1, "question": "বাংলাদেশের জাতীয় সংসদ ভবনের স্থপতি কে?", "options": ["মাজহারুল ইসলাম", "লুই কান", "ফজলুর রহমান খান", "নভেরা আহমেদ"], "answer": 1, "explanation": "মার্কিন স্থপতি লুই কান সংসদ ভবনের নকশা করেন।"}, {"id": 129, "category": "bdworld", "difficulty": 1, "question": "বর্তমানে বিশ্বের সবচেয়ে জনবহুল দেশ কোনটি?", "options": ["চীন", "ভারত", "যুক্তরাষ্ট্র", "ইন্দোনেশিয়া"], "answer": 1, "explanation": "২০২৩ সাল থেকে ভারত জনসংখ্যায় চীনকে ছাড়িয়ে গেছে।"}, {"id": 130, "category": "bdworld", "difficulty": 2, "question": "২১ ফেব্রুয়ারিকে আন্তর্জাতিক মাতৃভাষা দিবস হিসেবে ইউনেস্কো স্বীকৃতি দেয় কোন সালে?", "options": ["১৯৫২", "১৯৭১", "১৯৯৯", "২০০০"], "answer": 2, "explanation": "১৯৯৯ সালে ইউনেস্কো স্বীকৃতি দেয়, ২০০০ সাল থেকে পালিত হচ্ছে।"}, {"id": 131, "category": "bdworld", "difficulty": 2, "question": "ঐতিহাসিক ছয় দফা ঘোষণা করা হয় কোন সালে?", "options": ["১৯৫৪", "১৯৬৬", "১৯৬৯", "১৯৭০"], "answer": 1, "explanation": "১৯৬৬ সালে শেখ মুজিবুর রহমান ছয় দফা ঘোষণা করেন।"}, {"id": 132, "category": "bdworld", "difficulty": 2, "question": "‘আমার সোনার বাংলা’ গানটি রবীন্দ্রনাথ রচনা করেন কোন প্রেক্ষাপটে?", "options": ["মুক্তিযুদ্ধ", "বঙ্গভঙ্গ আন্দোলন (১৯০৫)", "ভাষা আন্দোলন", "সিপাহি বিদ্রোহ"], "answer": 1, "explanation": "১৯০৫ সালের বঙ্গভঙ্গের প্রতিবাদে গানটি রচিত হয়।"}, {"id": 133, "category": "bdworld", "difficulty": 2, "question": "সুন্দরবন ইউনেস্কো বিশ্ব ঐতিহ্যের তালিকায় অন্তর্ভুক্ত হয় কোন সালে?", "options": ["১৯৮৭", "১৯৯৭", "২০০৭", "১৯৭১"], "answer": 1, "explanation": "১৯৯৭ সালে সুন্দরবন বিশ্ব ঐতিহ্য হিসেবে স্বীকৃতি পায়।"}, {"id": 134, "category": "bdworld", "difficulty": 2, "question": "স্বাধীন বাংলাদেশের প্রথম রাষ্ট্রপতি কে ছিলেন?", "options": ["সৈয়দ নজরুল ইসলাম", "শেখ মুজিবুর রহমান", "তাজউদ্দীন আহমদ", "আবু সাঈদ চৌধুরী"], "answer": 1, "explanation": "শেখ মুজিবুর রহমান প্রথম রাষ্ট্রপতি; মুক্তিযুদ্ধকালে সৈয়দ নজরুল ভারপ্রাপ্ত ছিলেন।"}, {"id": 135, "category": "bdworld", "difficulty": 2, "question": "‘মোনালিসা’ ছবির শিল্পী কে?", "options": ["মাইকেলেঞ্জেলো", "লিওনার্দো দা ভিঞ্চি", "পাবলো পিকাসো", "ভিনসেন্ট ভ্যান গগ"], "answer": 1, "explanation": "ইতালীয় শিল্পী লিওনার্দো দা ভিঞ্চির আঁকা মোনালিসা।"}, {"id": 136, "category": "bdworld", "difficulty": 2, "question": "দ্বিতীয় বিশ্বযুদ্ধ শেষ হয় কোন সালে?", "options": ["১৯৪৩", "১৯৪৫", "১৯৪৭", "১৯৩৯"], "answer": 1, "explanation": "১৯৪৫ সালে দ্বিতীয় বিশ্বযুদ্ধের সমাপ্তি ঘটে।"}, {"id": 137, "category": "bdworld", "difficulty": 2, "question": "চাঁদে প্রথম পা রাখা মানুষ কে এবং কোন সালে?", "options": ["ইউরি গাগারিন, ১৯৬১", "নীল আর্মস্ট্রং, ১৯৬৯", "বাজ অলড্রিন, ১৯৭১", "মাইকেল কলিন্স, ১৯৬৯"], "answer": 1, "explanation": "১৯৬৯ সালের ২০ জুলাই নীল আর্মস্ট্রং চাঁদে নামেন।"}, {"id": 138, "category": "bdworld", "difficulty": 2, "question": "আয়তনে বাংলাদেশের সবচেয়ে বড় জেলা কোনটি?", "options": ["চট্টগ্রাম", "রাঙ্গামাটি", "খুলনা", "সিলেট"], "answer": 1, "explanation": "রাঙ্গামাটি আয়তনে দেশের সবচেয়ে বড় জেলা।"}, {"id": 139, "category": "bdworld", "difficulty": 2, "question": "পদ্মা সেতু উদ্বোধন করা হয় কোন সালে?", "options": ["২০২০", "২০২১", "২০২২", "২০২৩"], "answer": 2, "explanation": "২০২২ সালের ২৫ জুন পদ্মা সেতু উদ্বোধন হয়।"}, {"id": 140, "category": "bdworld", "difficulty": 3, "question": "বঙ্গভঙ্গ রদ করা হয় কোন সালে?", "options": ["১৯০৫", "১৯১১", "১৯১৯", "১৯৪৭"], "answer": 1, "explanation": "১৯১১ সালে ব্রিটিশ সরকার বঙ্গভঙ্গ রদ করে।"}, {"id": 141, "category": "bdworld", "difficulty": 3, "question": "ঢাকা প্রথম বাংলার রাজধানী হয় কোন আমলে?", "options": ["সুলতানি আমলে", "মুঘল আমলে (১৬১০)", "ব্রিটিশ আমলে", "পাল আমলে"], "answer": 1, "explanation": "১৬১০ সালে মুঘল সুবাদার ইসলাম খান ঢাকাকে রাজধানী করেন।"}, {"id": 142, "category": "bdworld", "difficulty": 3, "question": "‘হাজার বছর ধরে’ উপন্যাসের লেখক কে?", "options": ["শওকত ওসমান", "জহির রায়হান", "মানিক বন্দ্যোপাধ্যায়", "সৈয়দ ওয়ালীউল্লাহ"], "answer": 1, "explanation": "জহির রায়হানের কালজয়ী উপন্যাস ‘হাজার বছর ধরে’।"}, {"id": 143, "category": "bdworld", "difficulty": 3, "question": "সাহিত্যে নোবেল পাওয়া প্রথম বাঙালি কে, কোন সালে?", "options": ["রবীন্দ্রনাথ ঠাকুর, ১৯১৩", "কাজী নজরুল ইসলাম, ১৯৪৫", "অমর্ত্য সেন, ১৯৯৮", "মুহাম্মদ ইউনূস, ২০০৬"], "answer": 0, "explanation": "১৯১৩ সালে রবীন্দ্রনাথ সাহিত্যে নোবেল পান।"}, {"id": 144, "category": "bdworld", "difficulty": 3, "question": "বাংলাদেশ ব্যাংক প্রতিষ্ঠিত হয় কোন সালে?", "options": ["১৯৭০", "১৯৭১", "১৯৭২", "১৯৭৫"], "answer": 1, "explanation": "১৯৭১ সালের ১৬ ডিসেম্বর বাংলাদেশ ব্যাংক প্রতিষ্ঠিত হয়।"}, {"id": 145, "category": "bdworld", "difficulty": 3, "question": "বিশ্বের গভীরতম হ্রদ কোনটি?", "options": ["কাস্পিয়ান সাগর", "বৈকাল হ্রদ", "ভিক্টোরিয়া হ্রদ", "সুপিরিয়র হ্রদ"], "answer": 1, "explanation": "রাশিয়ার বৈকাল হ্রদ বিশ্বের গভীরতম ও প্রাচীনতম হ্রদ।"}, {"id": 146, "category": "bdworld", "difficulty": 3, "question": "বিশ্বের সবচেয়ে বড় উষ্ণ মরুভূমি কোনটি?", "options": ["গোবি", "সাহারা", "আরব মরুভূমি", "কালাহারি"], "answer": 1, "explanation": "আফ্রিকার সাহারা সবচেয়ে বড় উষ্ণ মরুভূমি।"}, {"id": 147, "category": "bdworld", "difficulty": 3, "question": "রবীন্দ্রনাথের ‘গীতাঞ্জলি’-র ইংরেজি অনুবাদের নাম কী?", "options": ["Song Offerings", "Gitanjali Songs", "The Golden Boat", "Fruit Gathering"], "answer": 0, "explanation": "ইংরেজি অনুবাদের নাম Song Offerings।"}, {"id": 148, "category": "bdworld", "difficulty": 3, "question": "মুক্তিযুদ্ধে ‘বীরশ্রেষ্ঠ’ খেতাব পেয়েছেন কয়জন?", "options": ["৫ জন", "৭ জন", "৯ জন", "১১ জন"], "answer": 1, "explanation": "সাতজন বীরশ্রেষ্ঠ বাংলাদেশের সর্বোচ্চ সামরিক খেতাব পেয়েছেন।"}, {"id": 149, "category": "bdworld", "difficulty": 3, "question": "প্রাচীন বাংলার পাল সাম্রাজ্যের প্রতিষ্ঠাতা কে?", "options": ["ধর্মপাল", "দেবপাল", "গোপাল", "মহীপাল"], "answer": 2, "explanation": "গোপাল পাল সাম্রাজ্যের প্রতিষ্ঠাতা ছিলেন।"}, {"id": 150, "category": "iq", "difficulty": 1, "question": "ধারাটির পরের সংখ্যা কত? ২, ৬, ১২, ২০, ৩০, ?", "options": ["৩৬", "৪০", "৪২", "৪৪"], "answer": 2, "explanation": "ব্যবধান বাড়ছে ৪,৬,৮,১০ — পরের ব্যবধান ১২, তাই ৪২।"}, {"id": 151, "category": "iq", "difficulty": 1, "question": "বই : পড়া :: কলম : ?", "options": ["কালি", "লেখা", "কাগজ", "হাত"], "answer": 1, "explanation": "বই দিয়ে পড়া হয়, কলম দিয়ে লেখা হয়।"}, {"id": 152, "category": "iq", "difficulty": 1, "question": "ঘড়িতে ঠিক ৩টা বাজলে ঘণ্টা ও মিনিটের কাঁটার মধ্যবর্তী কোণ কত?", "options": ["৬০°", "৯০°", "১২০°", "১৮০°"], "answer": 1, "explanation": "৩টায় কাঁটা দুটি পরস্পরের ওপর লম্ব — ৯০°।"}, {"id": 153, "category": "iq", "difficulty": 1, "question": "A=১, B=২, C=৩ হলে CAT শব্দের অক্ষরগুলোর যোগফল কত?", "options": ["২০", "২৪", "২৬", "২২"], "answer": 1, "explanation": "C=৩, A=১, T=২০ — যোগফল ২৪।"}, {"id": 154, "category": "iq", "difficulty": 1, "question": "ধারাটির পরের সংখ্যা কত? ১, ৪, ৯, ১৬, ২৫, ?", "options": ["৩০", "৩৬", "৪৯", "৩২"], "answer": 1, "explanation": "এগুলো বর্গসংখ্যা: ১²,২²,৩²,৪²,৫² — পরের ৬² = ৩৬।"}, {"id": 155, "category": "iq", "difficulty": 1, "question": "কোন সংখ্যাটি বাকিদের থেকে আলাদা? ১২১, ১৪৪, ১৬৯, ২০০", "options": ["১২১", "১৪৪", "১৬৯", "২০০"], "answer": 3, "explanation": "বাকি তিনটি পূর্ণবর্গ (১১², ১২², ১৩²), ২০০ নয়।"}, {"id": 156, "category": "iq", "difficulty": 1, "question": "রহিম করিমের চেয়ে বড়, করিম সেলিমের চেয়ে বড়। সবচেয়ে ছোট কে?", "options": ["রহিম", "করিম", "সেলিম", "বলা যায় না"], "answer": 2, "explanation": "ক্রম: রহিম > করিম > সেলিম — সবচেয়ে ছোট সেলিম।"}, {"id": 157, "category": "iq", "difficulty": 1, "question": "অক্ষর ধারার পরের অক্ষর কোনটি? A, C, F, J, O, ?", "options": ["S", "T", "U", "V"], "answer": 2, "explanation": "ব্যবধান বাড়ছে ২,৩,৪,৫ — পরের ব্যবধান ৬, O+৬ = U।"}, {"id": 158, "category": "iq", "difficulty": 1, "question": "মৌলিক সংখ্যার ধারায় পরেরটি কত? ৩, ৫, ৭, ১১, ১৩, ?", "options": ["১৫", "১৭", "১৯", "২১"], "answer": 1, "explanation": "১৩-এর পরের মৌলিক সংখ্যা ১৭।"}, {"id": 159, "category": "iq", "difficulty": 1, "question": "সব গোলাপ ফুল, কিছু ফুল লাল। তাহলে নিশ্চিতভাবে বলা যায়—", "options": ["কিছু গোলাপ লাল", "সব গোলাপ লাল", "কোনো গোলাপ লাল নয়", "কোনোটিই নিশ্চিত নয়"], "answer": 3, "explanation": "লাল ফুলগুলো গোলাপ নাও হতে পারে — নিশ্চিত সিদ্ধান্ত নেই।"}, {"id": 160, "category": "iq", "difficulty": 2, "question": "ধারাটির পরের সংখ্যা কত? ১, ২, ৪, ৭, ১১, ১৬, ?", "options": ["২০", "২১", "২২", "২৪"], "answer": 2, "explanation": "ব্যবধান ১,২,৩,৪,৫ — পরের ব্যবধান ৬, তাই ২২।"}, {"id": 161, "category": "iq", "difficulty": 2, "question": "CAT-এর কোড DBU হলে DOG-এর কোড কী হবে?", "options": ["EPH", "EQH", "CPH", "EOH"], "answer": 0, "explanation": "প্রতিটি অক্ষর এক ধাপ এগিয়ে: D→E, O→P, G→H।"}, {"id": 162, "category": "iq", "difficulty": 2, "question": "ঘড়িতে ৪:৩০ বাজলে কাঁটা দুটির মধ্যবর্তী কোণ কত?", "options": ["৩০°", "৪৫°", "৬০°", "৯০°"], "answer": 1, "explanation": "৪:৩০-এ ঘণ্টার কাঁটা ৪ ও ৫-এর মাঝে — কোণ ৪৫°।"}, {"id": 163, "category": "iq", "difficulty": 2, "question": "সব A হয় B, সব B হয় C। তাহলে—", "options": ["সব C হয় A", "সব A হয় C", "কিছু A হয় C নাও হতে পারে", "কোনো A-ই C নয়"], "answer": 1, "explanation": "A পুরোপুরি B-এর ভেতরে, B পুরোপুরি C-এর ভেতরে — তাই সব A-ই C।"}, {"id": 164, "category": "iq", "difficulty": 2, "question": "ধারাটির পরের সংখ্যা কত? ২, ৩, ৫, ৯, ১৭, ?", "options": ["২৫", "৩১", "৩৩", "৩৪"], "answer": 2, "explanation": "প্রতিবার দ্বিগুণ করে ১ বিয়োগ: ১৭×২−১ = ৩৩।"}, {"id": 165, "category": "iq", "difficulty": 2, "question": "কোন সংখ্যাটি বাকিদের থেকে আলাদা? ৮, ২৭, ৬৪, ১০০", "options": ["৮", "২৭", "৬৪", "১০০"], "answer": 3, "explanation": "বাকি তিনটি ঘনসংখ্যা (২³, ৩³, ৪³), ১০০ নয়।"}, {"id": 166, "category": "iq", "difficulty": 2, "question": "A হলো B-এর বোন, B হলো C-এর মা। A, C-এর কে হন?", "options": ["ফুফু", "খালা", "দাদি", "বোন"], "answer": 1, "explanation": "মায়ের বোন হলেন খালা।"}, {"id": 167, "category": "iq", "difficulty": 2, "question": "একটি কাজ ৬ জনে ১২ দিনে শেষ করে। ৪ জনে কত দিন লাগবে?", "options": ["৮ দিন", "১৬ দিন", "১৮ দিন", "২৪ দিন"], "answer": 2, "explanation": "মোট কাজ ৭২ জন-দিন, ৪ জনে ৭২÷৪ = ১৮ দিন।"}, {"id": 168, "category": "iq", "difficulty": 2, "question": "আগামীকালের পরের দিন শনিবার হলে আজ কী বার?", "options": ["বুধবার", "বৃহস্পতিবার", "শুক্রবার", "রবিবার"], "answer": 1, "explanation": "আজ + ২ দিন = শনিবার, তাই আজ বৃহস্পতিবার।"}, {"id": 169, "category": "iq", "difficulty": 2, "question": "ধারাটির পরের সংখ্যা কত? ১, ১, ২, ৩, ৫, ৮, ১৩, ?", "options": ["১৮", "২০", "২১", "২৬"], "answer": 2, "explanation": "ফিবোনাচ্চি ধারা — ৮+১৩ = ২১।"}, {"id": 170, "category": "iq", "difficulty": 3, "question": "ধারাটির পরের সংখ্যা কত? ৩, ৭, ১৬, ৩৫, ৭৪, ?", "options": ["১৪৮", "১৫৩", "১৪৯", "১৫৫"], "answer": 1, "explanation": "নিয়ম: ×২+১, ×২+২, ×২+৩… তাই ৭৪×২+৫ = ১৫৩।"}, {"id": 171, "category": "iq", "difficulty": 3, "question": "একটি দুই অঙ্কের সংখ্যা তার অঙ্কদ্বয়ের যোগফলের ৪ গুণ। সংখ্যাটি কোনটি?", "options": ["২৪", "৩৬", "৪৮", "৩২"], "answer": 1, "explanation": "৩+৬=৯, ৯×৪=৩৬।"}, {"id": 172, "category": "iq", "difficulty": 3, "question": "তিনটি বাক্সে লেখা ‘আপেল’, ‘কমলা’, ‘মিশ্র’ — সব লেবেলই ভুল। একটা ফল তুলে নিশ্চিত হতে কোন বাক্স থেকে তুলবেন?", "options": ["আপেল লেখা বাক্স", "কমলা লেখা বাক্স", "মিশ্র লেখা বাক্স", "যেকোনো বাক্স"], "answer": 2, "explanation": "‘মিশ্র’ লেখা বাক্সটা মিশ্র নয়, এক ধরনের ফলই আছে — একটা তুললেই সব জানা যায়।"}, {"id": 173, "category": "iq", "difficulty": 3, "question": "কোনটি বড়: ২³ নাকি ৩²?", "options": ["২³", "৩²", "সমান", "বলা যায় না"], "answer": 1, "explanation": "২³=৮, ৩²=৯ — ৩² বড়।"}, {"id": 174, "category": "iq", "difficulty": 3, "question": "একটি ঘনকের সব পৃষ্ঠ রং করে ২৭টি সমান ছোট ঘনকে কাটা হলো। কয়টি ছোট ঘনকের ঠিক ২টি পৃষ্ঠ রঙিন?", "options": ["৮টি", "১২টি", "৬টি", "১৮টি"], "answer": 1, "explanation": "প্রতিটি ধারের মাঝের ঘনক — ১২টি ধারে ১২টি।"}, {"id": 175, "category": "iq", "difficulty": 3, "question": "দুজনের একজন সবসময় সত্য বলে, অন্যজন সবসময় মিথ্যা। সঠিক পথ জানতে একটিমাত্র প্রশ্নে কী জিজ্ঞেস করবেন?", "options": ["“তুমি কি সত্যবাদী?”", "“অন্যজনকে জিজ্ঞেস করলে সে কোন পথ দেখাবে?” — তার উল্টোটা নেব", "“সঠিক পথ কোনটা?”", "সম্ভব নয়"], "answer": 1, "explanation": "দুজনের উত্তরই ভুল পথ দেখাবে, তাই উল্টো পথটাই সঠিক।"}, {"id": 176, "category": "iq", "difficulty": 3, "question": "১ থেকে ১০০ পর্যন্ত সংখ্যাগুলো লিখলে ‘৭’ অঙ্কটি মোট কতবার আসে?", "options": ["১০ বার", "১৯ বার", "২০ বার", "২১ বার"], "answer": 2, "explanation": "এককের ঘরে ১০ বার, দশকের ঘরে (৭০–৭৯) ১০ বার — মোট ২০।"}, {"id": 177, "category": "iq", "difficulty": 3, "question": "ধারাটির পরের সংখ্যা কত? ১, ৩, ৬, ১০, ১৫, ?", "options": ["১৮", "২০", "২১", "২৫"], "answer": 2, "explanation": "ত্রিভুজ সংখ্যা — ব্যবধান ২,৩,৪,৫, পরের ব্যবধান ৬, তাই ২১।"}, {"id": 178, "category": "iq", "difficulty": 3, "question": "x-এর ২০% = y-এর ৩০% হলে x : y কত?", "options": ["২ : ৩", "৩ : ২", "১ : ১", "৫ : ৩"], "answer": 1, "explanation": "০.২x = ০.৩y, তাই x/y = ৩/২।"}, {"id": 179, "category": "iq", "difficulty": 3, "question": "কোন সংখ্যাটি বাকিদের থেকে আলাদা? ১২, ১৮, ২৪, ৩৫", "options": ["১২", "১৮", "২৪", "৩৫"], "answer": 3, "explanation": "বাকি তিনটি ৬-এর গুণিতক, ৩৫ নয়।"}], "pairs": [["Your own business", "Job security"], ["A flat in Dhaka", "Your own house in the village"], ["Trekking in the hills", "A holiday by the sea"], ["Working early in the morning", "Working late at night"], ["Reading books", "Listening to podcasts"], ["Cooking at home", "Eating out"], ["Saving money", "Spending on travel"], ["Android", "iPhone"], ["A long train journey", "Reaching fast by plane"], ["Living on your own", "Living with family"]], "daily": ["Is there a decision in your life you still think about — how would things be if it had gone the other way?", "If money were no obstacle, how would you spend the next five years?", "What does a successful life really mean to you — money, peace, or freedom?", "In hard times, whose face comes to mind first? Why?", "A skill that, if you learned it, would change your life?", "Which place in Bangladesh should everyone see at least once, in your view?", "Which childhood memory still makes you smile today?", "Business or a job — which brings more peace in the long run?", "A song that takes you straight back to a specific time in your life — which one?", "What is the biggest hardship of living abroad, in your view?", "Where do you want to see yourself ten years from now?", "Books, music, film — which one can you not live without? Why?", "Which quality in a person attracts you the most?", "If you could live one day as anyone at all, whose life would you choose?"], "stories": [{"title": "The Passenger on the Last Train", "opening": "Just before the eleven o'clock last train left, the old man sitting on the station bench looked at me and said, “You were not supposed to go today.”"}, {"title": "A Letter on a Rainy Day", "opening": "On the first rainy day of the monsoon, a letter arrived in the mailbox. No sender's name on the envelope, only: “For the one who is still waiting.”"}, {"title": "The Key to the Old House", "opening": "The day before my grandfather's old house was sold, I found a rusty key in a crack in the floor, with an unfamiliar name engraved on it."}, {"title": "The Midnight Phone Call", "opening": "At three in the morning, a call came from an unknown number. From the other side, someone spoke in my own voice: “Do not take that decision tomorrow morning.”"}, {"title": "The Village Across the River", "opening": "When the boat reached mid-river, the boatman suddenly stopped rowing and said, “Those who go to the village across return as different people.”"}, {"title": "The Light in the Closed Shop", "opening": "Every night after midnight, a soft light glows inside the closed tea shop in our neighbourhood — though the shop shut down five years ago."}]};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const INTENTS=[["listen","Just listen"],["vent","I need to vent"],["adda","Light chat"],["deep","Deep talk"]];
+const MOODS=[["sad","Feeling low"],["chat","Just chat"],["english","English"],["probashi","Expat"],["culture","Music & film"]];
+const INTERESTS=["Music","Football","Tech","Books","Film","Study","Work","Life"];
+let ws=null,matched=false,intent="",mood="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,meter=4,replyTarget=null,selected=null,typingTimer=null,recipShown=false,game=null,pendingInvite=null,rating="";
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function show(id){["screen-home","screen-matching","screen-chat","screen-end"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
+function chipRow(box,items,cb){items.forEach(([v,label])=>{const b=document.createElement("button");b.className="chip";b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=()=>cb(v,b);box.appendChild(b)})}
+chipRow($("#home-intents"),INTENTS,(v,b)=>{const on=intent===v;intent=on?"":v;$$("#home-intents .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true")});
+chipRow($("#home-moods"),MOODS,(v,b)=>{const on=mood===v;mood=on?"":v;$$("#home-moods .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true");prefsSummary()});
+INTERESTS.forEach(name=>{const b=document.createElement("button");b.className="chip";b.textContent=name;b.setAttribute("aria-pressed","false");b.onclick=()=>{if(interests.has(name)){interests.delete(name);b.setAttribute("aria-pressed","false")}else if(interests.size<3){interests.add(name);b.setAttribute("aria-pressed","true")}else toast("Pick up to 3 interests");prefsSummary()};$("#home-interests").appendChild(b)});
+function prefsSummary(){const bits=[];const m=MOODS.find(x=>x[0]===mood);if(m)bits.push(m[1]);if(interests.size)bits.push([...interests].join(", "));if($("#campus-input").value.trim())bits.push("Campus");$("#prefs-summary").textContent=bits.join(" · ")}
+$("#campus-input").addEventListener("input",prefsSummary);
+$("#campus-clear").onclick=()=>{$("#campus-input").value="";prefsSummary()};
+$("#age-check").onchange=e=>$("#gate-start").disabled=!e.target.checked;
+function dhaka(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=+x.value);return o}
+function dailyQuestion(){const d=dhaka();const n=Math.floor(Date.UTC(d.year,d.month-1,d.day)/86400000);return DATA.daily[Math.abs(n)%DATA.daily.length]}
+function countdown(){const d=dhaka(),now=d.hour*3600+d.minute*60+d.second,start=21*3600,end=22*3600,el=$("#countdown-text"),banner=$("#countdown-banner");
+ if(now>=start&&now<end){banner.classList.add("live");el.textContent="9 PM Strangerly live · "+Math.ceil((end-now)/60)+"m left";return}
+ banner.classList.remove("live");let diff=start-now;if(diff<0)diff+=86400;const h=Math.floor(diff/3600),m=Math.ceil(diff%3600/60);el.textContent="9 PM Strangerly starts in "+(h?h+"h ":"")+m+"m"}
+countdown();setInterval(countdown,30000);
+function connect(cb){if(ws&&ws.readyState===1)return cb&&cb();ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");ws.onopen=()=>cb&&cb();ws.onmessage=e=>{try{handle(JSON.parse(e.data))}catch{}};ws.onclose=()=>{$("#conn-status").textContent="● Reconnecting…";if(matched)sys("Connection lost. Tap Next to reconnect.");matched=false}}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-$('start').onclick=()=>{$('home').style.display='none';$('chat').style.display='flex';connect(find)};
-function find(){matched=false;$('msgs').innerHTML='';$('status').textContent='Finding someone…';send({type:'find',intent,interests:[...interests]})}
-function sys(t){const d=document.createElement('div');d.className='msg sys';d.textContent=t;$('msgs').appendChild(d);scroll()}
-function scroll(){$('msgs').scrollTop=$('msgs').scrollHeight}
-function bubble(text,who,quoteText,id){
-  const d=document.createElement('div');d.className='msg '+who;d.dataset.id=id||'';
-  if(quoteText){const q=document.createElement('span');q.className='quote';q.textContent=quoteText;d.appendChild(q)}
-  d.appendChild(document.createTextNode(text));
-  d.onclick=()=>{selected={el:d,text,id};$('sheet').classList.add('open')};
-  $('msgs').appendChild(d);scroll();return d;
-}
+connect();
+$("#gate-start").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
+function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;meter=4;recipShown=false;updateMeter();send({type:"find",intent,mood,interests:[...interests],campus:$("#campus-input").value.trim().toLowerCase()})}
+function scrollMsgs(){const m=$("#messages");m.scrollTop=m.scrollHeight}
+function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;$("#messages-inner").appendChild(d);scrollMsgs()}
+function bump(n){meter=Math.min(100,meter+n);updateMeter()}
+function updateMeter(){$("#meter-fill").style.width=meter+"%";$("#meter-label").textContent=meter<25?"Warming up":meter<55?"Good vibes":meter<85?"Great chat":"Best strangers!"}
+function bubble(text,who,quote,id){const row=document.createElement("div");row.className="msg-row "+(who==="me"?"me":"partner");
+ if(who!=="me"){const a=document.createElement("div");a.className="mini-avatar";a.textContent="S";row.appendChild(a)}
+ const b=document.createElement("div");b.className="bubble "+(who==="me"?"me":"partner");b.dataset.id=id||"";
+ if(quote){const q=document.createElement("span");q.className="quote";q.textContent=quote;b.appendChild(q)}
+ b.appendChild(document.createTextNode(text));row.appendChild(b);$("#messages-inner").appendChild(row);scrollMsgs();
+ let lastTap=0;b.addEventListener("click",()=>{const now=Date.now();if(now-lastTap<350){setReaction(b,"❤️");send({type:"reaction",emoji:"❤️",id});bump(2)}else{selected={el:b,text,id};setTimeout(()=>{if(Date.now()-lastTap>=350&&selected&&selected.el===b)openMsgSheet()},360)}lastTap=now});
+ return b}
+function setReaction(el,emoji){let r=el.querySelector(".react-badge");if(!r){r=document.createElement("span");r.className="react-badge";el.appendChild(r)}r.textContent=emoji}
+function openSheet(html){$("#sheet-box").innerHTML=html;$("#sheet").classList.add("open")}
+function closeSheet(){$("#sheet").classList.remove("open")}
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+function openMsgSheet(){openSheet(`<h3>React or reply</h3><div class="react-row">${["❤️","😂","😮","😢","😡","👍","🔥"].map(e=>`<button data-react="${e}">${e}</button>`).join("")}</div><button class="sheet-btn" id="sh-quote">Quote reply</button><button class="sheet-btn" id="sh-copy">Copy text</button><button class="sheet-btn" id="sh-close">Cancel</button>`);
+ $$("#sheet-box [data-react]").forEach(b=>b.onclick=()=>{if(selected){setReaction(selected.el,b.dataset.react);send({type:"reaction",emoji:b.dataset.react,id:selected.id});bump(2)}closeSheet()});
+ $("#sh-quote").onclick=()=>{if(selected){replyTarget=selected;$("#reply-text").textContent=selected.text;$("#reply-preview").classList.remove("hidden");$("#composer-input").focus()}closeSheet()};
+ $("#sh-copy").onclick=async()=>{try{await navigator.clipboard.writeText(selected?selected.text:"");toast("Copied")}catch{toast("Copy not available")}closeSheet()};
+ $("#sh-close").onclick=closeSheet}
+$("#reply-cancel").onclick=()=>{replyTarget=null;$("#reply-preview").classList.add("hidden")};
+$("#whisper-x").onclick=()=>$("#whisper").classList.add("hidden");
+function doSend(text){text=(text??$("#composer-input").value).trim();if(!text||!matched)return;const id="m"+(++msgSeq);bubble(text,"me",replyTarget?replyTarget.text:"",id);send({type:"message",text,quote:replyTarget?replyTarget.text:"",id});$("#composer-input").value="";replyTarget=null;$("#reply-preview").classList.add("hidden");totalMsgs++;bump(4);send({type:"typing",typing:false})}
+$("#send-btn").onclick=()=>doSend();
+$("#composer-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();doSend()}});
+$("#composer-input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(110,e.target.scrollHeight)+"px";send({type:"typing",typing:true});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:"typing",typing:false}),1500)});
+["How was your day, really?","What made you smile today?","What is on your mind tonight?"].forEach(q=>{const b=document.createElement("button");b.className="chip";b.textContent=q;b.onclick=()=>{$("#reciprocity").classList.add("hidden");doSend(q)};$("#recip-chips").appendChild(b)});
 function handle(m){
-  if(m.type==='online'||m.type==='welcome')$('online').textContent=m.count??m.online;
-  if(m.type==='queued'){$('status').textContent='Finding someone… ('+(m.online||'')+' online)'}
-  if(m.type==='matched'){matched=true;$('status').textContent='Connected to a stranger. Say hello!';sys('You are now chatting with a stranger. Be kind.')}
-  if(m.type==='message'){$('typing').textContent='';bubble(m.text,'them',m.quote,m.id)}
-  if(m.type==='sent'){/* server masked echo could update bubble; keep simple */}
-  if(m.type==='typing')$('typing').textContent=m.typing?'Stranger is typing…':'';
-  if(m.type==='reaction'){const el=document.querySelector(`[data-id="${m.id}"]`);if(el){let r=el.querySelector('.react');if(!r){r=document.createElement('span');r.className='react';el.appendChild(r)}r.textContent=m.emoji}}
-  if(m.type==='partner-left'){matched=false;$('status').textContent='Stranger left.';sys('Stranger left the chat.');setTimeout(()=>{if($('chat').style.display!=='none')find()},1200)}
-  if(m.type==='reported')sys('Reported. Thank you — finding someone new…');
-  if(m.type==='error')sys(m.message);
+ if(m.type==="online"||m.type==="welcome"){const c=m.count??m.online;$("#online-count").textContent=c;$("#match-online").textContent=c+" online"}
+ if(m.type==="queued"){$("#match-online").textContent=(m.online||"–")+" online"}
+ if(m.type==="matched"){matched=true;show("screen-chat");$("#conn-status").textContent="● Connected";$("#whisper-topic").textContent=dailyQuestion();$("#whisper").classList.remove("hidden");
+  $("#partner-sub").textContent="Real person · anonymous";$("#match-notes").textContent=m.sameCampus?"· Same campus":(m.shared&&m.shared.length?"· Both like "+m.shared.join(", "):"");
+  sys("You are now chatting with a real stranger. Be kind — no names needed.");if(m.sameCampus)sys("Quiet note: you may be from the same campus.")}
+ if(m.type==="message"){$("#typing").textContent="";bubble(m.text,"partner",m.quote,m.id);totalMsgs++;partnerMsgs++;bump(4);
+  if(partnerMsgs===3&&!recipShown){recipShown=true;$("#reciprocity").classList.remove("hidden")}}
+ if(m.type==="typing")$("#typing").textContent=m.typing?"Stranger is typing…":"";
+ if(m.type==="reaction"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el)setReaction(el,m.emoji);bump(2)}
+ if(m.type==="game")onGame(m.payload||{});
+ if(m.type==="kind-goodbye"){sys("Your stranger said a kind goodbye. Take care. ❤️");bump(3)}
+ if(m.type==="partner-left"){const was=matched;matched=false;game=null;$("#typing").textContent="";
+  if($("#screen-chat").classList.contains("hidden"))return;
+  sys("Stranger left the chat.");
+  if(autoConnect){sys("Finding the next stranger…");setTimeout(()=>{if(!matched&&!$("#screen-chat").classList.contains("hidden")){show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)}},1100)}
+  else{show("screen-matching");$("#match-title").textContent="Stranger left";$("#match-sub").textContent="Auto-connect is off. Connect when you are ready.";$("#match-actions").classList.remove("hidden")}}
+ if(m.type==="reported")sys("Reported. Thank you — finding someone new…");
+ if(m.type==="error"){toast(m.message||"Something went wrong");sys(m.message||"")}
 }
-function doSend(){
-  const t=$('input').value.trim();if(!t||!matched)return;
-  const id='m'+(++msgSeq);
-  bubble(t,'me',quote,id);send({type:'message',text:t,quote,id});
-  $('input').value='';quote='';$('quoteBar').style.display='none';send({type:'typing',typing:false});
+$("#btn-next").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(()=>send({type:"next",intent,mood,interests:[...interests],campus:$("#campus-input").value.trim().toLowerCase()}))};
+$("#btn-manual-next").onclick=()=>{$("#match-actions").classList.add("hidden");$("#match-title").textContent="Finding a partner…";connect(find)};
+$("#btn-match-home").onclick=()=>{send({type:"stop"});show("screen-home")};
+function openSafety(){openSheet(`<h3>Safety &amp; transparency</h3><div style="line-height:1.65;color:var(--dim)">
+<p><strong style="color:var(--text)">Real people, no names.</strong> Strangerly matches you with a real stranger. No profile, no name, no photo is shown.</p>
+<p><strong style="color:var(--text)">Safety Shield.</strong> Phone numbers (English and Bengali digits), links, emails and social handles are hidden automatically before delivery.</p>
+<p><strong style="color:var(--text)">You are in control.</strong> Leave anytime with Next. Report or block ends the chat and you will not be matched with that person again in this session.</p>
+<p><strong style="color:var(--text)">Never share</strong> your address, passwords, money details or private photos. Chats are not saved on the server; reported chats keep only the last few masked messages in memory for review.</p>
+<p>Emergency in Bangladesh: <a href="tel:999">999</a> · Kaan Pete Roi: <a href="tel:+8809612119911">+880 9612-119911</a></p>
+<p>Made by Abdul Ahad</p></div><button class="sheet-btn" onclick="document.querySelector('#sheet').classList.remove('open')">Close</button>`)}
+$("#home-safety").onclick=openSafety;
+$("#btn-menu").onclick=()=>{openSheet(`<h3>Chat options</h3>
+<button class="sheet-btn" id="m-games">🎲 Do something together</button>
+<button class="sheet-btn switch-row" id="m-auto"><span>Auto-connect next stranger</span><span class="switch" id="auto-switch" aria-pressed="${autoConnect}"></span></button>
+<button class="sheet-btn" id="m-goodbye">💛 Kind goodbye</button>
+<button class="sheet-btn" id="m-safety">🛡️ Safety &amp; transparency</button>
+<button class="sheet-btn danger" id="m-report">🚩 Report &amp; block</button>
+<button class="sheet-btn danger" id="m-block">⛔ Block &amp; find new</button>
+<button class="sheet-btn" id="m-end">End chat</button>
+<button class="sheet-btn" id="m-close">Cancel</button>`);
+ $("#m-games").onclick=openGames;
+ $("#m-auto").onclick=()=>{autoConnect=!autoConnect;$("#auto-switch").setAttribute("aria-pressed",autoConnect);toast("Auto-connect "+(autoConnect?"on":"off"))};
+ $("#m-goodbye").onclick=()=>{send({type:"kind-goodbye"});sys("You said a kind goodbye. ❤️");closeSheet()};
+ $("#m-safety").onclick=openSafety;
+ $("#m-report").onclick=openReport;
+ $("#m-block").onclick=()=>{closeSheet();show("screen-matching");send({type:"block"})};
+ $("#m-end").onclick=()=>{closeSheet();endChat()};
+ $("#m-close").onclick=closeSheet};
+function openReport(){const reasons=["Harassment or abuse","Sexual content","Asking for personal info","Spam or scam","Under 18","Other"];
+ openSheet(`<h3>Report this stranger</h3><p class="dim" style="line-height:1.6">The chat will end, you will not be matched again, and the last few masked messages are kept in memory for review.</p>${reasons.map(r=>`<button class="sheet-btn danger" data-reason="${r}">${r}</button>`).join("")}<button class="sheet-btn" id="r-close">Cancel</button>`);
+ $$("#sheet-box [data-reason]").forEach(b=>b.onclick=()=>{closeSheet();show("screen-matching");send({type:"report",reason:b.dataset.reason})});
+ $("#r-close").onclick=closeSheet}
+function endChat(){send({type:"stop"});matched=false;$("#end-stats").textContent=totalMsgs?`You exchanged ${totalMsgs} messages. Fun meter reached ${meter}%.`:"No messages exchanged this time.";show("screen-end")}
+$("#btn-again").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
+$("#btn-end-home").onclick=()=>show("screen-home");
+[["😞","Not good"],["😐","Okay"],["🙂","Good"],["😄","Great"],["🤩","Loved it"]].forEach(([f,label])=>{const b=document.createElement("button");b.textContent=f;b.onclick=()=>{rating=label;$$("#faces button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#face-label").textContent=label};$("#faces").appendChild(b)});
+$("#btn-copy-feedback").onclick=async()=>{const t=`Strangerly feedback${rating?" ("+rating+")":""}: ${$("#feedback-text").value.trim()||"—"} — Made by Abdul Ahad`;try{await navigator.clipboard.writeText(t);toast("Feedback copied")}catch{toast("Copy not available")}};
+/* ---------- Games (real partner, relayed) ---------- */
+function gameSend(payload){send({type:"game",payload})}
+function openGames(){if(!matched){toast("Wait for a partner first");return}
+ openSheet(`<h3>Do something together</h3><p class="dim" style="line-height:1.6">Pick one — your stranger can accept or decline. Nothing starts without both of you.</p>
+ <button class="exp-card" data-game="story"><span class="tag">New</span><h4>Story Chain</h4><p>Take turns adding one line each — 8 lines, one story written together, with a share card at the end.</p></button>
+ <button class="exp-card" data-game="match"><h4>How Much Do We Match?</h4><p>5 choices, both answer, see your match in percent.</p></button>
+ <button class="exp-card" data-game="quiz"><span class="tag">Quick 5</span><h4>Brain Battle</h4><p>Riddles, science, maths, Islamic knowledge — 5 adult-level questions in Bengali, same question for both.</p></button>
+ <button class="sheet-btn" id="g-close">Cancel</button>`);
+ $$("#sheet-box [data-game]").forEach(b=>b.onclick=()=>inviteGame(b.dataset.game));
+ $("#g-close").onclick=closeSheet}
+function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function inviteGame(kind){closeSheet();let payload={kind:"invite",game:kind};
+ if(kind==="story")payload.story=DATA.stories[Math.floor(Math.random()*DATA.stories.length)];
+ if(kind==="match")payload.pairs=shuffled(DATA.pairs).slice(0,5);
+ if(kind==="quiz")payload.qids=shuffled(DATA.quiz).slice(0,5).map(q=>q.id);
+ pendingInvite=payload;gameSend(payload);sys("Game invitation sent. Waiting for your stranger…")}
+function gameCard(html){const d=document.createElement("div");d.className="game-card glass";d.innerHTML=html;$("#messages-inner").appendChild(d);scrollMsgs();return d}
+function onGame(p){
+ if(p.kind==="invite"){pendingInvite=p;const names={story:"Story Chain",match:"How Much Do We Match?",quiz:"Brain Battle"};
+  const card=gameCard(`<h3>🎲 ${names[p.game]||"Game"} invitation</h3><p>Your stranger wants to play together.</p><div class="opt-grid"><button class="opt" id="inv-accept">Accept</button><button class="opt" id="inv-decline">Decline</button></div>`);
+  card.querySelector("#inv-accept").onclick=()=>{gameSend({kind:"accept",game:p.game});startGame(p,false);card.remove()};
+  card.querySelector("#inv-decline").onclick=()=>{gameSend({kind:"decline",game:p.game});card.remove();sys("You declined the game.")};return}
+ if(p.kind==="decline"){sys("Your stranger declined the game. No problem — keep chatting.");pendingInvite=null;return}
+ if(p.kind==="accept"){if(pendingInvite)startGame(pendingInvite,true);pendingInvite=null;return}
+ if(!game)return;
+ if(p.kind==="story-line"&&game.type==="story"){game.lines.push(p.text);renderStory();if(game.lines.length>=8)finishStory()}
+ if(p.kind==="match-choice"&&game.type==="match"){game.theirs[p.round]=p.choice;maybeRevealMatch()}
+ if(p.kind==="quiz-answer"&&game.type==="quiz"){game.theirs[p.round]=p.choice;maybeRevealQuiz()}
 }
-$('send').onclick=doSend;
-$('input').addEventListener('keydown',e=>{if(e.key==='Enter')doSend()});
-$('input').addEventListener('input',()=>{send({type:'typing',typing:true});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:'typing',typing:false}),1500)});
-$('next').onclick=()=>connect(()=>{send({type:'next'});$('msgs').innerHTML='';$('status').textContent='Finding someone…'});
-$('end').onclick=()=>{send({type:'stop'});matched=false;$('chat').style.display='none';$('home').style.display='block'};
-$('menuBtn').onclick=()=>$('menu').classList.toggle('open');
-$('report').onclick=()=>{send({type:'report',reason:'user report'});$('menu').classList.remove('open');$('msgs').innerHTML=''};
-$('block').onclick=()=>{send({type:'block'});$('menu').classList.remove('open');$('msgs').innerHTML=''};
-$('quoteCancel').onclick=()=>{quote='';$('quoteBar').style.display='none'};
-['❤️','😂','😮','😢','👍','🔥'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{if(selected){let r=selected.el.querySelector('.react');if(!r){r=document.createElement('span');r.className='react';selected.el.appendChild(r)}r.textContent=e;send({type:'reaction',emoji:e,id:selected.id})}$('sheet').classList.remove('open')};$('reactRow').appendChild(b)});
-$('quoteBtn').onclick=()=>{if(selected){quote=selected.text;$('quoteText').textContent='Replying to: '+quote;$('quoteBar').style.display='block';$('input').focus()}$('sheet').classList.remove('open')};
-$('sheetClose').onclick=()=>$('sheet').classList.remove('open');
-connect(()=>{});
-</script>
-</body>
-</html>
+function startGame(p,inviter){bump(8);
+ if(p.game==="story"){game={type:"story",title:p.story.title,lines:[p.story.opening],myTurn:inviter};renderStory()}
+ if(p.game==="match"){game={type:"match",pairs:p.pairs,round:0,mine:{},theirs:{},matches:0};renderMatch()}
+ if(p.game==="quiz"){game={type:"quiz",qs:p.qids.map(id=>DATA.quiz.find(q=>q.id===id)).filter(Boolean),round:0,mine:{},theirs:{},myScore:0,theirScore:0};renderQuiz()}}
+function renderStory(){$$(".story-live").forEach(e=>e.remove());
+ const card=gameCard(`<h3>📖 Story Chain — ${esc(game.title)}</h3><div class="story-lines">${game.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div><p>${game.lines.length}/8 lines · ${game.myTurn?"Your turn — add one line below.":"Waiting for your stranger's line…"}</p>${game.myTurn?`<div class="inline-form"><input id="story-input" maxlength="220" placeholder="Your line…"><button id="story-add">Add</button></div>`:""}`);
+ card.classList.add("story-live");
+ const add=card.querySelector("#story-add");if(add)add.onclick=()=>{const t=card.querySelector("#story-input").value.trim();if(!t)return;game.lines.push(t);game.myTurn=false;gameSend({kind:"story-line",text:t});if(game.lines.length>=8)finishStory();else renderStory()}}
+function finishStory(){const text=`📖 ${game.title}\n\n${game.lines.join("\n")}\n\nWritten together on Strangerly — Made by Abdul Ahad`;
+ const card=gameCard(`<h3>📖 Story complete!</h3><div class="story-lines">${game.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div><button class="btn-primary" id="story-copy">Copy story card</button>`);
+ card.querySelector("#story-copy").onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Story copied")}catch{toast("Copy not available")}};game=null;bump(10)}
+function renderMatch(){if(game.round>=game.pairs.length)return finishMatch();
+ const [a,b]=game.pairs[game.round];
+ const card=gameCard(`<h3>💛 How Much Do We Match?</h3><p>Choice ${game.round+1} of 5 — pick honestly, reveal together.</p><div class="opt-grid"><button class="opt" data-c="0">${esc(a)}</button><button class="opt" data-c="1">${esc(b)}</button></div><p class="match-wait"></p>`);
+ card.classList.add("match-live");game.card=card;
+ card.querySelectorAll("[data-c]").forEach(btn=>btn.onclick=()=>{if(game.mine[game.round]!==undefined)return;game.mine[game.round]=+btn.dataset.c;btn.classList.add("picked");gameSend({kind:"match-choice",round:game.round,choice:+btn.dataset.c});card.querySelector(".match-wait").textContent="Waiting for your stranger…";maybeRevealMatch()})}
+function maybeRevealMatch(){if(!game||game.type!=="match")return;const r=game.round;
+ if(game.mine[r]===undefined||game.theirs[r]===undefined)return;
+ const same=game.mine[r]===game.theirs[r];if(same)game.matches++;
+ sys(same?"💛 You both chose the same!":"Different tastes — interesting!");
+ game.round++;setTimeout(renderMatch,900)}
+function finishMatch(){const pct=Math.round(game.matches/5*100);
+ const card=gameCard(`<h3>💛 You match ${pct}%</h3><p>${game.matches} of 5 choices were the same. ${pct>=80?"Rare connection!":pct>=50?"More alike than different.":"Opposites attract, maybe."}</p><button class="btn-primary" id="match-copy">Copy result card</button>`);
+ card.querySelector("#match-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`💛 We matched ${pct}% on Strangerly (${game.matches}/5) — Made by Abdul Ahad`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
+function renderQuiz(){if(game.round>=game.qs.length)return finishQuiz();
+ const q=game.qs[game.round];
+ const card=gameCard(`<h3>🧠 Brain Battle · ${game.round+1}/5</h3><p style="color:var(--text);font-size:1.08rem;font-weight:700">${esc(q.question)}</p><div class="opt-grid">${q.options.map((o,i)=>`<button class="opt" data-c="${i}">${esc(o)}</button>`).join("")}</div><p class="quiz-wait"></p>`);
+ game.card=card;
+ card.querySelectorAll("[data-c]").forEach(btn=>btn.onclick=()=>{if(game.mine[game.round]!==undefined)return;game.mine[game.round]=+btn.dataset.c;btn.classList.add("picked");gameSend({kind:"quiz-answer",round:game.round,choice:+btn.dataset.c});card.querySelector(".quiz-wait").textContent="Waiting for your stranger…";maybeRevealQuiz()})}
+function maybeRevealQuiz(){if(!game||game.type!=="quiz")return;const r=game.round,q=game.qs[r];
+ if(game.mine[r]===undefined||game.theirs[r]===undefined)return;
+ if(game.mine[r]===q.answer)game.myScore++;if(game.theirs[r]===q.answer)game.theirScore++;
+ if(game.card)game.card.querySelectorAll("[data-c]").forEach((b,i)=>{if(i===q.answer)b.classList.add("correct");else if(i===game.mine[r])b.classList.add("wrong")});
+ sys(`Answer: ${q.options[q.answer]} — ${q.explanation} (You ${game.myScore} · Stranger ${game.theirScore})`);
+ game.round++;setTimeout(renderQuiz,1800)}
+function finishQuiz(){const verdict=game.myScore>game.theirScore?"You win! 🏆":game.myScore<game.theirScore?"Stranger wins this time.":"It's a draw!";
+ const card=gameCard(`<h3>🧠 Brain Battle finished</h3><p style="font-size:1.15rem;color:var(--text)"><strong>You ${game.myScore} · Stranger ${game.theirScore}</strong></p><p>${verdict}</p><button class="btn-primary" id="quiz-copy">Copy result card</button>`);
+ card.querySelector("#quiz-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`🧠 Brain Battle on Strangerly: Me ${game.myScore} — Stranger ${game.theirScore}. Made by Abdul Ahad`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
+</script></body></html>
