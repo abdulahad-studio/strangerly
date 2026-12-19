@@ -104,6 +104,12 @@ h1.brand{font-size:2.7rem;margin:64px 0 4px;line-height:1.15}
 .react-row{display:flex;justify-content:space-between;margin-bottom:14px}.react-row button{font-size:28px;padding:7px}
 .faces{display:flex;justify-content:center;gap:8px}.faces button{font-size:34px;padding:8px;border-radius:14px}.faces button.on{background:rgba(246,183,60,.2)}
 textarea.feedback{width:100%;min-height:90px;background:rgba(255,255,255,.06);border:1px solid var(--gb);border-radius:15px;padding:13px;resize:vertical}
+.toast.warn{background:#fde68a;color:#451a03;border:2px solid #f59e0b;border-radius:16px;line-height:1.45}
+.ban-box{max-width:460px;margin:48px auto 0;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--gb);border-radius:24px;padding:30px 24px}
+.ban-box .ban-icon{font-size:52px}.ban-box h2{margin:10px 0 8px;font-size:1.7rem}
+.ban-meta{text-align:left;line-height:1.7;color:var(--dim);background:rgba(0,0,0,.25);border-radius:14px;padding:14px 16px;margin:18px 0;word-break:break-word}
+.ban-meta b{color:var(--text)}
+a.btn-primary{display:block;text-decoration:none;text-align:center;box-sizing:border-box}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#ecf6f0;color:#05231b;font-weight:700;border-radius:999px;padding:11px 18px;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center}
 .switch-row{display:flex;justify-content:space-between;align-items:center;gap:14px}
 .switch{width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid var(--gb);position:relative;flex:none}
@@ -183,6 +189,21 @@ textarea.feedback{width:100%;min-height:90px;background:rgba(255,255,255,.06);bo
  <p class="home-credit">Made by Abdul Ahad</p>
 </div></section>
 
+<section id="screen-banned" class="screen hidden"><div class="wrap"><div class="ban-box">
+ <div class="ban-icon">⛔</div>
+ <h2>You are banned for 24 hours</h2>
+ <p class="dim" style="line-height:1.65">Strangerly's Safety Shield recorded 6 rule violations from this device/connection. You cannot chat until the ban ends.</p>
+ <div class="ban-meta">
+  <div>Reason: <b id="ban-reason">—</b></div>
+  <div>Ban ID: <b id="ban-id">—</b></div>
+  <div>Ban ends: <b id="ban-until">—</b></div>
+  <div>Time left: <b id="ban-left">—</b></div>
+ </div>
+ <a class="btn-primary" id="ban-appeal" href="mailto:abdulahadshamim45@gmail.com">✉️ Appeal this ban</a>
+ <p class="small dim" style="line-height:1.6;margin-top:14px">Appeal opens your email app with the Ban ID and reason filled in. Just explain what happened — no personal information is needed.</p>
+ <p class="home-credit">Made by Abdul Ahad</p>
+</div></div></section>
+
 <div class="sheet" id="sheet"><div class="sheet-box" id="sheet-box"></div></div>
 <script>
 "use strict";
@@ -193,8 +214,8 @@ const INTENTS=[["listen","Just listen"],["vent","I need to vent"],["adda","Light
 const MOODS=[["sad","Feeling low"],["chat","Just chat"],["english","English"],["probashi","Expat"],["culture","Music & film"]];
 const INTERESTS=["Music","Football","Tech","Books","Film","Study","Work","Life"];
 let ws=null,matched=false,intent="",mood="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,meter=4,replyTarget=null,selected=null,typingTimer=null,recipShown=false,game=null,pendingInvite=null,rating="";
-function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function show(id){["screen-home","screen-matching","screen-chat","screen-end"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
+function toast(t,ms,warn){const d=document.createElement("div");d.className="toast"+(warn?" warn":"");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
+function show(id){["screen-home","screen-matching","screen-chat","screen-end","screen-banned"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
 function chipRow(box,items,cb){items.forEach(([v,label])=>{const b=document.createElement("button");b.className="chip";b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=()=>cb(v,b);box.appendChild(b)})}
 chipRow($("#home-intents"),INTENTS,(v,b)=>{const on=intent===v;intent=on?"":v;$$("#home-intents .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true")});
 chipRow($("#home-moods"),MOODS,(v,b)=>{const on=mood===v;mood=on?"":v;$$("#home-moods .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true");prefsSummary()});
@@ -209,7 +230,19 @@ function countdown(){const d=dhaka(),now=d.hour*3600+d.minute*60+d.second,start=
  if(now>=start&&now<end){banner.classList.add("live");el.textContent="9 PM Strangerly live · "+Math.ceil((end-now)/60)+"m left";return}
  banner.classList.remove("live");let diff=start-now;if(diff<0)diff+=86400;const h=Math.floor(diff/3600),m=Math.ceil(diff%3600/60);el.textContent="9 PM Strangerly starts in "+(h?h+"h ":"")+m+"m"}
 countdown();setInterval(countdown,30000);
-function connect(cb){if(ws&&ws.readyState===1)return cb&&cb();ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");ws.onopen=()=>cb&&cb();ws.onmessage=e=>{try{handle(JSON.parse(e.data))}catch{}};ws.onclose=()=>{$("#conn-status").textContent="● Reconnecting…";if(matched)sys("Connection lost. Tap Next to reconnect.");matched=false}}
+let banned=false,banTimer=null;
+function clientId(){try{let id=localStorage.getItem("strangerly-cid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+Math.random().toString(36).slice(2));localStorage.setItem("strangerly-cid",id)}return id}catch{return ""}}
+function showBan(m){banned=true;matched=false;show("screen-banned");
+ $("#ban-reason").textContent=m.reason||"Rule violations";$("#ban-id").textContent=m.banId||"—";
+ const until=m.until?new Date(m.until):null;$("#ban-until").textContent=until?until.toLocaleString():"—";
+ const tick=()=>{const left=until?until-Date.now():(m.remainingMs||0);if(left<=0){$("#ban-left").textContent="Ban ended — reload the page";clearInterval(banTimer);return}
+  const h=Math.floor(left/3600000),mi=Math.floor(left%3600000/60000),se=Math.floor(left%60000/1000);
+  $("#ban-left").textContent=h+"h "+mi+"m "+se+"s"};
+ tick();clearInterval(banTimer);banTimer=setInterval(tick,1000);
+ const subject=encodeURIComponent("Strangerly ban appeal "+(m.banId||""));
+ const body=encodeURIComponent("Hello, I want to appeal my Strangerly ban.\n\nBan ID: "+(m.banId||"")+"\nReason shown: "+(m.reason||"")+"\nBan ends: "+(until?until.toLocaleString():"")+"\n\nMy explanation:\n");
+ $("#ban-appeal").href="mailto:"+(m.appealEmail||"abdulahadshamim45@gmail.com")+"?subject="+subject+"&body="+body}
+function connect(cb){if(banned)return;if(ws&&ws.readyState===1)return cb&&cb();ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws?cid="+encodeURIComponent(clientId()));ws.onopen=()=>cb&&cb();ws.onmessage=e=>{try{handle(JSON.parse(e.data))}catch{}};ws.onclose=()=>{if(banned)return;$("#conn-status").textContent="● Reconnecting…";if(matched)sys("Connection lost. Tap Next to reconnect.");matched=false}}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 connect();
 $("#gate-start").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
@@ -259,6 +292,9 @@ function handle(m){
   if(autoConnect){sys("Finding the next stranger…");setTimeout(()=>{if(!matched&&!$("#screen-chat").classList.contains("hidden")){show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)}},1100)}
   else{show("screen-matching");$("#match-title").textContent="Stranger left";$("#match-sub").textContent="Auto-connect is off. Connect when you are ready.";$("#match-actions").classList.remove("hidden")}}
  if(m.type==="reported")sys("Reported. Thank you — finding someone new…");
+ if(m.type==="warning"){toast("⚠️ "+(m.message||("Warning "+m.count+"/"+m.limit)),5200,true);if(!$("#screen-chat").classList.contains("hidden"))sys("⚠️ "+(m.message||""))}
+ if(m.type==="banned"){showBan(m)}
+ if(m.type==="sent"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el&&typeof m.text==="string"){const nodes=[...el.childNodes].filter(n=>n.nodeType===3);if(nodes.length)nodes[nodes.length-1].textContent=m.text;else el.appendChild(document.createTextNode(m.text))}}
  if(m.type==="error"){toast(m.message||"Something went wrong");sys(m.message||"")}
 }
 $("#btn-next").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(()=>send({type:"next",intent,mood,interests:[...interests],campus:$("#campus-input").value.trim().toLowerCase()}))};
@@ -266,7 +302,7 @@ $("#btn-manual-next").onclick=()=>{$("#match-actions").classList.add("hidden");$
 $("#btn-match-home").onclick=()=>{send({type:"stop"});show("screen-home")};
 function openSafety(){openSheet(`<h3>Safety &amp; transparency</h3><div style="line-height:1.65;color:var(--dim)">
 <p><strong style="color:var(--text)">Real people, no names.</strong> Strangerly matches you with a real stranger. No profile, no name, no photo is shown.</p>
-<p><strong style="color:var(--text)">Safety Shield.</strong> Phone numbers (English and Bengali digits), links, emails and social handles are hidden automatically before delivery.</p>
+<p><strong style="color:var(--text)">Safety Shield.</strong> Phone numbers (English and Bengali digits, emoji or symbols between digits, or split across messages), links, emails, usernames and abusive or sexual language are hidden automatically before delivery.</p><p><strong>Warnings &amp; bans.</strong> Each blocked attempt is 1 warning with the reason shown. 6 warnings = 24-hour ban, with an appeal option by email.</p>
 <p><strong style="color:var(--text)">You are in control.</strong> Leave anytime with Next. Report or block ends the chat and you will not be matched with that person again in this session.</p>
 <p><strong style="color:var(--text)">Never share</strong> your address, passwords, money details or private photos. Chats are not saved on the server; reported chats keep only the last few masked messages in memory for review.</p>
 <p>Emergency in Bangladesh: <a href="tel:999">999</a> · Kaan Pete Roi: <a href="tel:+8809612119911">+880 9612-119911</a></p>

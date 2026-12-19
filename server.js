@@ -4,6 +4,7 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
@@ -58,10 +59,13 @@ function extractDigits(text) {
   }
   return d;
 }
-function maskContacts(text) {
+function maskContactsDetailed(text) {
   let t = normalizeDigits(text);
+  const reasons = [];
+  const track = (label, before) => { if (t !== before && !reasons.includes(label)) reasons.push(label); return t; };
+  let before = t;
   // emails
-  t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[hidden]');
+  t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[hidden]'); track('sharing email addresses is not allowed', before); before = t;
   // urls (http, www, bare domains with common tlds)
   t = t.replace(/\b(?:https?:\/\/|www\.)[^\s]+/gi, '[hidden]');
   t = t.replace(/\b[a-z0-9-]+\.(?:com|net|org|io|me|bd|info|xyz|site|online|app|dev|co|tv|gg|link|page)\b[^\s]*/gi, '[hidden]');
@@ -72,6 +76,7 @@ function maskContacts(text) {
   // single token, letters on both sides of . or _, total length >= 5.
   // Normal punctuation ("Mr. Smith", "3.5", "e.g.") has spaces/short parts, untouched.
   t = t.replace(/\b[A-Za-z][A-Za-z0-9]{1,}(?:[._][A-Za-z0-9]+)+\b/g, (m) => (m.length >= 5 ? '[hidden]' : m));
+  track('sharing links or usernames is not allowed', before); before = t;
   // spelled-out digit sequences: 7+ digit words in a row
   const spelledWords = Object.keys(SPELLED_DIGITS).join('|');
   t = t.replace(new RegExp(`\\b(?:${spelledWords})(?:[\\s,\\-]+(?:${spelledWords})){6,}\\b`, 'gi'), '[hidden]');
@@ -80,8 +85,17 @@ function maskContacts(text) {
     const digits = m.replace(/[^0-9০-৯]/g, '');
     return digits.length >= 7 ? '[hidden]' : m;
   });
-  return t;
+  // digits separated by emojis/symbols: 017🍑7427😂864, 0*1*7*..., 017#7427#864
+  // Letters (EN/BN) between digit groups break the sequence, so normal
+  // sentences with numbers ("2 cats and 3 dogs", ages, years, prices) stay.
+  t = t.replace(new RegExp(`[+${BN}0-9](?:[^\\p{L}${BN}0-9]{0,4}[${BN}0-9]){6,}`, 'gu'), (m) => {
+    const digits = m.replace(/[^0-9০-৯]/g, '');
+    return digits.length >= 7 ? '[hidden]' : m;
+  });
+  track('sharing phone numbers is not allowed', before);
+  return { text: t, reasons };
 }
+function maskContacts(text) { return maskContactsDetailed(text).text; }
 
 /* ---------- profanity / sexual-content masking ---------- */
 // English + Banglish stems. Matched as whole words only (so "class",
@@ -101,6 +115,53 @@ const PROFANITY_STEMS = [
   'shuyor', 'bal', 'khankir', 'magir', 'randir', 'chodna', 'chudna', 'chudir',
   'magibaj', 'lund', 'lauda', 'bhosda', 'chut', 'choot', 'gaand', 'gand',
   'bainchot', 'madarchot', 'khankimagi',
+  // expanded English vulgar / sexual / harassment stems
+  'fuckin','fucker','fuckboy','fuckgirl','motherfuck','shithead','shitface','shitbag','bullshitting',
+  'ass','arse','arsehole','asshat','asswipe','dumbass','jackass','fatass',
+  'bitchy','bitching','sonofabitch','bastards','dickhead','dickface','dickpic','cockhead','cocksucker',
+  'pussies','pussyhole','vag','clit','clitoris','labia','scrotum','testicle','ballsack','nuttsack',
+  'boobie','boobies','titty','titties','tits','nipples','areola','boner','hardon','erections',
+  'jizz','semen','precum','facial','creampie','deepthroat','throatfuck','gangbang','threesome','orgy',
+  'foursome','hooker','prostitute','lapdance','sexting','sext','nudes','nudity',
+  'pornstar','pornhub','xvideo','xvideos','onlyfans','camgirl','camboy','webcamsex','phonesex','cybersex',
+  'hornyy','aroused','arousal','kinky','fetish','bdsm','dominatrix','submissive',
+  'incest','pedophile','paedophile','pedo','molest','molester','raping','raped','gangrape','daterape',
+  'whorehouse','slutty','sluts','thot','skank','tramp','floozy','harlot','trollop',
+  'cuntface','twat','prick','wanker','tosser','bollocks','bugger','sodoff','pisshead','pissoff',
+  'hellhole','bitchass','punkass','lameass',
+  'suckmydick','eatmyass','fuckyou','fuckoff','fuckme','fuckit','shitshow','clusterfuck','mindfuck',
+  'dildo','vibrator','buttplug','fleshlight','condoms','lubricant','viagra','cialis','aphrodisiac',
+  'hymen','virginity','deflower','sodomize','sodomy','bestiality','necrophilia','exhibitionist','voyeur',
+  'upskirt','downblouse',
+  'pervert','perverted','perv','creepo','sexist','misogynist','womanizer','playboy','gigolo','casanova',
+  'killurself','killyourself','diebitch','gohang','hangyourself','cutyourself','selfharm','suicidal',
+  'retard','retarded','cripple','faggot','fag','dyke','tranny','shemale','ladyboy','queerbash',
+  'nigger','nigga','negro','coon','chink','gook','paki','raghead','towelhead',
+  'bhenchod','behenchod','bhenchodd','madarchodd','chutiya','chutiyapa','gandu','gaandu','lodu','loduchand',
+  'randibaaz','randibaz','haramkhor','haramkhori','kamina','kaminey','kamine','nalayak','besharam','behaya',
+  'launda','laundiya','laundiyabaz','chakka','hijra','hijda','meetha','gandmara','gandmasti','chutmari',
+  'bhosdi','bhosdike','bhosdiwala','madarjaat','behenkelund','terimaa','maakichut','behenkichut','gandphad',
+  'lundbazi','lundbaaz','chootmarani','choot','chutmarani','bur','burr','phudi','phuddi','tatte','tatta',
+  'jhaant','jhaantu','jhantu','ullukepatthe','gadha','gadhe','suarkebachche','kuttekamine','haramipana',
+  // expanded Banglish gali / sexual slang + variants
+  'chodachudi','chodachudir','chudachudi','chudachudir','chudirbhai','chudirvai','chudirpo','chudirput',
+  'magirpo','magirput','magirbeta','khankirpo','khankirput','khankirbeta','randirpo','randirput',
+  'bainchodir','madarchodir','khankimagi','randimagi','magichudi','chodamagi','baler','balerbeta',
+  'balerpo','balchal','balchul','chulbal','dhonbal','sonabal','putkimara','putkimar','hogamara','hogamar',
+  'gudmara','gudmar','bhudamara','vodamara','lauramara','dhonmara','nunumara','sonamara','chusamara',
+  'chushamara','chumma','chummachati','chatachati','chatamara','leura','leuramara','lewra','lewramara',
+  'fuckbaj','fuckbaji','sexbaj','sexbaji','pornbaj','nangta','nangto','nangti','nangtapana','nengta',
+  'lengta','lengto','nudepic','nudephoto','nudevideo','sexvideo','sexpic','sexphoto','sexchat','sexcall',
+  'videocallsex','hotchat','hotpic','hotphoto','hotvideo','garamchat','goromchat',
+  'bhodai','bhodaimara','bhodaiya','chagol','chagoler','pagolchoda','paglachoda','bokachoda','bokachudi',
+  'bolod','bolodchoda','shuyorerbaccha','shuorerbaccha','kuttarbaccha','kuttarbacha',
+  'haramjadar','haramjadarpo','haramjadabeta','bejonma','bejonmar','jaroj','jarojer','jarojbeta','jarojpo',
+  'nikrishto','nosto','nostomeye','nostochele','charitrahin','charitrahin','bessha','beshya','bessharpo',
+  'potita','potitarpo','ganika','ganikar','dehobebsha','shorirbebsha','malaun','malauner','kafir','kafirer','murtad','nastik','nastiker','dhormohin','beiman','beimaner',
+  'gaddar','gaddarer','mirjafor','mirjaforer','rajakar','rajakarer','dalal','dalaler','chamcha','chamchar',
+  'chapabaj','chapabaji','bhanda','bhandami','thokbaj','thokbaji','batpar','batpari','cheatbaj','fraudbaj',
+  'gushkhor','gushkhori','chor','chorer','dakait','dakaiter','chintai','chintaikari','mastan','mastaner',
+  'gunda','gundami','gundabaj','sontashi','sontash','killer','khuni','khunir','hotyakari',
 ];
 // Bengali-script vulgar stems (substring match; these are specific enough
 // not to hit normal Bengali words).
@@ -110,6 +171,16 @@ const PROFANITY_BN = [
   'শুয়োরের বাচ্চা', 'কুত্তার বাচ্চা', 'সোনা', 'চোষা', 'চুষ', 'গাণ্ডু', 'কুত্তা',
   'শুয়োর', 'বাল', 'মাগি', 'খানকির', 'মাগীর', 'চুদি', 'চোদা', 'গাঁড়', 'চুত',
   'হারামজাদা', 'ল্যাওড়া', 'ভোদা',
+  'চোদাচুদি','চুদাচুদি','চুদির ভাই','চুদির পো','মাগীর পো','খানকির পো','রেন্ডির পো','বাইঞ্চোদ','মাদারচোদের',
+  'বালের','বালছাল','পুটকিমারা','হোগামারা','গুদমারা','ভোদামারা','ল্যাওড়ামারা','ধোনমারা','চোষামারা','চুম্মা',
+  'চাটাচাটি','ন্যাংটা','নাংটা','লেংটা','গরম চ্যাট','সেক্স ভিডিও','নুড ছবি','বোকাচোদা','বলদচোদা','পাগলচোদা',
+  'শুয়োরেরবাচ্চা','কুত্তারবাচ্চা','হারামজাদার','বেজন্মা','জারজ','জারজের','নষ্ট মেয়ে','চরিত্রহীন','বেশ্যা','বেশ্যার পো',
+  'পতিতা','গণিকা','দেহ ব্যবসা','মালাউন','কাফির','মুরতাদ','নাস্তিক','বেইমান','গাদ্দার','মীরজাফর','রাজাকার','দালাল',
+  'চামচা','চাপাবাজ','ভণ্ড','ঠকবাজ','বাটপার','ঘুষখোর','চোরের','ডাকাত','ছিনতাইকারী','মাস্তান','গুণ্ডা','খুনি',
+  'হত্যাকারী','ধর্ষক','ধর্ষণ','যৌন হয়রানি','অশ্লীল','নোংরা কথা','গালিগালাজ','মুখ খারাপ','ছোটলোক','ইতর','ইতরামি',
+  'ফাজিল','ফাজলামি','বেয়াদব','বেয়াদব','অসভ্য','বর্বর','জানোয়ার','পশু','কুকুরের বাচ্চা','শিয়াল','হায়েনা',
+  'লুচ্চা','লুচ্চামি','লম্পট','কামুক','কামনা','যৌনতা','ছক্কা','মাইগ্যা','মাইগা',
+  'ভাতার','ভাতারি','নাং','নাঙ','পরকীয়া','পরকিয়া','রক্ষিতা','উপপত্নী','সতীন',
 ];
 const LEET = { a: 'a@4', e: 'e3', i: 'i1!|', o: 'o0', s: 's$5', t: 't7', l: 'l1', g: 'g9', b: 'b8', u: 'uv', c: 'ck', k: 'kc' };
 function stemPattern(stem) {
@@ -121,17 +192,29 @@ const PROFANITY_RE = new RegExp(
 );
 const PROFANITY_PHRASES = [
   /\bsend\s+(?:me\s+)?nudes?\b/gi,
+  /\bshow\s+(?:me\s+)?(?:your\s+)?(?:body|boobs?|tits?|pussy|dick|nudes?)\b/gi,
+  /\bvideo\s*call\s*(?:sex|koro|kor|koren)?\b/gi,
+  /\bsex\s*(?:chat|call|video|pic|photo|koro|korbo|korbi|chai|lagbe)\b/gi,
   /\bkill\s+yourself\b/gi,
   /\bkys\b/gi,
+  /\bgo\s+(?:die|hang\s+yourself)\b/gi,
+  /\b(?:tor|tomar|apnar)\s+(?:ma|maa|bon|bap|baap)\s*(?:ke|re)?\s*(?:chudi|chodi|lagabo|marbo)?\b/gi,
 ];
 function maskProfanity(text) {
   let t = String(text);
   for (const re of PROFANITY_PHRASES) t = t.replace(re, '•••');
   t = t.replace(PROFANITY_RE, '•••');
-  for (const w of PROFANITY_BN) t = t.split(w).join('•••');
+  for (const w of [...PROFANITY_BN].sort((a,b)=>b.length-a.length)) t = t.split(w).join('•••');
   return t;
 }
-function maskText(text) { return maskProfanity(maskContacts(text)); }
+function maskTextDetailed(text) {
+  const c = maskContactsDetailed(text);
+  const t = maskProfanity(c.text);
+  const reasons = [...c.reasons];
+  if (t !== c.text) reasons.push('abusive or sexual language is not allowed');
+  return { text: t, reasons };
+}
+function maskText(text) { return maskTextDetailed(text).text; }
 
 
 /* Split-number guard: digits sent across several messages in one chat
@@ -162,6 +245,64 @@ function guardSplitDigits(client, rawText, maskedText) {
     return { text: t, blocked: true };
   }
   return { text: maskedText, blocked: false };
+}
+
+/* ---------- strikes & 24h bans ----------
+   Each shield violation = 1 strike (max 1 per message). 6 strikes = 24h ban.
+   Identity = hashed IP + persistent client ID (localStorage, sent as ?cid=).
+   Stored in bans.json next to server.js. NOTE: Render free filesystem is
+   ephemeral — a restart/redeploy clears bans.json, so bans may not survive
+   a restart. VPN / new device / cleared storage can also evade. */
+const BAN_LIMIT = 6, BAN_MS = 24 * 60 * 60 * 1000, STRIKE_WINDOW_MS = 24 * 60 * 60 * 1000;
+const BAN_FILE = path.join(__dirname, 'bans.json');
+let banStore = { bans: [], strikes: {} };
+try { const raw = JSON.parse(fs.readFileSync(BAN_FILE, 'utf8')); if (raw && Array.isArray(raw.bans)) banStore = { bans: raw.bans, strikes: raw.strikes || {} }; } catch {}
+let banSaveTimer = null;
+function saveBans() {
+  if (banSaveTimer) return;
+  banSaveTimer = setTimeout(() => { banSaveTimer = null;
+    try { fs.writeFileSync(BAN_FILE, JSON.stringify(banStore)); } catch {}
+  }, 250); banSaveTimer.unref && banSaveTimer.unref();
+}
+function activeBan(ipHash, cidHash) {
+  const now = Date.now();
+  banStore.bans = banStore.bans.filter((b) => b.until > now);
+  return banStore.bans.find((b) => (cidHash && b.cidHash === cidHash) || (ipHash && b.ipHash === ipHash)) || null;
+}
+function banPayload(b) {
+  return { type: 'banned', banId: b.id, reason: b.reason, reasons: b.reasons,
+    until: b.until, remainingMs: Math.max(0, b.until - Date.now()),
+    appealEmail: 'abdulahadshamim45@gmail.com',
+    message: 'You are banned from Strangerly for 24 hours.' };
+}
+function strikeKeys(client) {
+  const keys = ['ip:' + client.ipHash];
+  if (client.cidHash) keys.push('cid:' + client.cidHash);
+  return keys;
+}
+function recordViolation(client, reasons) {
+  if (!reasons || !reasons.length) return null;
+  const now = Date.now();
+  const uniq = [...new Set(reasons)];
+  let count = 0;
+  for (const k of strikeKeys(client)) {
+    let r = banStore.strikes[k];
+    if (!r || now - r.updated > STRIKE_WINDOW_MS) r = { count: 0, reasons: [], updated: now };
+    r.count++; r.updated = now; r.reasons = [...new Set([...(r.reasons || []), ...uniq])].slice(-6);
+    banStore.strikes[k] = r; count = Math.max(count, r.count);
+  }
+  saveBans();
+  const reason = uniq.join('; ');
+  if (count >= BAN_LIMIT) {
+    const ban = { id: 'ST-' + crypto.randomBytes(4).toString('hex').toUpperCase(),
+      ipHash: client.ipHash, cidHash: client.cidHash || '', reason,
+      reasons: uniq, created: now, until: now + BAN_MS };
+    banStore.bans.push(ban);
+    for (const k of strikeKeys(client)) delete banStore.strikes[k];
+    saveBans();
+    return { count, limit: BAN_LIMIT, reason, ban };
+  }
+  return { count, limit: BAN_LIMIT, reason, ban: null };
 }
 
 /* ---------- state (in-memory only) ---------- */
@@ -253,14 +394,17 @@ function applyPrefs(client, m) {
   if (typeof m.campus === 'string') client.campus = m.campus.trim().toLowerCase().slice(0, 60);
 }
 const GAME_KINDS = new Set(['invite', 'accept', 'decline', 'story-line', 'match-choice', 'quiz-answer']);
+let lastGameReasons = [];
 function sanitizeGame(p) {
+  lastGameReasons = [];
+  const mt = (x) => { const d = maskTextDetailed(x); lastGameReasons.push(...d.reasons); return d.text; };
   if (!p || typeof p !== 'object' || !GAME_KINDS.has(p.kind)) return null;
   const out = { kind: p.kind };
   if (['story', 'match', 'quiz'].includes(p.game)) out.game = p.game;
-  if (p.story && typeof p.story === 'object') out.story = { title: maskText(String(p.story.title || '').slice(0, 80)), opening: maskText(String(p.story.opening || '').slice(0, 300)) };
-  if (Array.isArray(p.pairs)) out.pairs = p.pairs.slice(0, 5).map((x) => Array.isArray(x) ? x.slice(0, 2).map((y) => maskText(String(y).slice(0, 60))) : []);
+  if (p.story && typeof p.story === 'object') out.story = { title: mt(String(p.story.title || '').slice(0, 80)), opening: mt(String(p.story.opening || '').slice(0, 300)) };
+  if (Array.isArray(p.pairs)) out.pairs = p.pairs.slice(0, 5).map((x) => Array.isArray(x) ? x.slice(0, 2).map((y) => mt(String(y).slice(0, 60))) : []);
   if (Array.isArray(p.qids)) out.qids = p.qids.filter((x) => Number.isInteger(x) && x >= 0 && x < 1000).slice(0, 5);
-  if (typeof p.text === 'string') out.text = maskText(p.text.trim().slice(0, 220));
+  if (typeof p.text === 'string') out.text = mt(p.text.trim().slice(0, 220));
   if (Number.isInteger(p.round) && p.round >= 0 && p.round < 10) out.round = p.round;
   if (Number.isInteger(p.choice) && p.choice >= 0 && p.choice < 10) out.choice = p.choice;
   return out;
@@ -268,9 +412,15 @@ function sanitizeGame(p) {
 wss.on('connection', (ws, req) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const h = hashIp(ip);
+  let cid = '';
+  try { cid = new URL(req.url, 'http://x').searchParams.get('cid') || ''; } catch {}
+  cid = String(cid).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  const cidHash = cid ? hashIp('cid:' + cid) : '';
+  const existingBan = activeBan(h, cidHash);
+  if (existingBan) { send(ws, banPayload(existingBan)); ws.close(1008, 'banned'); return; }
   if (!ipAllowed(h)) { send(ws, { type: 'error', message: 'Too many connections. Please wait a few minutes.' }); ws.close(1013, 'rate limit'); return; }
   const client = {
-    id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h,
+    id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h, cidHash,
     state: 'idle', partner: null, intent: '', mood: '', campus: '', interests: [],
     blocked: new Set(), history: [], msgTimes: [], digitLog: [], queuedAt: 0, fallbackTimer: null, alive: true,
   };
@@ -278,18 +428,40 @@ wss.on('connection', (ws, req) => {
   send(ws, { type: 'welcome', online: onlineCount() });
   broadcastOnline();
 
+  const applyViolation = (reasons) => {
+    const v = recordViolation(client, reasons);
+    if (!v) return false;
+    if (v.ban) {
+      queue = queue.filter((c) => c !== client);
+      leavePartner(client, 'partner-left');
+      client.state = 'banned';
+      send(ws, banPayload(v.ban));
+      setTimeout(() => { try { ws.close(1008, 'banned'); } catch {} }, 300);
+      return true;
+    }
+    send(ws, { type: 'warning', count: v.count, limit: v.limit, reason: v.reason,
+      message: `Warning ${v.count}/${v.limit}: ${v.reason}. ${v.limit - v.count} more violation(s) = 24-hour ban.` });
+    return false;
+  };
+  const checkBanned = () => {
+    const b = activeBan(client.ipHash, client.cidHash);
+    if (b) { send(ws, banPayload(b)); setTimeout(() => { try { ws.close(1008, 'banned'); } catch {} }, 300); return true; }
+    return false;
+  };
   ws.on('pong', () => { client.alive = true; });
   ws.on('message', (raw) => {
     let m; try { m = JSON.parse(raw.toString()); } catch { return; }
     if (!m || typeof m.type !== 'string') return;
     switch (m.type) {
       case 'find': {
+        if (checkBanned()) return;
         if (client.state === 'chatting') leavePartner(client, 'partner-left');
         applyPrefs(client, m);
         enqueue(client);
         break;
       }
       case 'next': {
+        if (checkBanned()) return;
         queue = queue.filter((c) => c !== client);
         leavePartner(client, 'partner-left');
         applyPrefs(client, m);
@@ -310,14 +482,17 @@ wss.on('connection', (ws, req) => {
         client.msgTimes.push(now);
         let text = typeof m.text === 'string' ? m.text.trim().slice(0, 1000) : '';
         if (!text) return;
-        const guarded = guardSplitDigits(client, text, maskText(text));
+        const detailed = maskTextDetailed(text);
+        const guarded = guardSplitDigits(client, text, detailed.text);
         text = guarded.text;
-        if (guarded.blocked) send(ws, { type: 'error', message: 'Sharing phone numbers or contact details is not allowed.' });
+        const reasons = [...detailed.reasons];
+        if (guarded.blocked && !reasons.some((r) => r.includes('phone'))) reasons.push('sharing phone numbers is not allowed');
         const quote = typeof m.quote === 'string' ? maskText(m.quote.slice(0, 200)) : '';
         client.history.push(text); if (client.history.length > 20) client.history.shift();
         if (client.partner) { client.partner.history.push(text); if (client.partner.history.length > 20) client.partner.history.shift(); }
         send(client.partner.ws, { type: 'message', text, quote: quote || undefined, id: m.id });
         send(ws, { type: 'sent', id: m.id, text });
+        applyViolation(reasons);
         break;
       }
       case 'typing': {
@@ -336,7 +511,7 @@ wss.on('connection', (ws, req) => {
         if (client.msgTimes.length >= 30) return;
         client.msgTimes.push(now);
         const payload = sanitizeGame(m.payload);
-        if (payload) send(client.partner.ws, { type: 'game', payload });
+        if (payload) { send(client.partner.ws, { type: 'game', payload }); applyViolation(lastGameReasons); }
         break;
       }
       case 'kind-goodbye': {
@@ -381,4 +556,4 @@ setInterval(() => {
 }, 30000).unref();
 
 server.listen(PORT, () => console.log(`Strangerly listening on ${PORT}`));
-module.exports = { maskContacts, maskProfanity, maskText, normalizeDigits, extractDigits, guardSplitDigits };
+module.exports = { maskContacts, maskProfanity, maskText, maskTextDetailed, normalizeDigits, extractDigits, guardSplitDigits, PROFANITY_STEMS, PROFANITY_BN };
