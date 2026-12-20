@@ -131,7 +131,6 @@ a.btn-primary{display:block;text-decoration:none;text-align:center;box-sizing:bo
   <details class="match-prefs" id="match-prefs">
    <summary><span>Match preferences <span class="dim" style="font-weight:400">(optional)</span></span><span class="prefs-summary" id="prefs-summary"></span></summary>
    <div class="prefs-body">
-    <p class="prefs-sec-label">Mood</p><div class="mood-chips" id="home-moods"></div>
     <p class="prefs-sec-label">Match by interest <span>(pick up to 3)</span></p><div class="mood-chips" id="home-interests"></div>
     <p class="prefs-sec-label">Your upazila in Feni</p>
     <div class="mood-chips" id="home-upazilas"></div>
@@ -218,14 +217,12 @@ const DATA={"quiz": [{"id": 0, "category": "riddle", "difficulty": 1, "question"
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const INTENTS=[["listen","Just listen"],["vent","I need to vent"],["adda","Light chat"],["deep","Deep talk"]];
-const MOODS=[["sad","Feeling low"],["chat","Just chat"],["english","English"],["probashi","Expat"],["culture","Music & film"]];
-const INTERESTS=["Music","Football","Tech","Books","Film","Study","Work","Life"];
-let ws=null,matched=false,intent="",mood="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,meter=4,replyTarget=null,selected=null,typingTimer=null,recipShown=false,game=null,pendingInvite=null,rating="";
+const INTERESTS=["Music","Football","Tech","Film","Study","Life"];
+let ws=null,matched=false,intent="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,meter=4,replyTarget=null,selected=null,typingTimer=null,recipShown=false,game=null,pendingInvite=null,rating="";
 function toast(t,ms,warn){const d=document.createElement("div");d.className="toast"+(warn?" warn":"");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
 function show(id){["screen-home","screen-matching","screen-chat","screen-end","screen-banned"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
 function chipRow(box,items,cb){items.forEach(([v,label])=>{const b=document.createElement("button");b.className="chip";b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=()=>cb(v,b);box.appendChild(b)})}
 chipRow($("#home-intents"),INTENTS,(v,b)=>{const on=intent===v;intent=on?"":v;$$("#home-intents .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true")});
-chipRow($("#home-moods"),MOODS,(v,b)=>{const on=mood===v;mood=on?"":v;$$("#home-moods .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true");prefsSummary()});
 INTERESTS.forEach(name=>{const b=document.createElement("button");b.className="chip";b.textContent=name;b.setAttribute("aria-pressed","false");b.onclick=()=>{if(interests.has(name)){interests.delete(name);b.setAttribute("aria-pressed","false")}else if(interests.size<3){interests.add(name);b.setAttribute("aria-pressed","true")}else toast("Pick up to 3 interests");prefsSummary()};$("#home-interests").appendChild(b)});
 const UPAZILAS=[["feni-sadar","Feni Sadar"],["chhagalnaiya","Chhagalnaiya"],["fulgazi","Fulgazi"],["parshuram","Parshuram"],["daganbhuiyan","Daganbhuiyan"],["sonagazi","Sonagazi"]];
 let upazila="",institution="",institutionName="";
@@ -241,7 +238,7 @@ function renderInstList(q){const box=$("#inst-list");q=(q||"").trim().toLowerCas
 $("#inst-search").addEventListener("focus",e=>{if(e.target.value!==institutionName)renderInstList(e.target.value)});
 $("#inst-search").addEventListener("input",e=>{institution="";institutionName="";$("#inst-chosen").textContent="";renderInstList(e.target.value);prefsSummary()});
 $("#inst-clear").onclick=()=>{institution="";institutionName="";$("#inst-search").value="";$("#inst-chosen").textContent="";$("#inst-list").classList.add("hidden");prefsSummary()};
-function prefsSummary(){const bits=[];const u=UPAZILAS.find(x=>x[0]===upazila);if(u)bits.push(u[1]);if(institutionName)bits.push(institutionName);const m=MOODS.find(x=>x[0]===mood);if(m)bits.push(m[1]);if(interests.size)bits.push([...interests].join(", "));$("#prefs-summary").textContent=bits.join(" · ")}
+function prefsSummary(){const bits=[];const u=UPAZILAS.find(x=>x[0]===upazila);if(u)bits.push(u[1]);if(institutionName)bits.push(institutionName);if(interests.size)bits.push([...interests].join(", "));$("#prefs-summary").textContent=bits.join(" · ")}
 $("#age-check").onchange=e=>$("#gate-start").disabled=!e.target.checked;
 function dhaka(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=+x.value);return o}
 function dailyQuestion(){const d=dhaka();const n=Math.floor(Date.UTC(d.year,d.month-1,d.day)/86400000);return DATA.daily[Math.abs(n)%DATA.daily.length]}
@@ -265,7 +262,7 @@ function connect(cb){if(banned)return;if(ws&&ws.readyState===1)return cb&&cb();w
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 connect();
 $("#gate-start").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
-function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;meter=4;recipShown=false;updateMeter();send({type:"find",intent,mood,interests:[...interests],upazila,institution})}
+function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;meter=4;recipShown=false;updateMeter();send({type:"find",intent,interests:[...interests],upazila,institution})}
 function scrollMsgs(){const m=$("#messages");m.scrollTop=m.scrollHeight}
 function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;$("#messages-inner").appendChild(d);scrollMsgs()}
 function bump(n){meter=Math.min(100,meter+n);updateMeter()}
@@ -316,7 +313,7 @@ function handle(m){
  if(m.type==="sent"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el&&typeof m.text==="string"){const nodes=[...el.childNodes].filter(n=>n.nodeType===3);if(nodes.length)nodes[nodes.length-1].textContent=m.text;else el.appendChild(document.createTextNode(m.text))}}
  if(m.type==="error"){toast(m.message||"Something went wrong");sys(m.message||"")}
 }
-$("#btn-next").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(()=>send({type:"next",intent,mood,interests:[...interests],upazila,institution}))};
+$("#btn-next").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(()=>send({type:"next",intent,interests:[...interests],upazila,institution}))};
 $("#btn-manual-next").onclick=()=>{$("#match-actions").classList.add("hidden");$("#match-title").textContent="Finding a partner…";connect(find)};
 $("#btn-match-home").onclick=()=>{send({type:"stop"});show("screen-home")};
 function openSafety(){openSheet(`<h3>Safety &amp; transparency</h3><div style="line-height:1.65;color:var(--dim)">

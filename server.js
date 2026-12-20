@@ -347,7 +347,6 @@ function score(a, b) {
   if (a.intent === 'vent' && b.intent === 'listen') s += 3;
   const shared = a.interests.filter((i) => b.interests.includes(i)).length;
   s += shared;
-  if (a.mood && b.mood && a.mood === b.mood) s += 2;
   if (a.institution && b.institution && a.institution === b.institution) s += 10;
   if (a.upazila && b.upazila && a.upazila === b.upazila) s += 5;
   return s;
@@ -397,8 +396,8 @@ function leavePartner(client, notifyType) {
 function applyPrefs(client, m) {
   if (!m || typeof m !== 'object') return;
   if (typeof m.intent === 'string') client.intent = ['listen', 'vent', 'adda', 'deep'].includes(m.intent) ? m.intent : '';
-  if (typeof m.mood === 'string') client.mood = ['sad', 'chat', 'english', 'probashi', 'culture'].includes(m.mood) ? m.mood : '';
-  if (Array.isArray(m.interests)) client.interests = m.interests.filter((x) => typeof x === 'string' && x.length <= 20).slice(0, 5);
+  // mood removed from UI; ignore it from old clients
+  if (Array.isArray(m.interests)) client.interests = m.interests.filter((x) => ['Music','Football','Tech','Film','Study','Life'].includes(x)).slice(0, 3);
   if (typeof m.upazila === 'string') client.upazila = ['feni-sadar','chhagalnaiya','fulgazi','parshuram','daganbhuiyan','sonagazi'].includes(m.upazila) ? m.upazila : '';
   if (typeof m.institution === 'string') client.institution = /^[a-z0-9-]{2,80}$/.test(m.institution) ? m.institution : '';
 }
@@ -430,7 +429,7 @@ wss.on('connection', (ws, req) => {
   if (!ipAllowed(h)) { send(ws, { type: 'error', message: 'Too many connections. Please wait a few minutes.' }); ws.close(1013, 'rate limit'); return; }
   const client = {
     id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h, cidHash,
-    state: 'idle', partner: null, intent: '', mood: '', upazila: '', institution: '', interests: [],
+    state: 'idle', partner: null, intent: '', upazila: '', institution: '', interests: [],
     blocked: new Set(), history: [], msgTimes: [], digitLog: [], queuedAt: 0, fallbackTimer: null, alive: true,
   };
   clients.add(client);
