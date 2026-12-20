@@ -10,7 +10,13 @@ const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
 const app = express();
 app.disable('x-powered-by');
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
+// Never let phones cache the HTML: a stale cached page once kept a broken
+// script alive after the fix was already live (empty chips/search/countdown).
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  }
+}));
 app.get('/health', (req, res) => res.json({ ok: true, online: clients.size, queued: queue.length }));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192 });
