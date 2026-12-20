@@ -168,6 +168,26 @@ const PROFANITY_STEMS = [
   'chapabaj','chapabaji','bhanda','bhandami','thokbaj','thokbaji','batpar','batpari','cheatbaj','fraudbaj',
   'gushkhor','gushkhori','chor','chorer','dakait','dakaiter','chintai','chintaikari','mastan','mastaner',
   'gunda','gundami','gundabaj','sontashi','sontash','killer','khuni','khunir','hotyakari',
+  // Banglish forms of every Bengali-script stem below (audit pair list)
+  'vuda','bhuda','buda','vudai','bhudai','bhodai','rendi','rendir','khankire','magire',
+  'luccha','luchcha','lucchami','luchchami','maigga','maiga','maigya','bhatar','vatar','bhatari','vatari',
+  'porokiya','porokia','dhorshok','dhorshon','dhorshonkari','oshobho','oshobbho','janoar','janwar','janowar',
+  'chotolok','chhotolok','beyadob','beadob','fajil','fajlami','itor','itrami','poshu','poshur','shial','sial',
+  'hayena','sotin','shotin','rokkhita','rokkhitar','upopotni','upopatni','lompot','lampot','kamuk','kamona',
+  'chokka','chhakka','nang','nanger','oshlil','oshlilota','jouno','jounota','jounohoyrani',
+  'borbor','borborta','kukurerbaccha','kukurerbachcha','nongrakotha','galigalaj','mukhkarap','mukhkharap',
+  'lund','lunda','lauda','lawda','bhosda','bhosdi','chutiya','chutiyapa','haramkhor','kamina','nalayek',
+  'besharam','behaya','gadha','gadhar','ullu','ullur','chagolchoda','bhodaimara','vudamara','bhudamara',
+  'magibaj','magibaji','randibaj','khankibaj','sonabaj','dhonbaj','balbaj','chudbaj','chodbaj',
+  'dehobebsha','shorirbebsha','dehobyabsha','ganika','potita','bessha','beshya','nostomeye','nostochele',
+  'charitrahin','bejonma','jaroj','malaun','kafir','murtad','nastik','beiman','gaddar','mirjafor','rajakar',
+  'dalal','chamcha','chapabaj','bhondo','bhanda','thokbaj','batpar','gushkhor','chor','dakait','chintaikari',
+  'mastan','gunda','khuni','hotyakari','sontashi','chumma','chatachati','nangta','lengta','bokachoda',
+  'bolod','pagolchoda','paglachoda','balchal','baler','putkimara','hogamara','gudmara','lauramara',
+  'dhonmara','chusamara','chushamara','sonamara','nunumara','haramjada','haramjadar','shuorerbaccha',
+  'kuttarbaccha','shuyorerbaccha','kuttar','shuorer','shuyorer','gandu','gaandu','chusa','chosha','chus',
+  'sona','dhon','nunu','hoga','gud','putki','laura','leura','lewra','chutmarani','harami','kutta','shuor',
+  'shuyor','bal','magi','khanki','randi','bainchod','madarchod','chud','chudi','choda','chod','bhoda','voda',
 ];
 // Bengali-script vulgar stems (substring match; these are specific enough
 // not to hit normal Bengali words).
@@ -187,13 +207,18 @@ const PROFANITY_BN = [
   'ফাজিল','ফাজলামি','বেয়াদব','বেয়াদব','অসভ্য','বর্বর','জানোয়ার','পশু','কুকুরের বাচ্চা','শিয়াল','হায়েনা',
   'লুচ্চা','লুচ্চামি','লম্পট','কামুক','কামনা','যৌনতা','ছক্কা','মাইগ্যা','মাইগা',
   'ভাতার','ভাতারি','নাং','নাঙ','পরকীয়া','পরকিয়া','রক্ষিতা','উপপত্নী','সতীন',
+  'ভুদা','ভূদা','ভুদাই','ভোদাই','রেন্ডির','মাগিরে','খানকিরে','লুচ্চামি','মাইগা','ভাতারি',
+  'লুন্ড','লাউডা','ভোসদা','চুতিয়া','হারামখোর','কামিনা','নালায়েক','বেশরম','বেহায়া','গাধা','উল্লু',
+  'মাগিবাজ','রেন্ডিবাজ','খানকিবাজ','সোনাবাজ','ধোনবাজ','বালবাজ','চুদবাজ','দেহব্যবসা','শরীর ব্যবসা',
+  'নষ্ট ছেলে','ভণ্ডামি','গুণ্ডামি','সন্ত্রাসী','ছিনতাই','ঘুষখোরি','বাটপারি','ঠকবাজি','চাপাবাজি',
+  'ডিক','কক','পুসি','সেক্স','ফাক','বিচ','হোর','স্লাট','পর্ন','নুড','হর্নি','বুব','টিট','নিপল',
 ];
 const LEET = { a: 'a@4', e: 'e3', i: 'i1!|', o: 'o0', s: 's$5', t: 't7', l: 'l1', g: 'g9', b: 'b8', u: 'uv', c: 'ck', k: 'kc' };
 function stemPattern(stem) {
   return stem.split('').map((ch, i, a) => `[${LEET[ch] || ch}]${i < a.length - 1 ? '+' : ''}`).join('[^a-z0-9]{0,2}');
 }
 const PROFANITY_RE = new RegExp(
-  `(?<![a-z0-9])(${PROFANITY_STEMS.map(stemPattern).join('|')})(?:s|es|ing|ed|er|ers|y|ir|er|gula|gulo|ra|der|ta|ti)?(?![a-z0-9])`,
+  `(?<![a-z0-9])(${PROFANITY_STEMS.map(stemPattern).join('|')})(?:s|es|ing|ed|ers|er|y|ir|gula|gulo|gulare|gular|ra|der|derke|ta|tare|tate|tay|re|ke|te|i{1,2}|a{1,2}|u{1,2})?(?![a-z0-9])`,
   'gi'
 );
 const PROFANITY_PHRASES = [

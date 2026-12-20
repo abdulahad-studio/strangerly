@@ -194,6 +194,7 @@ a.btn-primary{display:block;text-decoration:none;text-align:center;box-sizing:bo
 <section id="screen-banned" class="screen hidden"><div class="wrap"><div class="ban-box">
  <div class="ban-icon">⛔</div>
  <h2>You are banned for 24 hours</h2>
+ <p id="ban-voice-line" style="line-height:1.65;font-weight:700"></p>
  <p class="dim" style="line-height:1.65">Strangerly Feni's Safety Shield recorded 6 rule violations from this device/connection. You cannot chat until the ban ends.</p>
  <div class="ban-meta">
   <div>Reason: <b id="ban-reason">—</b></div>
@@ -227,6 +228,31 @@ function playSound(name){if(!soundOn)return;
  else if(name==="typing"){const now=Date.now();if(now-lastTypingSound<2500)return;lastTypingSound=now;tone(1250,0.035,"sine",0.018)}
  else if(name==="matched"){tone(659,0.14,"sine",0.07);tone(880,0.14,"sine",0.07,0.11);tone(988,0.2,"sine",0.06,0.22)}
  else if(name==="left")tone(440,0.18,"sine",0.045,0,330)}
+/* Feni dialect warning voice (browser TTS, respects mute) */
+const WARNING_LINES=[
+ "ভাই, আন্নে এক warning খাই গেছেন। সাবধানে কথা কইয়েন।",
+ "ভাই, আন্নে দুই warning খাই গেছেন। দয়া করি সাবধানে থাকবেন।",
+ "ভাই, তিন warning হই গেছে। আর এইসব কইয়েন না, ভালা করি কথা কন।",
+ "কিরে ভাই, চাইর warning! আন্নে কি কথা হুনেন না নি?",
+ "কিরে ভাই, পাঁচ warning! আর একবার করলে কিন্তু ban খাই যাইবেন, কই দিলাম।",
+ "হইছে ভাই, ছয় warning শেষ। আন্নে ২৪ ঘণ্টার লাই ban খাই গেছেন। এবার বই বই ভাবেন।"];
+function speakWarning(count){
+ const line=WARNING_LINES[Math.min(Math.max(count||1,1),6)-1];
+ if(!soundOn||!("speechSynthesis" in window))return line;
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(line);
+  u.lang="bn-BD";
+  const voices=speechSynthesis.getVoices()||[];
+  const bn=voices.find(v=>/^bn[-_]/i.test(v.lang||""))||voices.find(v=>/bengali|bangla/i.test(v.name||""));
+  if(bn)u.voice=bn;
+  const step=Math.min(Math.max(count||1,1),6);
+  u.rate=0.92+step*0.03; u.pitch=1.05-step*0.05; u.volume=1;
+  speechSynthesis.speak(u);
+ }catch{}
+ return line;
+}
+if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch{}}
 function toast(t,ms,warn){const d=document.createElement("div");d.className="toast"+(warn?" warn":"");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
 function show(id){["screen-home","screen-matching","screen-chat","screen-end","screen-banned"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
 function chipRow(box,items,cb){items.forEach(([v,label])=>{const b=document.createElement("button");b.className="chip";b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=()=>cb(v,b);box.appendChild(b)})}
@@ -312,8 +338,8 @@ function handle(m){
   if(autoConnect){sys("Finding the next stranger…");setTimeout(()=>{if(!matched&&!$("#screen-chat").classList.contains("hidden")){show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)}},1100)}
   else{show("screen-matching");$("#match-title").textContent="Stranger left";$("#match-sub").textContent="Auto-connect is off. Connect when you are ready.";$("#match-actions").classList.remove("hidden")}}
  if(m.type==="reported")sys("Reported. Thank you — finding someone new…");
- if(m.type==="warning"){toast("⚠️ "+(m.message||("Warning "+m.count+"/"+m.limit)),5200,true);if(!$("#screen-chat").classList.contains("hidden"))sys("⚠️ "+(m.message||""))}
- if(m.type==="banned"){showBan(m)}
+ if(m.type==="warning"){const line=speakWarning(m.count);const msg="⚠️ "+line+" "+(m.message||("Warning "+m.count+"/"+m.limit));toast(msg,6500,true);if(!$("#screen-chat").classList.contains("hidden"))sys(msg)}
+ if(m.type==="banned"){showBan(m);if(!window.__banSpoken){window.__banSpoken=true;const line=speakWarning(6);const el=$("#ban-voice-line");if(el)el.textContent="🔊 "+line}}
  if(m.type==="sent"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el&&typeof m.text==="string"){const nodes=[...el.childNodes].filter(n=>n.nodeType===3);if(nodes.length)nodes[nodes.length-1].textContent=m.text;else el.appendChild(document.createTextNode(m.text))}}
  if(m.type==="error"){toast(m.message||"Something went wrong");sys(m.message||"")}
 }
@@ -340,7 +366,7 @@ $("#btn-menu").onclick=()=>{openSheet(`<h3>Chat options</h3>
 <button class="sheet-btn" id="m-close">Cancel</button>`);
  $("#m-games").onclick=openGames;
  $("#m-auto").onclick=()=>{autoConnect=!autoConnect;$("#auto-switch").setAttribute("aria-pressed",autoConnect);toast("Auto-connect "+(autoConnect?"on":"off"))};
- $("#m-sound").onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("strangerly-sound",soundOn?"on":"off")}catch{}$("#sound-switch").setAttribute("aria-pressed",soundOn);if(soundOn){initAudio();playSound("received")}toast("Chat sounds "+(soundOn?"on":"off"))};
+ $("#m-sound").onclick=()=>{soundOn=!soundOn;if(!soundOn&&"speechSynthesis" in window)try{speechSynthesis.cancel()}catch{};try{localStorage.setItem("strangerly-sound",soundOn?"on":"off")}catch{}$("#sound-switch").setAttribute("aria-pressed",soundOn);if(soundOn){initAudio();playSound("received")}toast("Chat sounds "+(soundOn?"on":"off"))};
  $("#m-goodbye").onclick=()=>{send({type:"kind-goodbye"});sys("You said a kind goodbye. ❤️");closeSheet()};
  $("#m-safety").onclick=openSafety;
  $("#m-report").onclick=openReport;
