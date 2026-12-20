@@ -17,19 +17,20 @@ app.disable('x-powered-by');
    and decoded once here, then served as a normal video file with range
    support so phones can start playing instantly. */
 const warnVideoCache = {};
-function warnVideo(step) {
-  if (warnVideoCache[step] !== undefined) return warnVideoCache[step];
+function warnVideo(step, ext) {
+  const key = step + '.' + ext;
+  if (warnVideoCache[key] !== undefined) return warnVideoCache[key];
   try {
-    const b64 = fs.readFileSync(path.join(__dirname, 'assets', `warn${step}.mp4.b64`), 'utf8');
-    warnVideoCache[step] = Buffer.from(b64.replace(/\s+/g, ''), 'base64');
-  } catch { warnVideoCache[step] = null; }
-  return warnVideoCache[step];
+    const b64 = fs.readFileSync(path.join(__dirname, 'assets', `warn${step}.${ext}.b64`), 'utf8');
+    warnVideoCache[key] = Buffer.from(b64.replace(/\s+/g, ''), 'base64');
+  } catch { warnVideoCache[key] = null; }
+  return warnVideoCache[key];
 }
-app.get('/assets/warn:step(\\d).mp4', (req, res) => {
+app.get('/assets/warn:step(\\d).:ext(mp4|webm)', (req, res) => {
   const step = Number(req.params.step);
-  const buf = step >= 1 && step <= 6 ? warnVideo(step) : null;
+  const buf = step >= 1 && step <= 6 ? warnVideo(step, req.params.ext) : null;
   if (!buf) return res.status(404).json({ error: 'not found' });
-  res.setHeader('Content-Type', 'video/mp4');
+  res.setHeader('Content-Type', req.params.ext === 'webm' ? 'video/webm' : 'video/mp4');
   res.setHeader('Accept-Ranges', 'bytes');
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   const range = req.headers.range;
