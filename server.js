@@ -12,6 +12,43 @@ const app = express();
 app.disable('x-powered-by');
 // Never let phones cache the HTML: a stale cached page once kept a broken
 // script alive after the fix was already live (empty chips/search/countdown).
+/* Animated warning-character videos. The GitHub connector can only push
+   UTF-8 text, so each MP4 is stored base64-encoded in assets/warnN.mp4.b64
+   and decoded once here, then served as a normal video file with range
+   support so phones can start playing instantly. */
+const warnVideoCache = {};
+function warnVideo(step) {
+  if (warnVideoCache[step] !== undefined) return warnVideoCache[step];
+  try {
+    const b64 = fs.readFileSync(path.join(__dirname, 'assets', `warn${step}.mp4.b64`), 'utf8');
+    warnVideoCache[step] = Buffer.from(b64.replace(/\s+/g, ''), 'base64');
+  } catch { warnVideoCache[step] = null; }
+  return warnVideoCache[step];
+}
+app.get('/assets/warn:step(\\d).mp4', (req, res) => {
+  const step = Number(req.params.step);
+  const buf = step >= 1 && step <= 6 ? warnVideo(step) : null;
+  if (!buf) return res.status(404).json({ error: 'not found' });
+  res.setHeader('Content-Type', 'video/mp4');
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  const range = req.headers.range;
+  const m = range && /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (m) {
+    let start = m[1] === '' ? buf.length - Number(m[2] || 0) : Number(m[1]);
+    let end = m[1] === '' || m[2] === '' ? buf.length - 1 : Math.min(Number(m[2]), buf.length - 1);
+    if (!(start >= 0 && start <= end && start < buf.length)) {
+      res.setHeader('Content-Range', `bytes */${buf.length}`);
+      return res.status(416).end();
+    }
+    res.status(206);
+    res.setHeader('Content-Range', `bytes ${start}-${end}/${buf.length}`);
+    res.setHeader('Content-Length', end - start + 1);
+    return res.end(buf.subarray(start, end + 1));
+  }
+  res.setHeader('Content-Length', buf.length);
+  return res.end(buf);
+});
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders(res, filePath) {
     if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
