@@ -215,6 +215,18 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const INTENTS=[["listen","Just listen"],["vent","I need to vent"],["adda","Light chat"],["deep","Deep talk"]];
 const INTERESTS=["Music","Football","Tech","Film","Study","Life"];
 let ws=null,matched=false,intent="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,replyTarget=null,selected=null,typingTimer=null,recipShown=false,game=null,pendingInvite=null,rating="";
+/* Chat sounds (WebAudio, no files) */
+let soundOn=true;try{soundOn=localStorage.getItem("strangerly-sound")!=="off"}catch{}
+let audioCtx=null,partnerTyping=false,lastTypingSound=0;
+function initAudio(){if(!soundOn)return;try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume()}catch{}}
+document.addEventListener("pointerdown",initAudio,{passive:true});
+function tone(freq,dur,type,vol,delay,slideTo){if(!soundOn)return;initAudio();if(!audioCtx)return;try{const t=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(freq,t);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.08,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.05)}catch{}}
+function playSound(name){if(!soundOn)return;
+ if(name==="sent")tone(540,0.09,"sine",0.05,0,820);
+ else if(name==="received"){tone(880,0.12,"sine",0.07);tone(1318,0.14,"sine",0.045,0.07)}
+ else if(name==="typing"){const now=Date.now();if(now-lastTypingSound<2500)return;lastTypingSound=now;tone(1250,0.035,"sine",0.018)}
+ else if(name==="matched"){tone(659,0.14,"sine",0.07);tone(880,0.14,"sine",0.07,0.11);tone(988,0.2,"sine",0.06,0.22)}
+ else if(name==="left")tone(440,0.18,"sine",0.045,0,330)}
 function toast(t,ms,warn){const d=document.createElement("div");d.className="toast"+(warn?" warn":"");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600)}
 function show(id){["screen-home","screen-matching","screen-chat","screen-end","screen-banned"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
 function chipRow(box,items,cb){items.forEach(([v,label])=>{const b=document.createElement("button");b.className="chip";b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=()=>cb(v,b);box.appendChild(b)})}
@@ -256,7 +268,7 @@ function showBan(m){banned=true;matched=false;show("screen-banned");
 function connect(cb){if(banned)return;if(ws&&ws.readyState===1)return cb&&cb();ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws?cid="+encodeURIComponent(clientId()));ws.onopen=()=>cb&&cb();ws.onmessage=e=>{try{handle(JSON.parse(e.data))}catch{}};ws.onclose=()=>{if(banned)return;$("#conn-status").textContent="● Reconnecting…";if(matched)sys("Connection lost. Tap Next to reconnect.");matched=false}}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 connect();
-$("#gate-start").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
+$("#gate-start").onclick=()=>{initAudio();show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
 function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;recipShown=false;send({type:"find",intent,interests:[...interests],upazila,institution})}
 function scrollMsgs(){const m=$("#messages");m.scrollTop=m.scrollHeight}
 function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;$("#messages-inner").appendChild(d);scrollMsgs()}
@@ -278,7 +290,7 @@ function openMsgSheet(){openSheet(`<h3>React or reply</h3><div class="react-row"
  $("#sh-copy").onclick=async()=>{try{await navigator.clipboard.writeText(selected?selected.text:"");toast("Copied")}catch{toast("Copy not available")}closeSheet()};
  $("#sh-close").onclick=closeSheet}
 $("#reply-cancel").onclick=()=>{replyTarget=null;$("#reply-preview").classList.add("hidden")};
-function doSend(text){text=(text??$("#composer-input").value).trim();if(!text||!matched)return;const id="m"+(++msgSeq);bubble(text,"me",replyTarget?replyTarget.text:"",id);send({type:"message",text,quote:replyTarget?replyTarget.text:"",id});$("#composer-input").value="";replyTarget=null;$("#reply-preview").classList.add("hidden");totalMsgs++;bump(4);send({type:"typing",typing:false})}
+function doSend(text){text=(text??$("#composer-input").value).trim();if(!text||!matched)return;const id="m"+(++msgSeq);bubble(text,"me",replyTarget?replyTarget.text:"",id);playSound("sent");send({type:"message",text,quote:replyTarget?replyTarget.text:"",id});$("#composer-input").value="";replyTarget=null;$("#reply-preview").classList.add("hidden");totalMsgs++;bump(4);send({type:"typing",typing:false})}
 $("#send-btn").onclick=()=>doSend();
 $("#composer-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();doSend()}});
 $("#composer-input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(110,e.target.scrollHeight)+"px";send({type:"typing",typing:true});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:"typing",typing:false}),1500)});
@@ -286,15 +298,15 @@ $("#composer-input").addEventListener("input",e=>{e.target.style.height="auto";e
 function handle(m){
  if(m.type==="online"||m.type==="welcome"){const c=m.count??m.online;$("#online-count").textContent=c;$("#match-online").textContent=c+" online"}
  if(m.type==="queued"){$("#match-online").textContent=(m.online||"–")+" online"}
- if(m.type==="matched"){matched=true;show("screen-chat");$("#conn-status").textContent="● Connected";  $("#partner-sub").textContent="Real person · anonymous";$("#match-notes").textContent=m.sameInstitution?"· Same institution":(m.sameUpazila?"· Same upazila":(m.shared&&m.shared.length?"· Both like "+m.shared.join(", "):""));
+ if(m.type==="matched"){matched=true;partnerTyping=false;show("screen-chat");playSound("matched");$("#conn-status").textContent="● Connected";  $("#partner-sub").textContent="Real person · anonymous";$("#match-notes").textContent=m.sameInstitution?"· Same institution":(m.sameUpazila?"· Same upazila":(m.shared&&m.shared.length?"· Both like "+m.shared.join(", "):""));
   sys("You are now chatting with a real stranger from Feni. Be kind — no names needed.");if(m.sameInstitution)sys("Quiet note: you may be from the same institution.");else if(m.sameUpazila)sys("Quiet note: you may be from the same upazila.")}
- if(m.type==="message"){$("#typing").textContent="";bubble(m.text,"partner",m.quote,m.id);totalMsgs++;partnerMsgs++;bump(4);
+ if(m.type==="message"){$("#typing").textContent="";partnerTyping=false;bubble(m.text,"partner",m.quote,m.id);playSound("received");totalMsgs++;partnerMsgs++;bump(4);
   if(partnerMsgs===3&&!recipShown){recipShown=true;$("#reciprocity").classList.remove("hidden")}}
- if(m.type==="typing")$("#typing").textContent=m.typing?"Stranger is typing…":"";
+ if(m.type==="typing"){if(m.typing&&!partnerTyping)playSound("typing");partnerTyping=!!m.typing;$("#typing").textContent=m.typing?"Stranger is typing…":""}
  if(m.type==="reaction"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el)setReaction(el,m.emoji);bump(2)}
  if(m.type==="game")onGame(m.payload||{});
  if(m.type==="kind-goodbye"){sys("Your stranger said a kind goodbye. Take care. ❤️");bump(3)}
- if(m.type==="partner-left"){const was=matched;matched=false;game=null;$("#typing").textContent="";
+ if(m.type==="partner-left"){const was=matched;matched=false;game=null;partnerTyping=false;$("#typing").textContent="";if(was)playSound("left");
   if($("#screen-chat").classList.contains("hidden"))return;
   sys("Stranger left the chat.");
   if(autoConnect){sys("Finding the next stranger…");setTimeout(()=>{if(!matched&&!$("#screen-chat").classList.contains("hidden")){show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)}},1100)}
@@ -319,6 +331,7 @@ $("#home-safety").onclick=openSafety;
 $("#btn-menu").onclick=()=>{openSheet(`<h3>Chat options</h3>
 <button class="sheet-btn" id="m-games">🎲 Do something together</button>
 <button class="sheet-btn switch-row" id="m-auto"><span>Auto-connect next stranger</span><span class="switch" id="auto-switch" aria-pressed="${autoConnect}"></span></button>
+<button class="sheet-btn switch-row" id="m-sound"><span>🔊 Chat sounds</span><span class="switch" id="sound-switch" aria-pressed="${soundOn}"></span></button>
 <button class="sheet-btn" id="m-goodbye">💛 Kind goodbye</button>
 <button class="sheet-btn" id="m-safety">🛡️ Safety &amp; transparency</button>
 <button class="sheet-btn danger" id="m-report">🚩 Report &amp; block</button>
@@ -327,6 +340,7 @@ $("#btn-menu").onclick=()=>{openSheet(`<h3>Chat options</h3>
 <button class="sheet-btn" id="m-close">Cancel</button>`);
  $("#m-games").onclick=openGames;
  $("#m-auto").onclick=()=>{autoConnect=!autoConnect;$("#auto-switch").setAttribute("aria-pressed",autoConnect);toast("Auto-connect "+(autoConnect?"on":"off"))};
+ $("#m-sound").onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("strangerly-sound",soundOn?"on":"off")}catch{}$("#sound-switch").setAttribute("aria-pressed",soundOn);if(soundOn){initAudio();playSound("received")}toast("Chat sounds "+(soundOn?"on":"off"))};
  $("#m-goodbye").onclick=()=>{send({type:"kind-goodbye"});sys("You said a kind goodbye. ❤️");closeSheet()};
  $("#m-safety").onclick=openSafety;
  $("#m-report").onclick=openReport;
