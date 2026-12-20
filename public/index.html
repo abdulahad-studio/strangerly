@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
-<title>Strangerly — Anonymous Stranger Chat</title>
-<meta name="description" content="Strangerly — anonymous chat with a real stranger: today's one question, 9 PM Strangerly, Story Chain, Brain Battle and the Safety Shield. Made by Abdul Ahad.">
+<title>Strangerly Feni — Anonymous Stranger Chat</title>
+<meta name="description" content="Strangerly Feni — anonymous chat with a real stranger from Feni district: today's one question, 9 PM Feni Adda, Story Chain, Brain Battle and the Safety Shield. Made by Abdul Ahad.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +111,9 @@ textarea.feedback{width:100%;min-height:90px;background:rgba(255,255,255,.06);bo
 .ban-meta b{color:var(--text)}
 a.btn-primary{display:block;text-decoration:none;text-align:center;box-sizing:border-box}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#ecf6f0;color:#05231b;font-weight:700;border-radius:999px;padding:11px 18px;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+.inst-list{max-height:220px;overflow:auto;border:1px solid var(--gb);border-radius:14px;margin-top:8px;background:rgba(0,0,0,.25)}
+.inst-list button{display:block;width:100%;text-align:left;padding:11px 13px;color:var(--text);border-bottom:1px solid rgba(255,255,255,.06)}
+.inst-list .inst-group{padding:9px 13px 4px;color:var(--accent);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .switch-row{display:flex;justify-content:space-between;align-items:center;gap:14px}
 .switch{width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid var(--gb);position:relative;flex:none}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#cbd5e1;transition:.25s}
@@ -121,8 +124,8 @@ a.btn-primary{display:block;text-decoration:none;text-align:center;box-sizing:bo
 <section id="screen-home">
  <div class="home">
   <div class="online-pill"><span class="live-dot"></span><span><b id="online-count">–</b> online</span></div>
-  <h1 class="brand"><span class="text-gradient">Strangerly</span></h1>
-  <p class="tagline">Chat with a stranger — no name, no identity</p>
+  <h1 class="brand"><span class="text-gradient">Strangerly Feni</span></h1>
+  <p class="tagline">Talk to a stranger from Feni. No names. No judgment.</p>
   <p class="intent-label">What do you need right now? <span>(optional)</span></p>
   <div class="mood-chips" id="home-intents"></div>
   <details class="match-prefs" id="match-prefs">
@@ -130,14 +133,18 @@ a.btn-primary{display:block;text-decoration:none;text-align:center;box-sizing:bo
    <div class="prefs-body">
     <p class="prefs-sec-label">Mood</p><div class="mood-chips" id="home-moods"></div>
     <p class="prefs-sec-label">Match by interest <span>(pick up to 3)</span></p><div class="mood-chips" id="home-interests"></div>
-    <p class="prefs-sec-label">Same campus</p>
-    <p class="small dim">Type your university or campus only if you like. It is never shown to your partner — you will only see a quiet “Same campus” note if you match.</p>
-    <div class="inline-form"><input id="campus-input" autocomplete="off" maxlength="60" placeholder="University / campus (optional)"><button type="button" id="campus-clear">Clear</button></div>
+    <p class="prefs-sec-label">Your upazila in Feni</p>
+    <div class="mood-chips" id="home-upazilas"></div>
+    <p class="prefs-sec-label">Your institution</p>
+    <p class="small dim">Pick your school, college or university only if you like. It is never shown to your partner — you will only see a quiet “Same institution” note if you match.</p>
+    <div class="inline-form"><input id="inst-search" autocomplete="off" placeholder="Search institution (optional)"><button type="button" id="inst-clear">Clear</button></div>
+    <div id="inst-list" class="inst-list hidden"></div>
+    <p class="small dim" id="inst-chosen"></p>
    </div>
   </details>
   <label class="age-compact"><input type="checkbox" id="age-check"><span>I am 18 years old or older</span></label>
   <button class="btn-primary start-big" id="gate-start" disabled>Start chatting</button>
-  <p class="home-strip" id="countdown-banner"><span class="cd-time" id="countdown-text">9 PM Strangerly…</span><span> · Today's question in chat</span></p>
+  <p class="home-strip" id="countdown-banner"><span class="cd-time" id="countdown-text">9 PM Feni Adda…</span><span> · Today's question in chat</span></p>
   <div class="home-footer"><button type="button" id="home-safety">Safety &amp; transparency</button><span>·</span><span>Emergency <a href="tel:999">999</a></span></div>
   <p class="home-credit">Made by Abdul Ahad</p>
  </div>
@@ -146,7 +153,7 @@ a.btn-primary{display:block;text-decoration:none;text-align:center;box-sizing:bo
 <section id="screen-matching" class="screen hidden"><div class="wrap">
  <div class="match-orb"><div class="pulse-ring"></div><div class="pulse-ring r2"></div><div class="pulse-ring r3"></div><div class="orb">💬</div></div>
  <h2 id="match-title" style="margin-top:38px">Finding a partner…</h2>
- <p class="dim" id="match-sub" style="line-height:1.6">Looking for a real stranger who is online now.</p>
+ <p class="dim" id="match-sub" style="line-height:1.6">Looking for a real stranger from Feni who is online now.</p>
  <p><span class="chip" id="match-online">– online</span></p>
  <div id="match-actions" class="hidden" style="max-width:420px;margin:26px auto 0">
   <button class="btn-primary" id="btn-manual-next" style="margin-bottom:11px">Connect with the next stranger</button>
@@ -192,7 +199,7 @@ a.btn-primary{display:block;text-decoration:none;text-align:center;box-sizing:bo
 <section id="screen-banned" class="screen hidden"><div class="wrap"><div class="ban-box">
  <div class="ban-icon">⛔</div>
  <h2>You are banned for 24 hours</h2>
- <p class="dim" style="line-height:1.65">Strangerly's Safety Shield recorded 6 rule violations from this device/connection. You cannot chat until the ban ends.</p>
+ <p class="dim" style="line-height:1.65">Strangerly Feni's Safety Shield recorded 6 rule violations from this device/connection. You cannot chat until the ban ends.</p>
  <div class="ban-meta">
   <div>Reason: <b id="ban-reason">—</b></div>
   <div>Ban ID: <b id="ban-id">—</b></div>
@@ -220,15 +227,24 @@ function chipRow(box,items,cb){items.forEach(([v,label])=>{const b=document.crea
 chipRow($("#home-intents"),INTENTS,(v,b)=>{const on=intent===v;intent=on?"":v;$$("#home-intents .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true")});
 chipRow($("#home-moods"),MOODS,(v,b)=>{const on=mood===v;mood=on?"":v;$$("#home-moods .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true");prefsSummary()});
 INTERESTS.forEach(name=>{const b=document.createElement("button");b.className="chip";b.textContent=name;b.setAttribute("aria-pressed","false");b.onclick=()=>{if(interests.has(name)){interests.delete(name);b.setAttribute("aria-pressed","false")}else if(interests.size<3){interests.add(name);b.setAttribute("aria-pressed","true")}else toast("Pick up to 3 interests");prefsSummary()};$("#home-interests").appendChild(b)});
-function prefsSummary(){const bits=[];const m=MOODS.find(x=>x[0]===mood);if(m)bits.push(m[1]);if(interests.size)bits.push([...interests].join(", "));if($("#campus-input").value.trim())bits.push("Campus");$("#prefs-summary").textContent=bits.join(" · ")}
-$("#campus-input").addEventListener("input",prefsSummary);
-$("#campus-clear").onclick=()=>{$("#campus-input").value="";prefsSummary()};
+const UPAZILAS=[["feni-sadar","Feni Sadar"],["chhagalnaiya","Chhagalnaiya"],["fulgazi","Fulgazi"],["parshuram","Parshuram"],["daganbhuiyan","Daganbhuiyan"],["sonagazi","Sonagazi"]];
+let upazila="",institution="",institutionName="";
+chipRow($("#home-upazilas"),UPAZILAS,(v,b)=>{const on=upazila===v;upazila=on?"":v;$$("#home-upazilas .chip").forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)b.setAttribute("aria-pressed","true");prefsSummary()});
+const INSTITUTIONS=[["University", [["feni-university", "Feni University"]]], ["College", [["feni-government-college", "Feni Government College"], ["mohipal-government-college", "Mohipal Government College"], ["government-zia-mohila-college", "Government Zia Mohila College"], ["rampur-nasir-memorial-college", "Rampur Nasir Memorial College"], ["feni-city-college", "Feni City College"], ["feni-model-college", "Feni Model College"], ["feni-victoria-college", "Feni Victoria College"], ["feni-national-college", "Feni National College"], ["asian-college", "Asian College"], ["beacon-model-college", "Beacon Model College"], ["feni-mohila-college", "Feni Mohila College"], ["greenland-college", "Greenland College"], ["joynal-hazari-college", "Joynal Hazari College"], ["feni-south-east-college", "Feni South East College"], ["noble-college-feni", "Noble College, Feni"], ["darbesher-hat-public-college", "Darbesher Hat Public College"], ["iqbal-memorial-government-degree-college", "Iqbal Memorial Government Degree College"], ["bhasa-shahid-salam-memorial-college", "Bhasa Shahid Salam Memorial College"], ["chhagalnaiya-government-college", "Chhagalnaiya Government College"], ["moulavi-shamsul-karim-college", "Moulavi Shamsul Karim College"], ["chhagalnaiya-mohila-college", "Chhagalnaiya Mohila College"], ["al-haj-abdul-hoque-chowdhury-degree-college", "Al-Haj Abdul Hoque Chowdhury Degree College"], ["chandgazi-school-and-college", "Chandgazi School and College"], ["government-sonagazi-college", "Government Sonagazi College"], ["bakter-munshi-sheikh-shahidul-islam-college", "Bakter Munshi Sheikh Shahidul Islam College"], ["enayat-ullah-mohila-college", "Enayat Ullah Mohila College"], ["parshuram-government-college", "Parshuram Government College"], ["alauddin-ahmed-chowdhury-nasim-college", "Alauddin Ahmed Chowdhury Nasim College"], ["khandal-bohumukhi-high-school-and-college", "Khandal Bohumukhi High School and College"], ["government-fulgazi-college", "Government Fulgazi College"], ["fulgazi-mohila-college", "Fulgazi Mohila College"], ["hazi-monir-ahmed-degree-college", "Hazi Monir Ahmed Degree College"], ["ali-azam-school-and-college", "Ali Azam School and College"], ["hasanpur-shah-alam-chowdhury-school-and-college", "Hasanpur Shah Alam Chowdhury School and College"], ["uttar-alipur-school-and-college", "Uttar Alipur School and College"], ["rajapur-high-school-and-college", "Rajapur High School and College"], ["dakshin-ballavpur-high-school-and-college", "Dakshin Ballavpur High School and College"]]], ["Technical Institute", [["feni-polytechnic-institute", "Feni Polytechnic Institute"], ["feni-computer-institute", "Feni Computer Institute"], ["feni-government-technical-school-and-college", "Feni Government Technical School and College"], ["institute-of-computer-science-and-technology-feni", "Institute of Computer Science and Technology, Feni"], ["compact-polytechnic-institute", "Compact Polytechnic Institute"], ["feni-ideal-polytechnic-institute", "Feni Ideal Polytechnic Institute"], ["golden-polytechnic-institute-chhagalnaiya", "Golden Polytechnic Institute, Chhagalnaiya"], ["daganbhuiyan-science-and-technology", "Daganbhuiyan Science and Technology"]]], ["Madrasa", [["al-jameatul-falahia-kamil-madrasa", "Al Jameatul Falahia Kamil Madrasa"], ["feni-alia-kamil-madrasa", "Feni Alia Kamil Madrasa"], ["jamia-husainia-feni", "Jamia Husainia Feni"], ["aftab-bibi-fazil-madrasa", "Aftab Bibi Fazil Madrasa"], ["chhagalnaiya-islamia-fazil-madrasa", "Chhagalnaiya Islamia Fazil Madrasa"], ["parshuram-islamia-fazil-madrasa", "Parshuram Islamia Fazil Madrasa"], ["sonagazi-islamia-fazil-madrasa", "Sonagazi Islamia Fazil Madrasa"], ["fazilpur-walia-fazil-madrasa", "Fazilpur Walia Fazil Madrasa"], ["baktarmunshi-fazil-madrasa", "Baktarmunshi Fazil Madrasa"], ["munshirhat-islamia-fazil-madrasa", "Munshirhat Islamia Fazil Madrasa"], ["nizkunjara-alim-madrasa", "Nizkunjara Alim Madrasa"], ["pathannagar-aminia-fazil-madrasa", "Pathannagar Aminia Fazil Madrasa"], ["shubhapur-islamia-alim-madrasa", "Shubhapur Islamia Alim Madrasa"], ["daganbhuiyan-aziziya-senior-alim-madrasa", "Daganbhuiyan Aziziya Senior Alim Madrasa"], ["hasanpur-darul-ulum-alim-madrasa", "Hasanpur Darul Ulum Alim Madrasa"]]], ["High School", [["feni-government-pilot-high-school", "Feni Government Pilot High School"], ["feni-government-girls-high-school", "Feni Government Girls High School"], ["feni-central-high-school", "Feni Central High School"], ["feni-girls-cadet-college", "Feni Girls Cadet College"], ["feni-model-high-school", "Feni Model High School"], ["feni-g-a-academy", "Feni G.A. Academy"], ["shaheen-academy-feni", "Shaheen Academy Feni"], ["daffodil-residential-school", "Daffodil Residential School"], ["motobi-adarsha-high-school", "Motobi Adarsha High School"], ["fazilpur-w-b-quadri-high-school", "Fazilpur W.B. Quadri High School"], ["chanua-high-school", "Chanua High School"], ["lemua-high-school", "Lemua High School"], ["chhagalnaiya-government-pilot-high-school", "Chhagalnaiya Government Pilot High School"], ["chhagalnaiya-girls-high-school", "Chhagalnaiya Girls High School"], ["nizkunjara-high-school", "Nizkunjara High School"], ["agrani-high-school", "Agrani High School"], ["pathannagar-nurul-haque-high-school", "Pathannagar Nurul Haque High School"], ["muhuriganj-high-school", "Muhuriganj High School"], ["radhananagar-high-school", "Radhananagar High School"], ["kashipur-high-school", "Kashipur High School"], ["joypur-sorojini-high-school", "Joypur Sorojini High School"], ["ataturk-government-model-high-school", "Ataturk Government Model High School"], ["daganbhuiyan-girls-high-school", "Daganbhuiyan Girls High School"], ["daganbhuiyan-academy", "Daganbhuiyan Academy"], ["silonia-high-school", "Silonia High School"], ["uttar-alipur-high-school", "Uttar Alipur High School"], ["badarer-nessa-high-school", "Badarer Nessa High School"], ["fulgazi-pilot-high-school", "Fulgazi Pilot High School"], ["fulgazi-pilot-girls-high-school", "Fulgazi Pilot Girls High School"], ["anandapur-high-school", "Anandapur High School"], ["g-m-hat-high-school", "G.M. Hat High School"], ["dharmapur-educational-estate", "Dharmapur Educational Estate"], ["parshuram-government-model-pilot-high-school", "Parshuram Government Model Pilot High School"], ["parshuram-pilot-girls-high-school", "Parshuram Pilot Girls High School"], ["baksha-mahmud-high-school", "Baksha Mahmud High School"], ["khandal-bohumukhi-high-school", "Khandal Bohumukhi High School"], ["mirzanagar-tauhid-academy", "Mirzanagar Tauhid Academy"], ["chitholia-nasir-uddin-high-school", "Chitholia Nasir Uddin High School"], ["sonagazi-md-saber-model-pilot-high-school", "Sonagazi Md. Saber Model Pilot High School"], ["sonagazi-girls-pilot-high-school", "Sonagazi Girls Pilot High School"], ["amirabad-b-c-laha-high-school", "Amirabad B.C. Laha High School"], ["bakter-munshi-moazzam-hossain-high-school", "Bakter Munshi Moazzam Hossain High School"], ["al-helal-academy-sonagazi", "Al-Helal Academy Sonagazi"], ["kazirhat-model-high-school", "Kazirhat Model High School"], ["osmania-high-school", "Osmania High School"]]]];
+function renderInstList(q){const box=$("#inst-list");q=(q||"").trim().toLowerCase();let html="";for(const [g,items] of INSTITUTIONS){const hits=items.filter(([s,n])=>!q||n.toLowerCase().includes(q));if(!hits.length)continue;html+='<div class="inst-group">'+g+'</div>'+hits.map(([s,n])=>'<button type="button" data-slug="'+s+'" data-name="'+n.replace(/"/g,"")+'">'+n+'</button>').join("")}
+ if(!q)html+='<div class="inst-group">Other</div><button type="button" data-slug="other" data-name="Other / not listed">Other / not listed</button>';
+ box.innerHTML=html||'<button type="button" disabled>No institution found — try another spelling</button>';box.classList.remove("hidden");
+ box.querySelectorAll("button[data-slug]").forEach(b=>b.onclick=()=>{institution=b.dataset.slug;institutionName=b.dataset.name;$("#inst-search").value=institutionName;$("#inst-chosen").textContent="Selected: "+institutionName+" (never shown to your partner)";box.classList.add("hidden");prefsSummary()})}
+$("#inst-search").addEventListener("focus",e=>renderInstList(e.target.value===institutionName?"":e.target.value));
+$("#inst-search").addEventListener("input",e=>{institution="";institutionName="";$("#inst-chosen").textContent="";renderInstList(e.target.value);prefsSummary()});
+$("#inst-clear").onclick=()=>{institution="";institutionName="";$("#inst-search").value="";$("#inst-chosen").textContent="";$("#inst-list").classList.add("hidden");prefsSummary()};
+function prefsSummary(){const bits=[];const u=UPAZILAS.find(x=>x[0]===upazila);if(u)bits.push(u[1]);if(institutionName)bits.push(institutionName);const m=MOODS.find(x=>x[0]===mood);if(m)bits.push(m[1]);if(interests.size)bits.push([...interests].join(", "));$("#prefs-summary").textContent=bits.join(" · ")}
 $("#age-check").onchange=e=>$("#gate-start").disabled=!e.target.checked;
 function dhaka(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=+x.value);return o}
 function dailyQuestion(){const d=dhaka();const n=Math.floor(Date.UTC(d.year,d.month-1,d.day)/86400000);return DATA.daily[Math.abs(n)%DATA.daily.length]}
 function countdown(){const d=dhaka(),now=d.hour*3600+d.minute*60+d.second,start=21*3600,end=22*3600,el=$("#countdown-text"),banner=$("#countdown-banner");
- if(now>=start&&now<end){banner.classList.add("live");el.textContent="9 PM Strangerly live · "+Math.ceil((end-now)/60)+"m left";return}
- banner.classList.remove("live");let diff=start-now;if(diff<0)diff+=86400;const h=Math.floor(diff/3600),m=Math.ceil(diff%3600/60);el.textContent="9 PM Strangerly starts in "+(h?h+"h ":"")+m+"m"}
+ if(now>=start&&now<end){banner.classList.add("live");el.textContent=9 PM Feni Adda live · "+Math.ceil((end-now)/60)+"m left";return}
+ banner.classList.remove("live");let diff=start-now;if(diff<0)diff+=86400;const h=Math.floor(diff/3600),m=Math.ceil(diff%3600/60);el.textContent=9 PM Feni Adda starts in "+(h?h+"h ":"")+m+"m"}
 countdown();setInterval(countdown,30000);
 let banned=false,banTimer=null;
 function clientId(){try{let id=localStorage.getItem("strangerly-cid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+Math.random().toString(36).slice(2));localStorage.setItem("strangerly-cid",id)}return id}catch{return ""}}
@@ -239,14 +255,14 @@ function showBan(m){banned=true;matched=false;show("screen-banned");
   const h=Math.floor(left/3600000),mi=Math.floor(left%3600000/60000),se=Math.floor(left%60000/1000);
   $("#ban-left").textContent=h+"h "+mi+"m "+se+"s"};
  tick();clearInterval(banTimer);banTimer=setInterval(tick,1000);
- const subject=encodeURIComponent("Strangerly ban appeal "+(m.banId||""));
- const body=encodeURIComponent("Hello, I want to appeal my Strangerly ban.\n\nBan ID: "+(m.banId||"")+"\nReason shown: "+(m.reason||"")+"\nBan ends: "+(until?until.toLocaleString():"")+"\n\nMy explanation:\n");
+ const subject=encodeURIComponent("Strangerly Feni ban appeal "+(m.banId||""));
+ const body=encodeURIComponent("Hello, I want to appeal my Strangerly Feni ban.\n\nBan ID: "+(m.banId||"")+"\nReason shown: "+(m.reason||"")+"\nBan ends: "+(until?until.toLocaleString():"")+"\n\nMy explanation:\n");
  $("#ban-appeal").href="mailto:"+(m.appealEmail||"abdulahadshamim45@gmail.com")+"?subject="+subject+"&body="+body}
 function connect(cb){if(banned)return;if(ws&&ws.readyState===1)return cb&&cb();ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws?cid="+encodeURIComponent(clientId()));ws.onopen=()=>cb&&cb();ws.onmessage=e=>{try{handle(JSON.parse(e.data))}catch{}};ws.onclose=()=>{if(banned)return;$("#conn-status").textContent="● Reconnecting…";if(matched)sys("Connection lost. Tap Next to reconnect.");matched=false}}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 connect();
 $("#gate-start").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
-function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;meter=4;recipShown=false;updateMeter();send({type:"find",intent,mood,interests:[...interests],campus:$("#campus-input").value.trim().toLowerCase()})}
+function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;meter=4;recipShown=false;updateMeter();send({type:"find",intent,mood,interests:[...interests],upazila,institution})}
 function scrollMsgs(){const m=$("#messages");m.scrollTop=m.scrollHeight}
 function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;$("#messages-inner").appendChild(d);scrollMsgs()}
 function bump(n){meter=Math.min(100,meter+n);updateMeter()}
@@ -278,8 +294,8 @@ function handle(m){
  if(m.type==="online"||m.type==="welcome"){const c=m.count??m.online;$("#online-count").textContent=c;$("#match-online").textContent=c+" online"}
  if(m.type==="queued"){$("#match-online").textContent=(m.online||"–")+" online"}
  if(m.type==="matched"){matched=true;show("screen-chat");$("#conn-status").textContent="● Connected";$("#whisper-topic").textContent=dailyQuestion();$("#whisper").classList.remove("hidden");
-  $("#partner-sub").textContent="Real person · anonymous";$("#match-notes").textContent=m.sameCampus?"· Same campus":(m.shared&&m.shared.length?"· Both like "+m.shared.join(", "):"");
-  sys("You are now chatting with a real stranger. Be kind — no names needed.");if(m.sameCampus)sys("Quiet note: you may be from the same campus.")}
+  $("#partner-sub").textContent="Real person · anonymous";$("#match-notes").textContent=m.sameInstitution?"· Same institution":(m.sameUpazila?"· Same upazila":(m.shared&&m.shared.length?"· Both like "+m.shared.join(", "):""));
+  sys("You are now chatting with a real stranger from Feni. Be kind — no names needed.");if(m.sameInstitution)sys("Quiet note: you may be from the same institution.");else if(m.sameUpazila)sys("Quiet note: you may be from the same upazila.")}
  if(m.type==="message"){$("#typing").textContent="";bubble(m.text,"partner",m.quote,m.id);totalMsgs++;partnerMsgs++;bump(4);
   if(partnerMsgs===3&&!recipShown){recipShown=true;$("#reciprocity").classList.remove("hidden")}}
  if(m.type==="typing")$("#typing").textContent=m.typing?"Stranger is typing…":"";
@@ -297,11 +313,11 @@ function handle(m){
  if(m.type==="sent"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el&&typeof m.text==="string"){const nodes=[...el.childNodes].filter(n=>n.nodeType===3);if(nodes.length)nodes[nodes.length-1].textContent=m.text;else el.appendChild(document.createTextNode(m.text))}}
  if(m.type==="error"){toast(m.message||"Something went wrong");sys(m.message||"")}
 }
-$("#btn-next").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(()=>send({type:"next",intent,mood,interests:[...interests],campus:$("#campus-input").value.trim().toLowerCase()}))};
+$("#btn-next").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(()=>send({type:"next",intent,mood,interests:[...interests],upazila,institution}))};
 $("#btn-manual-next").onclick=()=>{$("#match-actions").classList.add("hidden");$("#match-title").textContent="Finding a partner…";connect(find)};
 $("#btn-match-home").onclick=()=>{send({type:"stop"});show("screen-home")};
 function openSafety(){openSheet(`<h3>Safety &amp; transparency</h3><div style="line-height:1.65;color:var(--dim)">
-<p><strong style="color:var(--text)">Real people, no names.</strong> Strangerly matches you with a real stranger. No profile, no name, no photo is shown.</p>
+<p><strong style="color:var(--text)">Real people, no names.</strong> Strangerly Feni matches you with a real stranger from Feni district. No profile, no name, no photo is shown.</p>
 <p><strong style="color:var(--text)">Safety Shield.</strong> Phone numbers (English and Bengali digits, emoji or symbols between digits, or split across messages), links, emails, usernames and abusive or sexual language are hidden automatically before delivery.</p><p><strong>Warnings &amp; bans.</strong> Each blocked attempt is 1 warning with the reason shown. 6 warnings = 24-hour ban, with an appeal option by email.</p>
 <p><strong style="color:var(--text)">You are in control.</strong> Leave anytime with Next. Report or block ends the chat and you will not be matched with that person again in this session.</p>
 <p><strong style="color:var(--text)">Never share</strong> your address, passwords, money details or private photos. Chats are not saved on the server; reported chats keep only the last few masked messages in memory for review.</p>
@@ -333,7 +349,7 @@ function endChat(){send({type:"stop"});matched=false;$("#end-stats").textContent
 $("#btn-again").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
 $("#btn-end-home").onclick=()=>show("screen-home");
 [["😞","Not good"],["😐","Okay"],["🙂","Good"],["😄","Great"],["🤩","Loved it"]].forEach(([f,label])=>{const b=document.createElement("button");b.textContent=f;b.onclick=()=>{rating=label;$$("#faces button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#face-label").textContent=label};$("#faces").appendChild(b)});
-$("#btn-copy-feedback").onclick=async()=>{const t=`Strangerly feedback${rating?" ("+rating+")":""}: ${$("#feedback-text").value.trim()||"—"} — Made by Abdul Ahad`;try{await navigator.clipboard.writeText(t);toast("Feedback copied")}catch{toast("Copy not available")}};
+$("#btn-copy-feedback").onclick=async()=>{const t=`Strangerly Feni feedback${rating?" ("+rating+")":""}: ${$("#feedback-text").value.trim()||"—"} — Made by Abdul Ahad`;try{await navigator.clipboard.writeText(t);toast("Feedback copied")}catch{toast("Copy not available")}};
 /* ---------- Games (real partner, relayed) ---------- */
 function gameSend(payload){send({type:"game",payload})}
 function openGames(){if(!matched){toast("Wait for a partner first");return}
@@ -371,7 +387,7 @@ function renderStory(){$$(".story-live").forEach(e=>e.remove());
  const card=gameCard(`<h3>📖 Story Chain — ${esc(game.title)}</h3><div class="story-lines">${game.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div><p>${game.lines.length}/8 lines · ${game.myTurn?"Your turn — add one line below.":"Waiting for your stranger's line…"}</p>${game.myTurn?`<div class="inline-form"><input id="story-input" maxlength="220" placeholder="Your line…"><button id="story-add">Add</button></div>`:""}`);
  card.classList.add("story-live");
  const add=card.querySelector("#story-add");if(add)add.onclick=()=>{const t=card.querySelector("#story-input").value.trim();if(!t)return;game.lines.push(t);game.myTurn=false;gameSend({kind:"story-line",text:t});if(game.lines.length>=8)finishStory();else renderStory()}}
-function finishStory(){const text=`📖 ${game.title}\n\n${game.lines.join("\n")}\n\nWritten together on Strangerly — Made by Abdul Ahad`;
+function finishStory(){const text=`📖 ${game.title}\n\n${game.lines.join("\n")}\n\nWritten together on Strangerly Feni — Made by Abdul Ahad`;
  const card=gameCard(`<h3>📖 Story complete!</h3><div class="story-lines">${game.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div><button class="btn-primary" id="story-copy">Copy story card</button>`);
  card.querySelector("#story-copy").onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Story copied")}catch{toast("Copy not available")}};game=null;bump(10)}
 function renderMatch(){if(game.round>=game.pairs.length)return finishMatch();
@@ -386,7 +402,7 @@ function maybeRevealMatch(){if(!game||game.type!=="match")return;const r=game.ro
  game.round++;setTimeout(renderMatch,900)}
 function finishMatch(){const pct=Math.round(game.matches/5*100);
  const card=gameCard(`<h3>💛 You match ${pct}%</h3><p>${game.matches} of 5 choices were the same. ${pct>=80?"Rare connection!":pct>=50?"More alike than different.":"Opposites attract, maybe."}</p><button class="btn-primary" id="match-copy">Copy result card</button>`);
- card.querySelector("#match-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`💛 We matched ${pct}% on Strangerly (${game.matches}/5) — Made by Abdul Ahad`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
+ card.querySelector("#match-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`💛 We matched ${pct}% on Strangerly Feni (${game.matches}/5) — Made by Abdul Ahad`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
 function renderQuiz(){if(game.round>=game.qs.length)return finishQuiz();
  const q=game.qs[game.round];
  const card=gameCard(`<h3>🧠 Brain Battle · ${game.round+1}/5</h3><p style="color:var(--text);font-size:1.08rem;font-weight:700">${esc(q.question)}</p><div class="opt-grid">${q.options.map((o,i)=>`<button class="opt" data-c="${i}">${esc(o)}</button>`).join("")}</div><p class="quiz-wait"></p>`);
@@ -400,5 +416,5 @@ function maybeRevealQuiz(){if(!game||game.type!=="quiz")return;const r=game.roun
  game.round++;setTimeout(renderQuiz,1800)}
 function finishQuiz(){const verdict=game.myScore>game.theirScore?"You win! 🏆":game.myScore<game.theirScore?"Stranger wins this time.":"It's a draw!";
  const card=gameCard(`<h3>🧠 Brain Battle finished</h3><p style="font-size:1.15rem;color:var(--text)"><strong>You ${game.myScore} · Stranger ${game.theirScore}</strong></p><p>${verdict}</p><button class="btn-primary" id="quiz-copy">Copy result card</button>`);
- card.querySelector("#quiz-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`🧠 Brain Battle on Strangerly: Me ${game.myScore} — Stranger ${game.theirScore}. Made by Abdul Ahad`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
+ card.querySelector("#quiz-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`🧠 Brain Battle on Strangerly Feni: Me ${game.myScore} — Stranger ${game.theirScore}. Made by Abdul Ahad`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
 </script></body></html>

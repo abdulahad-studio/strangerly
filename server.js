@@ -1,5 +1,5 @@
 'use strict';
-/* Strangerly — anonymous stranger text chat. Made by Abdul Ahad. */
+/* Strangerly Feni — anonymous stranger text chat for Feni district. Made by Abdul Ahad. */
 const express = require('express');
 const http = require('http');
 const path = require('path');
@@ -273,7 +273,7 @@ function banPayload(b) {
   return { type: 'banned', banId: b.id, reason: b.reason, reasons: b.reasons,
     until: b.until, remainingMs: Math.max(0, b.until - Date.now()),
     appealEmail: 'abdulahadshamim45@gmail.com',
-    message: 'You are banned from Strangerly for 24 hours.' };
+    message: 'You are banned from Strangerly Feni for 24 hours.' };
 }
 function strikeKeys(client) {
   const keys = ['ip:' + client.ipHash];
@@ -342,7 +342,8 @@ function score(a, b) {
   const shared = a.interests.filter((i) => b.interests.includes(i)).length;
   s += shared;
   if (a.mood && b.mood && a.mood === b.mood) s += 2;
-  if (a.campus && b.campus && a.campus === b.campus) s += 4;
+  if (a.institution && b.institution && a.institution === b.institution) s += 10;
+  if (a.upazila && b.upazila && a.upazila === b.upazila) s += 5;
   return s;
 }
 function tryMatch(client) {
@@ -364,9 +365,10 @@ function pair(a, b) {
   a.state = b.state = 'chatting';
   a.history = []; b.history = []; a.digitLog = []; b.digitLog = []; a.digitBlockedUntil = 0; b.digitBlockedUntil = 0;
   const shared = a.interests.filter((i) => b.interests.includes(i));
-  const sameCampus = !!(a.campus && b.campus && a.campus === b.campus);
-  send(a.ws, { type: 'matched', shared, sameCampus });
-  send(b.ws, { type: 'matched', shared, sameCampus });
+  const sameInstitution = !!(a.institution && b.institution && a.institution === b.institution);
+  const sameUpazila = !!(a.upazila && b.upazila && a.upazila === b.upazila);
+  send(a.ws, { type: 'matched', shared, sameInstitution, sameUpazila });
+  send(b.ws, { type: 'matched', shared, sameInstitution, sameUpazila });
 }
 function enqueue(client) {
   client.state = 'queued'; client.queuedAt = Date.now(); client.partner = null;
@@ -391,7 +393,8 @@ function applyPrefs(client, m) {
   if (typeof m.intent === 'string') client.intent = ['listen', 'vent', 'adda', 'deep'].includes(m.intent) ? m.intent : '';
   if (typeof m.mood === 'string') client.mood = ['sad', 'chat', 'english', 'probashi', 'culture'].includes(m.mood) ? m.mood : '';
   if (Array.isArray(m.interests)) client.interests = m.interests.filter((x) => typeof x === 'string' && x.length <= 20).slice(0, 5);
-  if (typeof m.campus === 'string') client.campus = m.campus.trim().toLowerCase().slice(0, 60);
+  if (typeof m.upazila === 'string') client.upazila = ['feni-sadar','chhagalnaiya','fulgazi','parshuram','daganbhuiyan','sonagazi'].includes(m.upazila) ? m.upazila : '';
+  if (typeof m.institution === 'string') client.institution = /^[a-z0-9-]{2,80}$/.test(m.institution) ? m.institution : '';
 }
 const GAME_KINDS = new Set(['invite', 'accept', 'decline', 'story-line', 'match-choice', 'quiz-answer']);
 let lastGameReasons = [];
@@ -421,7 +424,7 @@ wss.on('connection', (ws, req) => {
   if (!ipAllowed(h)) { send(ws, { type: 'error', message: 'Too many connections. Please wait a few minutes.' }); ws.close(1013, 'rate limit'); return; }
   const client = {
     id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h, cidHash,
-    state: 'idle', partner: null, intent: '', mood: '', campus: '', interests: [],
+    state: 'idle', partner: null, intent: '', mood: '', upazila: '', institution: '', interests: [],
     blocked: new Set(), history: [], msgTimes: [], digitLog: [], queuedAt: 0, fallbackTimer: null, alive: true,
   };
   clients.add(client);
@@ -555,5 +558,5 @@ setInterval(() => {
   }
 }, 30000).unref();
 
-server.listen(PORT, () => console.log(`Strangerly listening on ${PORT}`));
+server.listen(PORT, () => console.log(`Strangerly Feni listening on ${PORT}`));
 module.exports = { maskContacts, maskProfanity, maskText, maskTextDetailed, normalizeDigits, extractDigits, guardSplitDigits, PROFANITY_STEMS, PROFANITY_BN };
