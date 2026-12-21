@@ -445,14 +445,47 @@ function tryMatch(client) {
   pair(client, best);
   return true;
 }
+/* Country flag only: derive a 2-letter country code from proxy headers,
+   else a cached IP lookup. City/IP are never shown or stored. */
+const countryCache = new Map(); // ipHash -> {code, exp}
+function validCountry(c) {
+  c = String(c || '').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(c) && c !== 'XX' && c !== 'T1' ? c : '';
+}
+function headerCountry(req) {
+  for (const h of ['cf-ipcountry', 'x-vercel-ip-country', 'cloudfront-viewer-country', 'x-country-code', 'x-geo-country', 'x-appengine-country']) {
+    const c = validCountry(req.headers[h]);
+    if (c) return c;
+  }
+  return '';
+}
+function isPrivateIp(ip) {
+  return !ip || ip === '::1' || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::ffff:127\.|fe80:)/i.test(ip);
+}
+async function lookupCountry(ip, ipHash) {
+  if (isPrivateIp(ip)) return '';
+  const hit = countryCache.get(ipHash);
+  if (hit && hit.exp > Date.now()) return hit.code;
+  let code = '';
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 1500);
+    const r = await fetch('https://ipwho.is/' + encodeURIComponent(ip) + '?fields=success,country_code', { signal: ctrl.signal });
+    clearTimeout(t);
+    if (r.ok) { const j = await r.json(); if (j && j.success !== false) code = validCountry(j.country_code); }
+  } catch { code = ''; }
+  if (countryCache.size > 5000) countryCache.clear();
+  countryCache.set(ipHash, { code, exp: Date.now() + 24 * 3600 * 1000 });
+  return code;
+}
 function pair(a, b) {
   a.partner = b; b.partner = a;
   a.state = b.state = 'chatting';
   a.history = []; b.history = []; a.digitLog = []; b.digitLog = []; a.digitBlockedUntil = 0; b.digitBlockedUntil = 0;
   const shared = a.interests.filter((i) => b.interests.includes(i));
   const sameDistrict = !!(a.district && b.district && a.district === b.district);
-  send(a.ws, { type: 'matched', shared, sameDistrict });
-  send(b.ws, { type: 'matched', shared, sameDistrict });
+  send(a.ws, { type: 'matched', shared, sameDistrict, partnerCountry: b.country || '' });
+  send(b.ws, { type: 'matched', shared, sameDistrict, partnerCountry: a.country || '' });
 }
 function enqueue(client) {
   client.state = 'queued'; client.queuedAt = Date.now(); client.partner = null;
@@ -510,8 +543,16 @@ wss.on('connection', (ws, req) => {
     id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h, cidHash,
     state: 'idle', partner: null, intent: '', district: '', interests: [],
     blocked: new Set(), history: [], msgTimes: [], digitLog: [], queuedAt: 0, fallbackTimer: null, alive: true,
+    country: headerCountry(req),
   };
   clients.add(client);
+  if (!client.country) {
+    lookupCountry(ip, h).then((code) => {
+      if (!code) return;
+      client.country = code;
+      if (client.partner) send(client.partner.ws, { type: 'partner-country', country: code });
+    }).catch(() => {});
+  }
   send(ws, { type: 'welcome', online: onlineCount() });
   broadcastOnline();
 
