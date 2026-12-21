@@ -179,39 +179,40 @@ function extractDigits(text) {
 }
 function maskContactsDetailed(text) {
   let t = normalizeDigits(text);
-  const reasons = [];
-  const track = (label, before) => { if (t !== before && !reasons.includes(label)) reasons.push(label); return t; };
-  let before = t;
-  // emails
-  t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[hidden]'); track('sharing email addresses is not allowed', before); before = t;
+  const violations = [];
+  const addV = (word) => {
+    const v = { category: 'Sharing personal info', word,
+      reason: 'sharing personal information is not allowed' };
+    if (!violations.some((x) => x.word === word)) violations.push(v);
+  };
+  // emails (store only the type, never the address itself)
+  t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, () => { addV('email address'); return '[hidden]'; });
   // urls (http, www, bare domains with common tlds)
-  t = t.replace(/\b(?:https?:\/\/|www\.)[^\s]+/gi, '[hidden]');
-  t = t.replace(/\b[a-z0-9-]+\.(?:com|net|org|io|me|bd|info|xyz|site|online|app|dev|co|tv|gg|link|page)\b[^\s]*/gi, '[hidden]');
+  t = t.replace(/\b(?:https?:\/\/|www\.)[^\s]+/gi, () => { addV('link'); return '[hidden]'; });
+  t = t.replace(/\b[a-z0-9-]+\.(?:com|net|org|io|me|bd|info|xyz|site|online|app|dev|co|tv|gg|link|page)\b[^\s]*/gi, () => { addV('link'); return '[hidden]'; });
   // social handles / messenger apps with handle
-  t = t.replace(/\b(?:whatsapp|telegram|imo|messenger|facebook|instagram|snapchat|viber|signal|bkash|nagad|rocket|upay)\s*[:@]?\s*@?[A-Za-z0-9._-]{3,}/gi, '[hidden]');
-  t = t.replace(/(^|\s)@[A-Za-z0-9._]{3,}/g, '$1[hidden]');
-  // username-like tokens: word.word or word_word (hhff.bhyf, fyih_kkgc),
-  // single token, letters on both sides of . or _, total length >= 5.
-  // Normal punctuation ("Mr. Smith", "3.5", "e.g.") has spaces/short parts, untouched.
-  t = t.replace(/\b[A-Za-z][A-Za-z0-9]{1,}(?:[._][A-Za-z0-9]+)+\b/g, (m) => (m.length >= 5 ? '[hidden]' : m));
-  track('sharing links or usernames is not allowed', before); before = t;
+  t = t.replace(/\b(?:whatsapp|telegram|imo|messenger|facebook|instagram|snapchat|viber|signal|bkash|nagad|rocket|upay)\s*[:@]?\s*@?[A-Za-z0-9._-]{3,}/gi, () => { addV('social username'); return '[hidden]'; });
+  t = t.replace(/(^|\s)@[A-Za-z0-9._]{3,}/g, (m, p1) => { addV('social username'); return p1 + '[hidden]'; });
+  // username-like tokens: word.word or word_word, letters on both sides
+  t = t.replace(/\b[A-Za-z][A-Za-z0-9]{1,}(?:[._][A-Za-z0-9]+)+\b/g, (m) => {
+    if (m.length >= 5) { addV('social username'); return '[hidden]'; } return m;
+  });
   // spelled-out digit sequences: 7+ digit words in a row
   const spelledWords = Object.keys(SPELLED_DIGITS).join('|');
-  t = t.replace(new RegExp(`\\b(?:${spelledWords})(?:[\\s,\\-]+(?:${spelledWords})){6,}\\b`, 'gi'), '[hidden]');
+  t = t.replace(new RegExp(`\\b(?:${spelledWords})(?:[\\s,\\-]+(?:${spelledWords})){6,}\\b`, 'gi'),
+    () => { addV('phone number'); return '[hidden]'; });
   // phone-like: sequences of digits (EN or BN) with spaces/dashes/dots, 7+ digits total
   t = t.replace(new RegExp(`[+${BN}0-9][${BN}0-9\\s.\\-()]{5,}[${BN}0-9]`, 'g'), (m) => {
     const digits = m.replace(/[^0-9০-৯]/g, '');
-    return digits.length >= 7 ? '[hidden]' : m;
+    if (digits.length >= 7) { addV('phone number'); return '[hidden]'; } return m;
   });
   // digits separated by emojis/symbols: 017🍑7427😂864, 0*1*7*..., 017#7427#864
-  // Letters (EN/BN) between digit groups break the sequence, so normal
-  // sentences with numbers ("2 cats and 3 dogs", ages, years, prices) stay.
   t = t.replace(new RegExp(`[+${BN}0-9](?:[^\\p{L}${BN}0-9]{0,4}[${BN}0-9]){6,}`, 'gu'), (m) => {
     const digits = m.replace(/[^0-9০-৯]/g, '');
-    return digits.length >= 7 ? '[hidden]' : m;
+    if (digits.length >= 7) { addV('phone number'); return '[hidden]'; } return m;
   });
-  track('sharing phone numbers is not allowed', before);
-  return { text: t, reasons };
+  const reasons = [...new Set(violations.map((v) => v.reason))];
+  return { text: t, reasons, violations };
 }
 function maskContacts(text) { return maskContactsDetailed(text).text; }
 
@@ -226,7 +227,8 @@ const PROFANITY_STEMS = [
   'anal', 'blowjob', 'handjob', 'dildo', 'condom', 'erection', 'sperm', 'milf',
   'motherfucker', 'bullshit', 'shit', 'piss', 'cunt', 'wank', 'jerkoff',
   // Banglish vulgar / sexual slang
-  'chud', 'chudi', 'choda', 'chod', 'magi', 'randi', 'khanki', 'bainchod',
+  'chud', 'chudi', 'choda', 'chod', 'magi', 'randi', 'khanki', 'kanki', 'bainchod',
+  'magibaz', 'fuki', 'choddobeshi', 'haramzaada', 'haramzadi', 'chuddobeshi',
   'benchod', 'banchod', 'madarchod', 'putki', 'dhon', 'nunu', 'hoga',
   'bhoda', 'voda', 'laura', 'leura', 'chutmarani', 'sona', 'chusa', 'chosha',
   'chus', 'chos', 'gandu', 'harami', 'haramjada', 'kutta', 'kutte', 'shuor',
@@ -319,7 +321,7 @@ const PROFANITY_BN = [
   'ফাজিল','ফাজলামি','বেয়াদব','বেয়াদব','অসভ্য','বর্বর','জানোয়ার','পশু','কুকুরের বাচ্চা','শিয়াল','হায়েনা',
   'লুচ্চা','লুচ্চামি','লম্পট','কামুক','কামনা','যৌনতা','ছক্কা','মাইগ্যা','মাইগা',
   'ভাতার','ভাতারি','নাং','নাঙ','পরকীয়া','পরকিয়া','রক্ষিতা','উপপত্নী','সতীন',
-  'ভুদা','ভূদা','ভুদাই','ভোদাই','রেন্ডির','মাগিরে','খানকিরে','লুচ্চামি','মাইগা','ভাতারি',
+  'ভুদা','ভূদা','ভুদাই','ভোদাই','রেন্ডির','মাগিরে','খানকিরে','লুচ্চামি','মাইগা','ভাতারি','কানকি','মাগিবাজ','ফুকি','ছদ্দবেশী','হারামজাদি',
   'লুন্ড','লাউডা','ভোসদা','চুতিয়া','হারামখোর','কামিনা','নালায়েক','বেশরম','বেহায়া','গাধা','উল্লু',
   'মাগিবাজ','রেন্ডিবাজ','খানকিবাজ','সোনাবাজ','ধোনবাজ','বালবাজ','চুদবাজ','দেহব্যবসা','শরীর ব্যবসা',
   'নষ্ট ছেলে','ভণ্ডামি','গুণ্ডামি','সন্ত্রাসী','ছিনতাই','ঘুষখোরি','বাটপারি','ঠকবাজি','চাপাবাজি',
@@ -333,46 +335,94 @@ const PROFANITY_RE = new RegExp(
   `(?<![a-z0-9])(${PROFANITY_STEMS.map(stemPattern).join('|')})(?:s|es|ing|ed|ers|er|y|ir|gula|gulo|gulare|gular|ra|der|derke|ta|tare|tate|tay|re|ke|te|i{1,2}|a{1,2}|u{1,2})?(?![a-z0-9])`,
   'gi'
 );
-const PROFANITY_PHRASES = [
-  /\bsend\s+(?:me\s+)?nudes?\b/gi,
-  /\bshow\s+(?:me\s+)?(?:your\s+)?(?:body|boobs?|tits?|pussy|dick|nudes?)\b/gi,
-  /\bvideo\s*call\s*(?:sex|koro|kor|koren)?\b/gi,
-  /\bsex\s*(?:chat|call|video|pic|photo|koro|korbo|korbi|chai|lagbe)\b/gi,
-  /\bkill\s+yourself\b/gi,
-  /\bkys\b/gi,
-  /\bgo\s+(?:die|hang\s+yourself)\b/gi,
-  /\b(?:tor|tomar|apnar)\s+(?:ma|maa|bon|bap|baap)\s*(?:ke|re)?\s*(?:chudi|chodi|lagabo|marbo)?\b/gi,
-  // semantic-ish solicitation / identity-probing context (EN + Banglish)
-  /\b(?:send|dao|pathao|de|den)\b[^.!?]{0,24}\b(?:pic|photo|chobi|selfie|video)\b/gi,
-  /\b(?:pic|photo|chobi|selfie)\s*(?:dao|pathao|de|den|send)\b/gi,
-  /\bvideo\s*call\s*(?:e|a)?\s*(?:aso|asho|come|koro|korbo)\b/gi,
-  /\b(?:rate|dam|price)\s*(?:koto|bolo|bolen)\b/gi,
-  /\b(?:taka|tk|money)\s*(?:dibo|dibo\s*ne|pathabo|offer)\b/gi,
-  /\b(?:meet|dekha)\s*(?:koro|korbo|kori|korben|hobe)\b[^.!?]{0,20}\b(?:kothay|where|hotel|basha|basa|room)\b/gi,
-  /\b(?:fb|facebook|insta|instagram|imo|whatsapp|telegram|tiktok)\s*(?:id|account|profile|link)?\s*(?:dao|de|den|bolo|bolen|ki)\b/gi,
-  /\b(?:number|num|phone|mobile|sim)\s*(?:dao|de|den|bolo|bolen|ki|ta)\b/gi,
-  /\b(?:basha|basa|address|thikana|location)\s*(?:dao|de|den|bolo|bolen|kothay|ki)\b/gi,
-  /\b(?:tumi|apni|tui)\s+(?:chele|meye|male|female|boy|girl)\s*(?:na|naki|\?)/gi,
-  /\b(?:boyos|age|boyosh)\s*(?:koto|ki)\b/gi,
-  /\b(?:single|biye|married|bf|gf|boyfriend|girlfriend)\s*(?:acho|achen|ase|ache|naki|\?)/gi,
-];
-function maskProfanity(text) {
-  let t = String(text).normalize('NFKC').replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '');
-  for (const re of PROFANITY_PHRASES) t = t.replace(re, '•••');
-  t = t.replace(PROFANITY_RE, '•••');
-  for (const w of [...PROFANITY_BN].sort((a,b)=>b.length-a.length)) t = t.split(w).join('•••');
-  t = t.replace(/(ছবি|সেলফি|ভিডিও)\s*(দাও|পাঠাও|দে|দেন)/g, '•••')
-       .replace(/(নম্বর|নাম্বার|ফোন|ফেসবুক|আইডি|ঠিকানা|বাসা)\s*(দাও|দে|দেন|বলো|বলেন|কী|কি|কোথায়)/g, '•••')
-       .replace(/ভিডিও\s*কলে?\s*(আসো|আসেন|করো)/g, '•••')
-       .replace(/(তুমি|আপনি)\s*(ছেলে|মেয়ে)\s*(না|নাকি)/g, '•••');
-  return t;
+/* Category for a matched stem: sexual vs plain disrespect. */
+const SEXUAL_STEMS = new Set(('sex sexy fuck pussy dick cock penis vagina nipple boob tit slut whore porn porno horny cum masturbat orgasm nude naked rape rapist anal blowjob handjob dildo condom erection sperm milf cunt wank jerkoff chud chudi choda chod bainchod benchod banchod madarchod putki dhon nunu hoga bhoda voda laura leura chutmarani sona chusa chosha chus chos gandu chodna chudna chudir lund lauda bhosda chut choot gaand gand bainchot madarchot fuckin fucker fuckboy fuckgirl motherfuck dickhead dickpic cocksucker pussies clit clitoris labia scrotum testicle ballsack boobie boobies titty titties tits nipples areola boner hardon jizz semen precum facial creampie deepthroat throatfuck gangbang threesome orgy foursome hooker prostitute lapdance sexting sext nudes nudity pornstar pornhub xvideo xvideos onlyfans camgirl camboy webcamsex phonesex cybersex kinky fetish bdsm dominatrix incest pedophile paedophile pedo molest molester raping raped gangrape whorehouse slutty sluts thot skank tramp harlot twat prick wanker suckmydick fuckyou fuckoff fuckme vibrator buttplug fleshlight condoms viagra hymen virginity sodomize sodomy bestiality necrophilia exhibitionist voyeur upskirt downblouse pervert perverted perv bhenchod behenchod chutiya chutiyapa gaandu randibaaz randibaz laundiyabaz chakka gandmara chutmari bhosdi bhosdike madarjaat behenkelund maakichut behenkichut gandphad lundbazi lundbaaz chootmarani phudi phuddi chodachudi chodachudir chudachudi chudachudir chudirbhai chudirvai chudirpo chudirput magirpo magirput magirbeta khankirpo khankirput khankirbeta randirpo randirput bainchodir madarchodir putkimara putkimar hogamara hogamar gudmara gudmar bhudamara vodamara lauramara dhonmara nunumara sonamara chusamara chushamara chumma chummachati chatachati chatamara leuramara lewramara fuckbaj fuckbaji sexbaj sexbaji pornbaj nangta nangto nangti nangtapana nengta lengta lengto nudepic nudephoto nudevideo sexvideo sexpic sexphoto sexchat sexcall videocallsex hotchat hotpic hotphoto hotvideo garamchat goromchat vuda bhuda buda vudai bhudai bhodai dhorshok dhorshon dhorshonkari lompot lampot kamuk kamona chokka chhakka nang nanger oshlil oshlilota jouno jounota jounohoyrani lunda lawda bhosdi haramkhor sonabaj dhonbaj chudbaj chodbaj gand').split(' '));
+const SEXUAL_BN = new Set(['চুদ','চোদ','বাইনচোদ','মাদারচোদ','পুটকি','ধোন','নুনু','হোগা','গুদ','ভোদা','ল্যাওড়া','চুতমারানি','সোনা','চোষা','চুষ','গাণ্ডু','চুদি','চোদা','গাঁড়','চুত','চোদাচুদি','চুদাচুদি','পুটকিমারা','হোগামারা','গুদমারা','ভোদামারা','ল্যাওড়ামারা','ধোনমারা','চোষামারা','চুম্মা','চাটাচাটি','ন্যাংটা','নাংটা','লেংটা','বোকাচোদা','ধর্ষক','ধর্ষণ','যৌন হয়রানি','অশ্লীল','লম্পট','কামুক','কামনা','যৌনতা','ছক্কা','ভুদা','ভূদা','ভুদাই','ভোদাই','ডিক','কক','পুসি','সেক্স','ফাক','হোর','স্লাট','পর্ন','নুড','হর্নি','বুব','টিট','নিপল','সোনাবাজ','ধোনবাজ','চুদবাজ','দেহব্যবসা']);
+function normalizeStemWord(w) {
+  return String(w).toLowerCase()
+    .replace(/[@4]/g, 'a').replace(/3/g, 'e').replace(/[1!|]/g, 'i')
+    .replace(/0/g, 'o').replace(/[$5]/g, 's').replace(/7/g, 't')
+    .replace(/9/g, 'g').replace(/8/g, 'b').replace(/v/g, 'u')
+    .replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
 }
+const STEM_NORM = [...new Set(PROFANITY_STEMS.map(normalizeStemWord))].sort((a, b) => b.length - a.length);
+function categoryForWord(word) {
+  const n = normalizeStemWord(word);
+  const stem = STEM_NORM.find((st) => st.length >= 3 && n.startsWith(st));
+  if (stem && [...SEXUAL_STEMS].some((x) => normalizeStemWord(x) === stem)) return 'Sexual content';
+  return 'Disrespecting people';
+}
+/* Phrase rules with categories. Own wording; context patterns, not just words.
+   NOTE false-positive care: "ashole" (= actually) and "dhongsho" (= destruction,
+   e.g. "shob dhongsho hoye gelo") are normal words and are NOT banned alone —
+   only clearly abusive/threatening patterns with them are. */
+const PHRASE_RULES = [
+  { re: /\bsend\s+(?:me\s+)?nudes?\b/gi, cat: 'Sexual content' },
+  { re: /\bshow\s+(?:me\s+)?(?:your\s+)?(?:body|boobs?|tits?|pussy|dick|nudes?)\b/gi, cat: 'Sexual content' },
+  { re: /\bvideo\s*call\s*(?:sex|koro|kor|koren)?\b/gi, cat: 'Sexual content' },
+  { re: /\bsex\s*(?:chat|call|video|pic|photo|koro|korbo|korbi|chai|lagbe)\b/gi, cat: 'Sexual content' },
+  { re: /\bkill\s+yourself\b/gi, cat: 'Harassment or threats' },
+  { re: /\bkys\b/gi, cat: 'Harassment or threats' },
+  { re: /\bgo\s+(?:die|hang\s+yourself)\b/gi, cat: 'Harassment or threats' },
+  { re: /\b(?:tor|tomar|apnar)\s+(?:ma|maa|bon|bap|baap)\s*(?:ke|re)?\s*(?:chudi|chodi|lagabo|marbo)?\b/gi, cat: 'Disrespecting people' },
+  { re: /\b(?:send|dao|pathao|de|den)\b[^.!?]{0,24}\b(?:pic|photo|chobi|selfie|video)\b/gi, cat: 'Asking for photos or personal info' },
+  { re: /\b(?:pic|photo|chobi|selfie)\s*(?:dao|pathao|de|den|send)\b/gi, cat: 'Asking for photos or personal info' },
+  { re: /\bvideo\s*call\s*(?:e|a)?\s*(?:aso|asho|come|koro|korbo)\b/gi, cat: 'Asking for photos or personal info' },
+  { re: /\b(?:rate|dam|price)\s*(?:koto|bolo|bolen)\b/gi, cat: 'Sexual solicitation' },
+  { re: /\b(?:taka|tk|money)\s*(?:dibo|pathabo|offer)\b/gi, cat: 'Sexual solicitation' },
+  { re: /\b(?:meet|dekha)\s*(?:koro|korbo|kori|korben|hobe)\b[^.!?]{0,20}\b(?:kothay|where|hotel|basha|basa|room)\b/gi, cat: 'Sexual solicitation' },
+  { re: /\b(?:fb|facebook|insta|instagram|imo|whatsapp|telegram|tiktok)\s*(?:id|account|profile|link)?\s*(?:dao|de|den|bolo|bolen|ki)\b/gi, cat: 'Asking for personal info' },
+  { re: /\b(?:number|num|phone|mobile|sim)\s*(?:dao|de|den|bolo|bolen|ki|ta)\b/gi, cat: 'Asking for personal info' },
+  { re: /\b(?:basha|basa|address|thikana|location)\s*(?:dao|de|den|bolo|bolen|kothay|ki)\b/gi, cat: 'Asking for personal info' },
+  { re: /\b(?:tumi|apni|tui)\s+(?:chele|meye|male|female|boy|girl)\s*(?:na|naki|\?)/gi, cat: 'Asking for personal info' },
+  { re: /\b(?:boyos|age|boyosh)\s*(?:koto|ki)\b/gi, cat: 'Asking for personal info' },
+  { re: /\b(?:single|biye|married|bf|gf|boyfriend|girlfriend)\s*(?:acho|achen|ase|ache|naki|\?)/gi, cat: 'Asking for personal info' },
+  // dhongsho / asholew only in clearly abusive patterns
+  { re: /\b(?:tui|tumi|tor|tore|tomar|apni|apnar)\b[^.!?]{0,16}\bdhongsho\b/gi, cat: 'Disrespecting people' },
+  { re: /\bdhongsho\s+(?:hobi|hobe|hoye\s+jabi|hoye\s+jabe|korbo|kore\s+dibo|kore\s+debo)\b/gi, cat: 'Harassment or threats' },
+  { re: /\basholew+\s+dhongsho\b/gi, cat: 'Disrespecting people' },
+];
+const PROFANITY_PHRASES = PHRASE_RULES.map((r) => r.re);
+const CATEGORY_REASONS = {
+  'Disrespecting people': 'abusive or insulting language is not allowed',
+  'Sexual content': 'sexual language is not allowed',
+  'Sexual solicitation': 'sexual solicitation is not allowed',
+  'Harassment or threats': 'harassment or threats are not allowed',
+  'Sharing personal info': 'sharing personal information is not allowed',
+  'Asking for personal info': 'asking for personal information is not allowed',
+  'Asking for photos or personal info': 'asking for photos or personal information is not allowed',
+};
+function maskProfanityDetailed(text) {
+  let t = String(text).normalize('NFKC').replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '');
+  const violations = [];
+  const addV = (category, word) => {
+    const w = String(word).trim().slice(0, 60);
+    if (w && !violations.some((x) => x.category === category && x.word.toLowerCase() === w.toLowerCase()))
+      violations.push({ category, word: w, reason: CATEGORY_REASONS[category] || 'rule-breaking language is not allowed' });
+  };
+  for (const rule of PHRASE_RULES) t = t.replace(rule.re, (m) => { addV(rule.cat, m); return '•••'; });
+  t = t.replace(PROFANITY_RE, (m) => { addV(categoryForWord(m), m); return '•••'; });
+  for (const w of [...PROFANITY_BN].sort((a, b) => b.length - a.length)) {
+    if (t.includes(w)) { addV(SEXUAL_BN.has(w) ? 'Sexual content' : 'Disrespecting people', w); t = t.split(w).join('•••'); }
+  }
+  const bnRules = [
+    { re: /(ছবি|সেলফি|ভিডিও)\s*(দাও|পাঠাও|দে|দেন)/g, cat: 'Asking for photos or personal info' },
+    { re: /(নম্বর|নাম্বার|ফোন|ফেসবুক|আইডি|ঠিকানা|বাসা)\s*(দাও|দে|দেন|বলো|বলেন|কী|কি|কোথায়)/g, cat: 'Asking for personal info' },
+    { re: /ভিডিও\s*কলে?\s*(আসো|আসেন|করো)/g, cat: 'Asking for photos or personal info' },
+    { re: /(তুমি|আপনি)\s*(ছেলে|মেয়ে)\s*(না|নাকি)/g, cat: 'Asking for personal info' },
+    { re: /(তুই|তুমি|তোর|তোমার|আপনি|আপনার)[^।.!?]{0,16}ধ্বংস/g, cat: 'Disrespecting people' },
+    { re: /ধ্বংস\s*(হবি|হবে|হয়ে যাবি|হয়ে যাবে|করে দেব|করে দিব)/g, cat: 'Harassment or threats' },
+  ];
+  for (const rule of bnRules) t = t.replace(rule.re, (m) => { addV(rule.cat, m); return '•••'; });
+  return { text: t, violations };
+}
+function maskProfanity(text) { return maskProfanityDetailed(text).text; }
 function maskTextDetailed(text) {
   const c = maskContactsDetailed(text);
-  const t = maskProfanity(c.text);
-  const reasons = [...c.reasons];
-  if (t !== c.text) reasons.push('abusive or sexual language is not allowed');
-  return { text: t, reasons };
+  const p = maskProfanityDetailed(c.text);
+  const violations = [...c.violations, ...p.violations];
+  const reasons = [...new Set(violations.map((v) => v.reason))];
+  return { text: p.text, reasons, violations };
 }
 function maskText(text) { return maskTextDetailed(text).text; }
 
@@ -407,16 +457,40 @@ function guardSplitDigits(client, rawText, maskedText) {
   return { text: maskedText, blocked: false };
 }
 
-/* ---------- strikes & 24h bans ----------
-   Each shield violation = 1 strike (max 1 per message). 6 strikes = 24h ban.
+/* ---------- strikes & escalating bans ----------
+   Each shield violation = 1 warning (max 1 per message), recorded with its
+   category, the exact word/phrase matched and a timestamp.
+   Warnings 1-5 show the character; the 6th = a ban. Ban length escalates
+   when bans repeat in a chain (each within 7 days of the previous):
+   1st ban 1 hour -> 2nd 24 hours -> 3rd 7 days -> 4th permanent.
    Identity = hashed IP + persistent client ID (localStorage, sent as ?cid=).
    Stored in bans.json next to server.js. NOTE: Render free filesystem is
-   ephemeral — a restart/redeploy clears bans.json, so bans may not survive
-   a restart. VPN / new device / cleared storage can also evade. */
-const BAN_LIMIT = 6, BAN_MS = 24 * 60 * 60 * 1000, STRIKE_WINDOW_MS = 24 * 60 * 60 * 1000;
-const BAN_FILE = path.join(__dirname, 'bans.json');
-let banStore = { bans: [], strikes: {} };
-try { const raw = JSON.parse(fs.readFileSync(BAN_FILE, 'utf8')); if (raw && Array.isArray(raw.bans)) banStore = { bans: raw.bans, strikes: raw.strikes || {} }; } catch {}
+   ephemeral — a restart/redeploy clears bans.json, so bans/history may not
+   survive a restart. VPN / new device / cleared storage can also evade, and
+   a shared IP (same Wi-Fi/mobile network) can be caught by someone else's ban. */
+const BAN_LIMIT = 6, STRIKE_WINDOW_MS = 24 * 60 * 60 * 1000;
+const BAN_DURATIONS = [3600e3, 24 * 3600e3, 7 * 24 * 3600e3, null]; // null = permanent
+const BAN_LABELS = ['1 hour', '24 hours', '7 days', 'permanent'];
+const BAN_CHAIN_MS = 7 * 24 * 3600e3;
+const CATEGORY_EXPLANATIONS = {
+  'Disrespecting people': 'Rude or insulting words were sent again and again, even after the warnings.',
+  'Sexual content': 'Sexual words or content were sent again and again, even after the warnings.',
+  'Sexual solicitation': 'Money, meeting or sexual offers were made again and again, even after the warnings.',
+  'Harassment or threats': 'Threatening or harassing words were sent again and again, even after the warnings.',
+  'Sharing personal info': 'Personal information (number, link or username) was shared again and again, even after the warnings.',
+  'Asking for personal info': 'Personal information was asked for again and again, even after the warnings.',
+  'Asking for photos or personal info': 'Photos or personal information were asked for again and again, even after the warnings.',
+};
+const BAN_FILE = process.env.STRANGERLY_BAN_FILE || path.join(__dirname, 'bans.json');
+let banStore = { bans: [], strikes: {}, history: [] };
+try {
+  const raw = JSON.parse(fs.readFileSync(BAN_FILE, 'utf8'));
+  if (raw && Array.isArray(raw.bans)) {
+    banStore = { bans: raw.bans, strikes: raw.strikes || {},
+      history: Array.isArray(raw.history) ? raw.history
+        : raw.bans.map((b) => ({ id: b.id, ipHash: b.ipHash, cidHash: b.cidHash, created: b.created, until: b.until, level: 1 })) };
+  }
+} catch {}
 let banSaveTimer = null;
 function saveBans() {
   if (banSaveTimer) return;
@@ -424,45 +498,114 @@ function saveBans() {
     try { fs.writeFileSync(BAN_FILE, JSON.stringify(banStore)); } catch {}
   }, 250); banSaveTimer.unref && banSaveTimer.unref();
 }
+function sameIdentity(rec, ipHash, cidHash) {
+  return !!((cidHash && rec.cidHash === cidHash) || (ipHash && rec.ipHash === ipHash));
+}
 function activeBan(ipHash, cidHash) {
   const now = Date.now();
-  banStore.bans = banStore.bans.filter((b) => b.until > now);
-  return banStore.bans.find((b) => (cidHash && b.cidHash === cidHash) || (ipHash && b.ipHash === ipHash)) || null;
+  banStore.bans = banStore.bans.filter((b) => b.permanent || b.until > now);
+  return banStore.bans.find((b) => sameIdentity(b, ipHash, cidHash)) || null;
+}
+/* Level of the NEXT ban: count the chain of past bans for this identity,
+   each within 7 days of the next one. 0=1h, 1=24h, 2=7d, 3=permanent. */
+function nextBanLevel(ipHash, cidHash, now) {
+  now = now || Date.now();
+  const past = banStore.history
+    .filter((b) => sameIdentity(b, ipHash, cidHash) && b.created <= now)
+    .sort((a, b) => b.created - a.created);
+  let level = 0, cursor = now;
+  for (const b of past) {
+    if (cursor - b.created <= BAN_CHAIN_MS) { level++; cursor = b.created; }
+    else break;
+  }
+  return Math.min(level, 3);
+}
+function nextBanInfo(client) {
+  const level = nextBanLevel(client.ipHash, client.cidHash);
+  return { level, durationMs: BAN_DURATIONS[level], label: BAN_LABELS[level],
+    permanent: BAN_DURATIONS[level] === null,
+    afterLabel: level < 3 ? BAN_LABELS[level + 1] : null };
 }
 function banPayload(b) {
+  const label = b.durationLabel || BAN_LABELS[b.level || 0] || '24 hours';
   return { type: 'banned', banId: b.id, reason: b.reason, reasons: b.reasons,
-    until: b.until, remainingMs: Math.max(0, b.until - Date.now()),
+    category: b.category || 'Disrespecting people',
+    explanation: b.explanation || CATEGORY_EXPLANATIONS[b.category] || '',
+    words: b.words || [], violations: b.violations || [],
+    level: b.level || 0, durationLabel: label, permanent: !!b.permanent,
+    nextBanLabel: (b.level || 0) < 3 ? BAN_LABELS[(b.level || 0) + 1] : null,
+    until: b.permanent ? null : b.until,
+    remainingMs: b.permanent ? null : Math.max(0, b.until - Date.now()),
     appealEmail: 'abdulahadshamim45@gmail.com',
-    message: 'You are banned from Strangerly BD for 24 hours.' };
+    message: b.permanent
+      ? 'You are permanently banned from Strangerly BD.'
+      : `You are banned from Strangerly BD for ${label}.` };
 }
 function strikeKeys(client) {
   const keys = ['ip:' + client.ipHash];
   if (client.cidHash) keys.push('cid:' + client.cidHash);
   return keys;
 }
-function recordViolation(client, reasons) {
-  if (!reasons || !reasons.length) return null;
+function normalizeViolations(input) {
+  if (!input) return [];
+  const arr = Array.isArray(input) ? input : [input];
+  return arr.map((v) => typeof v === 'string'
+    ? { category: 'Disrespecting people', word: '', reason: v }
+    : { category: v.category || 'Disrespecting people', word: String(v.word || '').slice(0, 60),
+        reason: v.reason || CATEGORY_REASONS[v.category] || 'rule-breaking language is not allowed' })
+    .filter((v) => v.reason);
+}
+function recordViolation(client, input) {
+  const violations = normalizeViolations(input);
+  if (!violations.length) return null;
   const now = Date.now();
-  const uniq = [...new Set(reasons)];
+  const reasons = [...new Set(violations.map((v) => v.reason))];
   let count = 0;
+  const allEvents = [];
   for (const k of strikeKeys(client)) {
     let r = banStore.strikes[k];
-    if (!r || now - r.updated > STRIKE_WINDOW_MS) r = { count: 0, reasons: [], updated: now };
-    r.count++; r.updated = now; r.reasons = [...new Set([...(r.reasons || []), ...uniq])].slice(-6);
+    if (!r || now - r.updated > STRIKE_WINDOW_MS) r = { count: 0, reasons: [], events: [], updated: now };
+    r.count++; r.updated = now;
+    r.reasons = [...new Set([...(r.reasons || []), ...reasons])].slice(-6);
+    r.events = [...(r.events || []),
+      ...violations.map((v) => ({ category: v.category, word: v.word, reason: v.reason, at: now, count: r.count }))].slice(-40);
     banStore.strikes[k] = r; count = Math.max(count, r.count);
+    allEvents.push(...r.events);
   }
   saveBans();
-  const reason = uniq.join('; ');
+  const reason = reasons.join('; ');
+  const category = violations[0].category;
+  const words = [...new Set(violations.map((v) => v.word).filter(Boolean))];
   if (count >= BAN_LIMIT) {
+    const info = nextBanInfo(client);
+    // aggregate every recorded violation in this warning run, deduped
+    const seen = new Set(), events = [];
+    for (const e of allEvents.sort((a, b) => a.at - b.at)) {
+      const key = e.at + '|' + e.category + '|' + e.word.toLowerCase();
+      if (!seen.has(key)) { seen.add(key); events.push(e); }
+    }
+    const catCount = {};
+    for (const e of events) catCount[e.category] = (catCount[e.category] || 0) + 1;
+    const topCategory = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0][0];
+    const banWords = [...new Set(events.map((e) => e.word).filter(Boolean))].slice(0, 10);
     const ban = { id: 'ST-' + crypto.randomBytes(4).toString('hex').toUpperCase(),
       ipHash: client.ipHash, cidHash: client.cidHash || '', reason,
-      reasons: uniq, created: now, until: now + BAN_MS };
+      reasons: [...new Set(events.map((e) => e.reason))],
+      category: topCategory, explanation: CATEGORY_EXPLANATIONS[topCategory] || '',
+      words: banWords, violations: events.slice(-20),
+      level: info.level, durationMs: info.durationMs, durationLabel: info.label,
+      permanent: info.permanent, created: now,
+      until: info.permanent ? null : now + info.durationMs };
     banStore.bans.push(ban);
+    banStore.history.push({ id: ban.id, ipHash: ban.ipHash, cidHash: ban.cidHash,
+      created: now, until: ban.until, permanent: ban.permanent, level: ban.level,
+      category: ban.category, words: ban.words });
+    if (banStore.history.length > 2000) banStore.history = banStore.history.slice(-2000);
     for (const k of strikeKeys(client)) delete banStore.strikes[k];
     saveBans();
-    return { count, limit: BAN_LIMIT, reason, ban };
+    return { count, limit: BAN_LIMIT, reason, category, words, ban, nextBan: info };
   }
-  return { count, limit: BAN_LIMIT, reason, ban: null };
+  return { count, limit: BAN_LIMIT, reason, category, words, ban: null, nextBan: nextBanInfo(client) };
 }
 
 /* ---------- state (in-memory only) ---------- */
@@ -589,9 +732,10 @@ function applyPrefs(client, m) {
 }
 const GAME_KINDS = new Set(['invite', 'accept', 'decline', 'story-line', 'match-choice', 'quiz-answer']);
 let lastGameReasons = [];
+let lastGameViolations = [];
 function sanitizeGame(p) {
-  lastGameReasons = [];
-  const mt = (x) => { const d = maskTextDetailed(x); lastGameReasons.push(...d.reasons); return d.text; };
+  lastGameReasons = []; lastGameViolations = [];
+  const mt = (x) => { const d = maskTextDetailed(x); lastGameReasons.push(...d.reasons); lastGameViolations.push(...d.violations); return d.text; };
   if (!p || typeof p !== 'object' || !GAME_KINDS.has(p.kind)) return null;
   const out = { kind: p.kind };
   if (['story', 'match', 'quiz'].includes(p.game)) out.game = p.game;
@@ -637,8 +781,8 @@ wss.on('connection', (ws, req) => {
   send(ws, { type: 'welcome', online: onlineCount(), country: client.country || '' });
   broadcastOnline();
 
-  const applyViolation = (reasons) => {
-    const v = recordViolation(client, reasons);
+  const applyViolation = (violations) => {
+    const v = recordViolation(client, violations);
     if (!v) return false;
     if (v.ban) {
       queue = queue.filter((c) => c !== client);
@@ -649,7 +793,8 @@ wss.on('connection', (ws, req) => {
       return true;
     }
     send(ws, { type: 'warning', count: v.count, limit: v.limit, reason: v.reason,
-      message: `Warning ${v.count}/${v.limit}: ${v.reason}. ${v.limit - v.count} more violation(s) = 24-hour ban.` });
+      category: v.category, words: v.words, nextBanLabel: v.nextBan.label,
+      message: `Warning ${v.count}/${v.limit}: ${v.category}. ${v.limit - v.count} more violation(s) = ${v.nextBan.label} ban.` });
     return false;
   };
   const checkBanned = () => {
@@ -700,14 +845,15 @@ wss.on('connection', (ws, req) => {
         const detailed = maskTextDetailed(text);
         const guarded = guardSplitDigits(client, text, detailed.text);
         text = guarded.text;
-        const reasons = [...detailed.reasons];
-        if (guarded.blocked && !reasons.some((r) => r.includes('phone'))) reasons.push('sharing phone numbers is not allowed');
+        const violations = [...detailed.violations];
+        if (guarded.blocked && !violations.some((v) => v.word === 'phone number'))
+          violations.push({ category: 'Sharing personal info', word: 'phone number', reason: 'sharing personal information is not allowed' });
         const quote = typeof m.quote === 'string' ? maskText(m.quote.slice(0, 200)) : '';
         client.history.push(text); if (client.history.length > 20) client.history.shift();
         if (client.partner) { client.partner.history.push(text); if (client.partner.history.length > 20) client.partner.history.shift(); }
         send(client.partner.ws, { type: 'message', text, quote: quote || undefined, id: m.id });
         send(ws, { type: 'sent', id: m.id, text });
-        applyViolation(reasons);
+        applyViolation(violations);
         break;
       }
       case 'image': {
@@ -790,7 +936,7 @@ wss.on('connection', (ws, req) => {
         if (client.msgTimes.length >= 30) return;
         client.msgTimes.push(now);
         const payload = sanitizeGame(m.payload);
-        if (payload) { send(client.partner.ws, { type: 'game', payload }); applyViolation(lastGameReasons); }
+        if (payload) { send(client.partner.ws, { type: 'game', payload }); applyViolation(lastGameViolations); }
         break;
       }
       case 'save-request': {
@@ -935,4 +1081,4 @@ setInterval(() => {
 }, 30000).unref();
 
 server.listen(PORT, () => console.log(`Strangerly BD listening on ${PORT}`));
-module.exports = { maskContacts, maskProfanity, maskText, maskTextDetailed, normalizeDigits, extractDigits, guardSplitDigits, PROFANITY_STEMS, PROFANITY_BN };
+module.exports = { maskContacts, maskProfanity, maskText, maskTextDetailed, maskProfanityDetailed, normalizeDigits, extractDigits, guardSplitDigits, PROFANITY_STEMS, PROFANITY_BN, recordViolation, activeBan, banPayload, nextBanLevel, nextBanInfo, BAN_DURATIONS, BAN_LABELS, banStore };

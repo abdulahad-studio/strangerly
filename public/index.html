@@ -322,18 +322,33 @@ html[data-theme="light"] .bubble.partner .img-act{color:#0b2e23}
 </div></section>
 
 <section id="screen-banned" class="screen hidden"><div class="wrap"><div class="ban-box">
- <div class="ban-icon">⛔</div>
- <h2>You are banned for 24 hours</h2>
+ <div class="ban-brand"><span class="ban-dots"><i class="bd1"></i><i class="bd2"></i></span><span>Strangerly BD</span></div>
+ <h2>You can't chat right now</h2>
+ <p class="ban-sub">This device or connection is paused for breaking the community rules.</p>
  <div class="ban-mascot" id="ban-mascot"></div>
- <p class="dim" style="line-height:1.65">Strangerly BD's Safety Shield recorded 6 rule violations from this device/connection. You cannot chat until the ban ends.</p>
- <div class="ban-meta">
-  <div>Reason: <b id="ban-reason">—</b></div>
-  <div>Ban ID: <b id="ban-id">—</b></div>
-  <div>Ban ends: <b id="ban-until">—</b></div>
-  <div>Time left: <b id="ban-left">—</b></div>
+ <div class="ban-why">
+  <div class="ban-why-label">Why this happened</div>
+  <div class="ban-category" id="ban-category">—</div>
+  <p class="ban-explain" id="ban-explain">—</p>
+  <div class="ban-why-label" style="margin-top:14px">Words that broke the rules</div>
+  <div class="ban-words" id="ban-words"></div>
+  <p class="ban-next" id="ban-next"></p>
  </div>
- <a class="btn-primary" id="ban-appeal" href="mailto:abdulahadshamim45@gmail.com">✉️ Appeal this ban</a>
- <p class="small dim" style="line-height:1.6;margin-top:14px">Appeal opens your email app with the Ban ID and reason filled in. Just explain what happened — no personal information is needed.</p>
+ <div class="ban-countdown" id="ban-countdown">
+  <div class="ban-cd-box"><b id="cd-d">00</b><span>Days</span></div>
+  <div class="ban-cd-box"><b id="cd-h">00</b><span>Hours</span></div>
+  <div class="ban-cd-box"><b id="cd-m">00</b><span>Min</span></div>
+  <div class="ban-cd-box"><b id="cd-s">00</b><span>Sec</span></div>
+ </div>
+ <p class="ban-opens" id="ban-opens"></p>
+ <div class="ban-id-card">
+  <div class="ban-why-label">Your Ban ID</div>
+  <div class="ban-id" id="ban-id">—</div>
+  <p class="small dim" style="margin:6px 0 0;line-height:1.55">It is added to your appeal automatically — you do not need to copy it.</p>
+ </div>
+ <a class="btn-primary ban-appeal-btn" id="ban-appeal" href="mailto:abdulahadshamim45@gmail.com">Think this is a mistake? Appeal here</a>
+ <button class="btn-ghost ban-rules-btn" id="ban-rules">Read the community rules</button>
+ <p class="ban-kind">Everyone deserves a safe, kind chat. Please be kind when you come back. 🤍</p>
  <p class="home-credit">Developed by Abdul Ahad · Founder: Maria Akter Diba</p>
 </div></div></section>
 
@@ -362,7 +377,7 @@ function playSound(name){if(!soundOn)return;
  else if(name==="matched"){tone(659,0.14,"sine",0.07);tone(880,0.14,"sine",0.07,0.11);tone(988,0.2,"sine",0.06,0.22)}
  else if(name==="left")tone(440,0.18,"sine",0.045,0,330)}
 /* Standard Bengali warning voice: pre-recorded audio + animated mascot */
-const WARNING_LINES=["সাবধান! এই ধরনের কথা এখানে বলা যাবে না। দয়া করে ভদ্রভাবে কথা বলুন।", "আবার সাবধান করছি। খারাপ ভাষা বা ব্যক্তিগত তথ্য দিলে ব্যবস্থা নেওয়া হবে।", "এটা তৃতীয় সতর্কবার্তা। নিয়ম ভাঙা বন্ধ করুন, নাহলে আপনাকে ব্যান করা হবে।", "চতুর্থ সতর্কবার্তা! আর মাত্র দুইবার ভুল করলেই চব্বিশ ঘণ্টার ব্যান।", "শেষ সতর্কবার্তা! আর একবার নিয়ম ভাঙলেই সরাসরি ব্যান খাবেন।", "যথেষ্ট হয়েছে! নিয়ম ভাঙার কারণে আপনাকে চব্বিশ ঘণ্টার জন্য ব্যান করা হলো।"];
+const WARNING_LINES=["সাবধান! এই ধরনের কথা এখানে বলা যাবে না। দয়া করে ভদ্রভাবে কথা বলুন।", "আবার সাবধান করছি। খারাপ ভাষা বা ব্যক্তিগত তথ্য দিলে ব্যবস্থা নেওয়া হবে।", "এটা তৃতীয় সতর্কবার্তা। নিয়ম ভাঙা বন্ধ করুন, নাহলে আপনাকে ব্যান করা হবে।", "চতুর্থ সতর্কবার্তা! আর মাত্র দুইবার ভুল করলেই ব্যান খাবেন।", "শেষ সতর্কবার্তা! আর একবার নিয়ম ভাঙলেই সরাসরি ব্যান খাবেন।", "যথেষ্ট হয়েছে! নিয়ম ভাঙার কারণে আপনাকে ব্যান করা হলো।"];
 const WARN_IMG={girl:"/assets/warn-girl.webp",boy:"/assets/warn-boy.webp"};
 function mascotSVG(step){const girl=step%2===1;return `<div class="mascot" role="img" aria-label="Warning character"><img src="${girl?WARN_IMG.girl:WARN_IMG.boy}" alt="" draggable="false"></div>`}
 const WARN_SPEAK_AT={1:3.1,2:3.1,3:3.1,4:3.1,5:3.1,6:3.1}; /* v2 clips: fly-in+stand done by 3.1s, voice starts at speaking pose */
@@ -561,15 +576,32 @@ countdown();setInterval(countdown,30000);
 let banned=false,banTimer=null;
 function clientId(){try{let id=localStorage.getItem("strangerly-cid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+Math.random().toString(36).slice(2));localStorage.setItem("strangerly-cid",id)}return id}catch{return ""}}
 function showBan(m){banned=true;matched=false;show("screen-banned");
- $("#ban-reason").textContent=m.reason||"Rule violations";$("#ban-id").textContent=m.banId||"—";
- const until=m.until?new Date(m.until):null;$("#ban-until").textContent=until?until.toLocaleString():"—";
- const tick=()=>{const left=until?until-Date.now():(m.remainingMs||0);if(left<=0){$("#ban-left").textContent="Ban ended — reload the page";clearInterval(banTimer);return}
-  const h=Math.floor(left/3600000),mi=Math.floor(left%3600000/60000),se=Math.floor(left%60000/1000);
-  $("#ban-left").textContent=h+"h "+mi+"m "+se+"s"};
- tick();clearInterval(banTimer);banTimer=setInterval(tick,1000);
+ const words=Array.isArray(m.words)?m.words:[];
+ $("#ban-category").textContent=m.category||"Disrespecting people";
+ $("#ban-explain").textContent=m.explanation||m.reason||"Community rules were broken again and again, even after the warnings.";
+ const wbox=$("#ban-words");wbox.innerHTML="";
+ (words.length?words:["rule-breaking words"]).forEach(w=>{const c=document.createElement("span");c.className="ban-word";c.textContent=w;wbox.appendChild(c)});
+ $("#ban-next").textContent=m.permanent?"This ban is permanent. Only a successful appeal can remove it."
+  :m.nextBanLabel?("Careful: if this happens again, the next ban will be "+m.nextBanLabel+(m.nextBanLabel==="permanent"?" — forever.":".")):"";
+ $("#ban-id").textContent=m.banId||"—";
+ const until=!m.permanent&&m.until?new Date(m.until):null;
+ const pad=n=>String(n).padStart(2,"0");
+ const tick=()=>{
+  if(m.permanent){$("#ban-countdown").classList.add("hidden");
+   $("#ban-opens").innerHTML="Chat does <b>not</b> open again automatically.";clearInterval(banTimer);return}
+  const left=until?until-Date.now():(m.remainingMs||0);
+  if(left<=0){["cd-d","cd-h","cd-m","cd-s"].forEach(id=>$("#"+id).textContent="00");
+   $("#ban-opens").innerHTML="Your ban has ended — <b>reload the page</b> to chat again.";clearInterval(banTimer);return}
+  $("#cd-d").textContent=pad(Math.floor(left/86400000));
+  $("#cd-h").textContent=pad(Math.floor(left%86400000/3600000));
+  $("#cd-m").textContent=pad(Math.floor(left%3600000/60000));
+  $("#cd-s").textContent=pad(Math.floor(left%60000/1000));
+  if(until)$("#ban-opens").innerHTML="Chat opens again on <b>"+until.toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+"</b>"};
+ tick();clearInterval(banTimer);if(!m.permanent)banTimer=setInterval(tick,1000);
  const subject=encodeURIComponent("Strangerly BD ban appeal "+(m.banId||""));
- const body=encodeURIComponent("Hello, I want to appeal my Strangerly BD ban.\n\nBan ID: "+(m.banId||"")+"\nReason shown: "+(m.reason||"")+"\nBan ends: "+(until?until.toLocaleString():"")+"\n\nMy explanation:\n");
- $("#ban-appeal").href="mailto:"+(m.appealEmail||"abdulahadshamim45@gmail.com")+"?subject="+subject+"&body="+body}
+ const body=encodeURIComponent("Hello, I want to appeal my Strangerly BD ban.\n\nBan ID: "+(m.banId||"")+"\nCategory: "+(m.category||"")+"\nWords shown: "+(words.join(", ")||"—")+"\nBan length: "+(m.durationLabel||"")+(until?"\nChat opens again: "+until.toLocaleString():"")+"\n\nMy explanation:\n");
+ $("#ban-appeal").href="mailto:"+(m.appealEmail||"abdulahadshamim45@gmail.com")+"?subject="+subject+"&body="+body;
+ const rb=$("#ban-rules");if(rb)rb.onclick=()=>openSafety()}
 function connect(cb){if(banned)return;if(ws&&ws.readyState===1)return cb&&cb();ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws?cid="+encodeURIComponent(clientId()));ws.onopen=()=>cb&&cb();ws.onmessage=e=>{try{handle(JSON.parse(e.data))}catch{}};ws.onclose=()=>{if(banned)return;$("#conn-status").textContent="● Reconnecting…";if(matched)sys("Connection lost. Tap Next to reconnect.");matched=false}}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 connect();
@@ -648,7 +680,7 @@ function handle(m){
   if(autoConnect){sys("Finding the next stranger…");setTimeout(()=>{if(!matched&&!$("#screen-chat").classList.contains("hidden")){show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)}},1100)}
   else{show("screen-matching");$("#match-title").textContent="Stranger left";$("#match-sub").textContent="Auto-connect is off. Connect when you are ready.";$("#match-actions").classList.remove("hidden")}}
  if(m.type==="reported")sys("Reported. Thank you — finding someone new…");
- if(m.type==="warning"){warnPopup(m.count)}
+ if(m.type==="warning"){warnPopup(m.count);toast("Warning "+m.count+"/"+(m.limit||6)+" — "+(m.category||"Rule violation")+((m.words&&m.words.length)?": \u201C"+m.words[0]+"\u201D":""),4200,true)}
  if(m.type==="banned"){showBan(m);if(!window.__banSpoken){window.__banSpoken=true;const bm=$("#ban-mascot");if(bm){bm.innerHTML=warnVideoHTML(6,true);initWarnVideo(bm,6,{loop:true,onSpeak:()=>speakWarning(6)})}}}
  if(m.type==="seen"){ownSeenId=m.id;showMsgStatus(m.id,"seen")}
  if(m.type==="sent"){showMsgStatus(m.id,ownSeenId===m.id?"seen":"sent");const el=document.querySelector(`.bubble.me[data-id="${CSS.escape(m.id||"")}"]`);if(el&&typeof m.text==="string"){const nodes=[...el.childNodes].filter(n=>n.nodeType===3);if(nodes.length)nodes[nodes.length-1].textContent=m.text;else el.appendChild(document.createTextNode(m.text))}}
@@ -664,7 +696,7 @@ function openSafety(){openSheet(`<h3>Safety, privacy &amp; rules</h3><div style=
 <p><strong style="color:var(--text)">Voice chat.</strong> Voice calls are peer-to-peer between the two phones/browsers — audio does not pass through or get stored on our server, and we do not record calls. Your voice is disguised by default (Deep/Light/Robot), but disguise is not perfect anonymity: someone who knows you might still recognise speech patterns, and the other person could record on their own device. Only accept voice from someone you trust enough, and end the call anytime.</p>
 <p><strong style="color:var(--text)">Safety Shield.</strong> Phone numbers (English and Bengali digits, spaced, dotted, emoji or spelled-out forms), links, emails, usernames and abusive or sexual language are masked automatically before delivery, in Bangla, Banglish and English. No filter is perfect — new slang can slip through, so Report &amp; block is always there.</p>
 <p><strong style="color:var(--text)">Rules.</strong> No harassment, threats or hate. No sexual content or asking for it. Never share or ask for phone numbers, addresses, social accounts, passwords, money or private photos — yours or anyone else's. No spam, ads, scams or betting. No bots or automated chatting. If someone says they are under 18, end the chat and report.</p>
-<p><strong style="color:var(--text)">Warnings &amp; bans.</strong> Each blocked attempt is 1 warning with the reason shown. 6 warnings within 24 hours = 24-hour ban with a Ban ID and an email appeal option. To enforce this we store a scrambled (hashed) form of your connection address and a random code saved in your browser, plus your warning count and ban record. Bans live on a free server and can clear if it restarts; a shared connection (same Wi-Fi or mobile network) can occasionally be affected by someone else's ban.</p>
+<p><strong style="color:var(--text)">Warnings &amp; bans.</strong> Each blocked attempt is 1 warning with the reason shown. 6 warnings within 24 hours = a ban with a Ban ID and an email appeal option. The ban screen shows the category and the exact words that broke the rules. Ban length grows if it keeps happening: first 1 hour, then 24 hours, then 7 days, then permanent (each step only when the new ban comes within 7 days of the previous one). To enforce this we store a scrambled (hashed) form of your connection address and a random code saved in your browser, plus your warning count and ban record. Bans live on a free server and can clear if it restarts; a shared connection (same Wi-Fi or mobile network) can occasionally be affected by someone else's ban.</p>
 <p><strong style="color:var(--text)">On your device.</strong> Your browser saves that random code, your chat-sound on/off choice, theme, and your match preferences (intent, interests, district, auto-connect) so you do not have to set them again. They stay in this browser only — Messenger's in-app browser and Chrome keep separate copies, and clearing site data removes them. We do not sell your data or run ad trackers; our hosting provider processes connection data under its own policies to deliver the site.</p>
 <p><strong style="color:var(--text)">You are in control.</strong> Leave anytime with Next. Report or block ends the chat and you will not be matched with that person again in this session.</p>
 <p><strong style="color:var(--text)">Emergencies.</strong> Strangerly BD is not an emergency or counselling service and cannot identify or locate anyone. In danger in Bangladesh call <a href="tel:999">999</a>. For emotional support, Kaan Pete Roi: <a href="tel:+8809612119911">+880 9612-119911</a>.</p>
@@ -1190,6 +1222,43 @@ html[data-chat-theme="blue"] #send-btn{background:linear-gradient(135deg,#38bdf8
 #voice-bar{background:var(--surface);color:var(--text);border-radius:24px;box-shadow:var(--shadow)}
 .toast{border-radius:16px}
 @media(max-width:420px){h1.brand{font-size:2.05rem}.hero-card{padding:22px 16px 18px}.bubble{max-width:84%}}
+
+/* premium ban screen */
+.ban-box{max-width:520px;margin:26px auto 0;text-align:center;padding:28px 22px 24px}
+.ban-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;color:var(--dim);font-size:.95rem}
+.ban-dots{position:relative;width:66px;height:30px;display:inline-block}
+.ban-dots i{position:absolute;width:28px;height:28px;border-radius:50%}
+.ban-dots .bd1{left:0;background:linear-gradient(135deg,#35d99a,#0a8a68)}
+.ban-dots .bd2{right:0;background:linear-gradient(135deg,#fb7185,#e11d48)}
+.ban-dots::after{content:"";position:absolute;left:50%;top:2px;height:26px;border-left:2px dashed var(--dim);opacity:.55;transform:rotate(18deg)}
+.ban-box h2{margin:16px 0 8px;font-size:1.85rem;letter-spacing:-.02em;line-height:1.2}
+.ban-sub{color:var(--dim);line-height:1.6;margin:0 auto;max-width:400px}
+.ban-mascot{margin:2px 0 -6px}
+.ban-mascot .warn-video-wrap{height:min(30dvh,250px)}
+.ban-mascot .mascot{height:190px}
+.ban-why{text-align:left;background:rgba(225,29,72,.09);border:1px solid rgba(251,113,133,.35);border-radius:20px;padding:18px;margin:16px 0}
+html[data-theme="light"] .ban-why{background:#fff1f2;border-color:#fecdd3}
+.ban-why-label{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.ban-category{color:#fb7185;font-weight:900;font-size:1.25rem;margin:6px 0 4px}
+html[data-theme="light"] .ban-category{color:#be123c}
+.ban-explain{margin:0;line-height:1.6;color:var(--text)}
+.ban-words{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.ban-word{background:rgba(225,29,72,.18);color:#fda4af;border:1px solid rgba(251,113,133,.4);border-radius:999px;padding:6px 13px;font-weight:800;font-size:.92rem;word-break:break-word}
+html[data-theme="light"] .ban-word{background:#ffe4e6;color:#be123c;border-color:#fda4af}
+.ban-next{color:#fb7185;font-weight:700;line-height:1.55;margin:14px 0 0}
+html[data-theme="light"] .ban-next{color:#be123c}
+.ban-countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 10px}
+.ban-cd-box{background:var(--card2);border:1px solid var(--gb);border-radius:18px;padding:14px 4px 11px}
+.ban-cd-box b{display:block;font-size:1.9rem;line-height:1;font-variant-numeric:tabular-nums}
+.ban-cd-box span{display:block;margin-top:6px;font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.ban-opens{color:var(--dim);line-height:1.6;margin:4px 0 16px}
+.ban-opens b{color:var(--text)}
+.ban-id-card{border:1.5px dashed var(--gb);border-radius:20px;padding:16px;margin:0 0 16px;background:var(--card2)}
+.ban-id{font-size:1.45rem;font-weight:900;letter-spacing:.06em;margin-top:5px;word-break:break-all}
+.ban-appeal-btn{background:linear-gradient(135deg,#35d99a,#0a8a68)!important;color:#fff!important;box-shadow:0 10px 26px rgba(10,138,104,.35);border-radius:999px}
+.ban-rules-btn{margin-top:11px;border-radius:999px;padding:15px}
+.ban-kind{color:var(--dim);line-height:1.65;margin:18px 6px 4px}
+@media(max-width:420px){.ban-box{padding:24px 16px 20px}.ban-box h2{font-size:1.6rem}.ban-cd-box b{font-size:1.55rem}}
 </style>
 
 <script id="redesign-js">
