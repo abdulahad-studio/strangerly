@@ -107,8 +107,6 @@ h1.brand{font-size:2.7rem;margin:64px 0 4px;line-height:1.15}
 #composer-input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--gb);border-radius:16px;padding:14px;resize:none;max-height:110px;outline:none}
 #send-btn{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#f8c65c,#f59e0b);color:var(--on-accent);font-size:21px;font-weight:800;flex:none}
 .reply-box{flex:1;background:rgba(255,255,255,.06);border:1px solid var(--gb);border-left:3px solid var(--accent);border-radius:13px;padding:9px 12px;font-size:.9rem;margin-bottom:8px}
-.recip-box{width:100%;background:rgba(246,183,60,.1);border:1px solid rgba(246,183,60,.3);border-radius:16px;padding:12px;margin-bottom:8px}
-.recip-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 #typing{color:var(--dim);font-size:.86rem;min-height:20px;padding:2px 20px;flex:none}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.open{display:flex}
@@ -269,8 +267,7 @@ html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.8)}
  </div></div>
  <div id="messages"><div class="wrap" id="messages-inner"></div></div>
  <div id="typing"></div>
- <div class="composer">
-  <div class="wrap hidden" id="reciprocity"><div class="recip-box"><strong>Want to ask them something too?</strong><div class="recip-chips" id="recip-chips"></div></div></div>
+ <div class="composer"></div>
   <div class="wrap hidden" id="reply-preview"><div class="reply-box"><div class="small dim">Replying to</div><div id="reply-text"></div></div><button id="reply-cancel" aria-label="Cancel reply">✕</button></div>
   <div class="wrap"><textarea id="composer-input" rows="1" maxlength="1000" placeholder="Type a message…"></textarea><button id="send-btn" aria-label="Send">➤</button></div>
  </div>
@@ -315,7 +312,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const INTENTS=[["listen","Just listen"],["vent","I need to vent"],["adda","Light chat"],["deep","Deep talk"]];
 const INTERESTS=["Music","Football","Tech","Film","Study","Life"];
-let ws=null,matched=false,intent="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,replyTarget=null,selected=null,typingTimer=null,recipShown=false,game=null,pendingInvite=null,rating="";
+let ws=null,matched=false,intent="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,replyTarget=null,selected=null,typingTimer=null,game=null,pendingInvite=null,rating="";
 /* Chat sounds (WebAudio, no files) */
 let soundOn=true;try{soundOn=localStorage.getItem("strangerly-sound")!=="off"}catch{}
 let audioCtx=null,partnerTyping=false,lastTypingSound=0;
@@ -534,7 +531,7 @@ function connect(cb){if(banned)return;if(ws&&ws.readyState===1)return cb&&cb();w
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 connect();
 $("#gate-start").onclick=()=>{initAudio();preloadWarn(1);show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
-function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;recipShown=false;send({type:"find",intent,interests:[...interests],district})}
+function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;send({type:"find",intent,interests:[...interests],district})}
 function scrollMsgs(){const m=$("#messages");m.scrollTop=m.scrollHeight}
 function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;$("#messages-inner").appendChild(d);scrollMsgs()}
 function bump(n){}
@@ -580,14 +577,12 @@ function doSend(text){text=(text??$("#composer-input").value).trim();if(!text||!
 $("#send-btn").onclick=()=>doSend();
 $("#composer-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();doSend()}});
 $("#composer-input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(110,e.target.scrollHeight)+"px";send({type:"typing",typing:true});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:"typing",typing:false}),1500)});
-["How was your day, really?","What made you smile today?","What is on your mind tonight?"].forEach(q=>{const b=document.createElement("button");b.className="chip";b.textContent=q;b.onclick=()=>{$("#reciprocity").classList.add("hidden");doSend(q)};$("#recip-chips").appendChild(b)});
 function handle(m){
  if(m.type==="online"||m.type==="welcome"){const c=m.count??m.online;$("#online-count").textContent=c;$("#match-online").textContent=c+" online"}
  if(m.type==="queued"){$("#match-online").textContent=(m.online||"–")+" online"}
  if(m.type==="matched"){matched=true;partnerTyping=false;show("screen-chat");playSound("matched");$("#conn-status").textContent="● Connected";  $("#partner-sub").textContent="Real person · anonymous";$("#match-notes").textContent=m.sameDistrict?"· Same district":(m.shared&&m.shared.length?"· Both like "+m.shared.join(", "):"");
   sys("You are now chatting with a real stranger from Bangladesh. Be kind — no names needed.");if(m.sameDistrict)sys("Quiet note: you may be from the same district.")}
- if(m.type==="message"){$("#typing").textContent="";partnerTyping=false;bubble(m.text,"partner",m.quote,m.id);playSound("received");totalMsgs++;partnerMsgs++;bump(4);
-  if(partnerMsgs===3&&!recipShown){recipShown=true;$("#reciprocity").classList.remove("hidden")}}
+ if(m.type==="message"){$("#typing").textContent="";partnerTyping=false;bubble(m.text,"partner",m.quote,m.id);playSound("received");totalMsgs++;partnerMsgs++;bump(4);}
  if(m.type==="typing"){if(m.typing&&!partnerTyping)playSound("typing");partnerTyping=!!m.typing;$("#typing").textContent=m.typing?"Stranger is typing…":""}
  if(m.type==="reaction"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el)setReaction(el,m.emoji);bump(2)}
  if(m.type==="game")onGame(m.payload||{});
