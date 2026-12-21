@@ -1,6 +1,6 @@
-# Strangerly
+# Strangerly BD
 
-Anonymous stranger text chat. No names · No judgment · Leave anytime.
+Anonymous stranger text chat for Bangladesh (18+). Optional same-district matching across all 64 districts — district name never shown to the partner, only a quiet "Same district" note. 9 PM Bangladesh Adda daily (BD time). Warning voices in standard Bengali. No names · No judgment · Leave anytime.
 Made by Abdul Ahad.
 
 ## What it does

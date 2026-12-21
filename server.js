@@ -1,5 +1,5 @@
 'use strict';
-/* Strangerly Feni — anonymous stranger text chat for Feni district. Made by Abdul Ahad. */
+/* Strangerly BD — anonymous stranger text chat for Bangladesh. Made by Abdul Ahad. */
 const express = require('express');
 const http = require('http');
 const path = require('path');
@@ -342,7 +342,7 @@ function banPayload(b) {
   return { type: 'banned', banId: b.id, reason: b.reason, reasons: b.reasons,
     until: b.until, remainingMs: Math.max(0, b.until - Date.now()),
     appealEmail: 'abdulahadshamim45@gmail.com',
-    message: 'You are banned from Strangerly Feni for 24 hours.' };
+    message: 'You are banned from Strangerly BD for 24 hours.' };
 }
 function strikeKeys(client) {
   const keys = ['ip:' + client.ipHash];
@@ -410,8 +410,7 @@ function score(a, b) {
   if (a.intent === 'vent' && b.intent === 'listen') s += 3;
   const shared = a.interests.filter((i) => b.interests.includes(i)).length;
   s += shared;
-  if (a.institution && b.institution && a.institution === b.institution) s += 10;
-  if (a.upazila && b.upazila && a.upazila === b.upazila) s += 5;
+  if (a.district && b.district && a.district === b.district) s += 10;
   return s;
 }
 function tryMatch(client) {
@@ -433,10 +432,9 @@ function pair(a, b) {
   a.state = b.state = 'chatting';
   a.history = []; b.history = []; a.digitLog = []; b.digitLog = []; a.digitBlockedUntil = 0; b.digitBlockedUntil = 0;
   const shared = a.interests.filter((i) => b.interests.includes(i));
-  const sameInstitution = !!(a.institution && b.institution && a.institution === b.institution);
-  const sameUpazila = !!(a.upazila && b.upazila && a.upazila === b.upazila);
-  send(a.ws, { type: 'matched', shared, sameInstitution, sameUpazila });
-  send(b.ws, { type: 'matched', shared, sameInstitution, sameUpazila });
+  const sameDistrict = !!(a.district && b.district && a.district === b.district);
+  send(a.ws, { type: 'matched', shared, sameDistrict });
+  send(b.ws, { type: 'matched', shared, sameDistrict });
 }
 function enqueue(client) {
   client.state = 'queued'; client.queuedAt = Date.now(); client.partner = null;
@@ -456,13 +454,13 @@ function leavePartner(client, notifyType) {
   }
 }
 
+const DISTRICTS = ["bagerhat", "bandarban", "barguna", "barishal", "bhola", "bogura", "brahmanbaria", "chandpur", "chapai-nawabganj", "chattogram", "chuadanga", "coxs-bazar", "cumilla", "dhaka", "dinajpur", "faridpur", "feni", "gaibandha", "gazipur", "gopalganj", "habiganj", "jamalpur", "jashore", "jhalokati", "jhenaidah", "joypurhat", "khagrachhari", "khulna", "kishoreganj", "kurigram", "kushtia", "lakshmipur", "lalmonirhat", "madaripur", "magura", "manikganj", "meherpur", "moulvibazar", "munshiganj", "mymensingh", "naogaon", "narail", "narayanganj", "narsingdi", "natore", "netrokona", "nilphamari", "noakhali", "pabna", "panchagarh", "patuakhali", "pirojpur", "rajbari", "rajshahi", "rangamati", "rangpur", "satkhira", "shariatpur", "sherpur", "sirajganj", "sunamganj", "sylhet", "tangail", "thakurgaon"];
 function applyPrefs(client, m) {
   if (!m || typeof m !== 'object') return;
   if (typeof m.intent === 'string') client.intent = ['listen', 'vent', 'adda', 'deep'].includes(m.intent) ? m.intent : '';
   // mood removed from UI; ignore it from old clients
   if (Array.isArray(m.interests)) client.interests = m.interests.filter((x) => ['Music','Football','Tech','Film','Study','Life'].includes(x)).slice(0, 3);
-  if (typeof m.upazila === 'string') client.upazila = ['feni-sadar','chhagalnaiya','fulgazi','parshuram','daganbhuiyan','sonagazi'].includes(m.upazila) ? m.upazila : '';
-  if (typeof m.institution === 'string') client.institution = /^[a-z0-9-]{2,80}$/.test(m.institution) ? m.institution : '';
+  if (typeof m.district === 'string') client.district = DISTRICTS.includes(m.district) ? m.district : '';
 }
 const GAME_KINDS = new Set(['invite', 'accept', 'decline', 'story-line', 'match-choice', 'quiz-answer']);
 let lastGameReasons = [];
@@ -492,7 +490,7 @@ wss.on('connection', (ws, req) => {
   if (!ipAllowed(h)) { send(ws, { type: 'error', message: 'Too many connections. Please wait a few minutes.' }); ws.close(1013, 'rate limit'); return; }
   const client = {
     id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h, cidHash,
-    state: 'idle', partner: null, intent: '', upazila: '', institution: '', interests: [],
+    state: 'idle', partner: null, intent: '', district: '', interests: [],
     blocked: new Set(), history: [], msgTimes: [], digitLog: [], queuedAt: 0, fallbackTimer: null, alive: true,
   };
   clients.add(client);
@@ -626,5 +624,5 @@ setInterval(() => {
   }
 }, 30000).unref();
 
-server.listen(PORT, () => console.log(`Strangerly Feni listening on ${PORT}`));
+server.listen(PORT, () => console.log(`Strangerly BD listening on ${PORT}`));
 module.exports = { maskContacts, maskProfanity, maskText, maskTextDetailed, normalizeDigits, extractDigits, guardSplitDigits, PROFANITY_STEMS, PROFANITY_BN };
