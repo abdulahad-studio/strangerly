@@ -1,9 +1,24 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark light"><script>try{var __t=localStorage.getItem("strangerly-theme");if(__t==="light"||__t==="dark")document.documentElement.dataset.theme=__t}catch(e){}</script><link rel="icon" href="data:,">
+<meta name="color-scheme" content="dark light"><script>try{var __t=localStorage.getItem("strangerly-theme");if(__t==="light"||__t==="dark")document.documentElement.dataset.theme=__t}catch(e){}</script><link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <title>Strangerly BD — Anonymous Stranger Chat</title>
 <meta name="description" content="Strangerly BD — anonymous chat with a real stranger from anywhere in Bangladesh: intent matching, same-district preference, 9 PM Bangladesh Adda, Story Chain, Brain Battle and the Safety Shield. Made by Abdul Ahad.">
+<meta name="theme-color" content="#05231b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Strangerly BD">
+<meta property="og:title" content="Strangerly BD — Anonymous Stranger Chat">
+<meta property="og:description" content="Talk to a stranger from anywhere in Bangladesh. No names, no signup — just adda. 18+ only. Made by Abdul Ahad.">
+<meta property="og:url" content="https://strangerly-bd.onrender.com/">
+<meta property="og:image" content="https://strangerly-bd.onrender.com/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Strangerly BD — Talk to a stranger from anywhere in Bangladesh. No names, no signup, 18+ only.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Strangerly BD — Anonymous Stranger Chat">
+<meta name="twitter:description" content="Talk to a stranger from anywhere in Bangladesh. No names, no signup — just adda. 18+ only.">
+<meta name="twitter:image" content="https://strangerly-bd.onrender.com/assets/og-image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -121,9 +136,19 @@ textarea.feedback{width:100%;min-height:90px;background:rgba(255,255,255,.06);bo
 .warn-pop.leaving{animation:warnMagicOut .6s cubic-bezier(.5,-0.2,.8,.4) both}
 .warn-badge{white-space:nowrap;margin-top:-14px;background:#f6b73c;color:#451a03;border:2px solid #fff3d6;border-radius:999px;padding:7px 20px;font-size:1.25rem;font-weight:900;box-shadow:0 10px 28px rgba(0,0,0,.4);letter-spacing:.02em}
 .warn-video-wrap{position:relative;height:min(58dvh,520px);aspect-ratio:9/16;max-width:92vw;background:transparent;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45))}
-.warn-video-wrap .warn-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6% 0;box-sizing:border-box;transition:opacity .3s ease}
+/* Soft magic glow behind the character (radial, never a box) + carpet shadow,
+   so the cut-out sits IN the scene in both themes, especially light. */
+.warn-video-wrap::before{content:"";position:absolute;left:50%;top:46%;width:135%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.34) 0%,rgba(6,95,70,.22) 42%,rgba(6,95,70,0) 70%);pointer-events:none;z-index:0}
+.warn-video-wrap::after{content:"";position:absolute;left:50%;bottom:4%;width:86%;height:9%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(2,32,24,.5) 0%,rgba(2,32,24,0) 70%);filter:blur(6px);pointer-events:none;z-index:0}
+.warn-video-wrap .warn-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6% 0;box-sizing:border-box;transition:opacity .3s ease;z-index:1}
 .warn-video-wrap:has(video.ready) .warn-still{opacity:0}
-.warn-video-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .3s ease}
+.warn-video-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .3s ease;z-index:1}
+.warn-board-num,.warn-fallback-sign{z-index:2}
+html[data-theme="light"] .warn-video-wrap{filter:drop-shadow(0 16px 26px rgba(4,60,44,.38))}
+html[data-theme="light"] .warn-video-wrap::before{background:radial-gradient(circle,rgba(4,90,64,.42) 0%,rgba(4,90,64,.26) 45%,rgba(4,90,64,0) 72%)}
+html[data-theme="light"] .warn-video-wrap::after{background:radial-gradient(ellipse,rgba(2,40,30,.55) 0%,rgba(2,40,30,0) 70%)}
+html[data-theme="light"] .warn-video-wrap video,html[data-theme="light"] .warn-video-wrap .warn-still{filter:contrast(1.07) saturate(1.12) brightness(.99)}
+html[data-theme="light"] .warn-sparkles i{filter:drop-shadow(0 1px 3px rgba(180,83,9,.55))}
 .warn-video-wrap video.ready{opacity:1}
 .warn-board-num{position:absolute;left:75%;top:30%;width:28%;transform:translate(-50%,-50%) rotate(-3deg);text-align:center;color:#3d2208;pointer-events:none;opacity:0;transition:opacity .35s ease;font-family:inherit}
 .warn-board-num .wb-label{display:block;font-weight:900;letter-spacing:.28em;text-indent:.28em;line-height:1;text-shadow:0 1px 0 rgba(255,244,214,.55)}

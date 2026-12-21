@@ -50,6 +50,24 @@ app.get('/assets/warn:step(\\d).:ext(mp4|webm)', (req, res) => {
   res.setHeader('Content-Length', buf.length);
   return res.end(buf);
 });
+/* Share/favicon images, same base64-in-repo pattern as the warning videos,
+   so Messenger/Facebook link previews get a real og:image. */
+const imageCache = {};
+app.get('/assets/:name(og-image\\.jpg|icon-512\\.png|apple-touch-icon\\.png)', (req, res) => {
+  const name = req.params.name;
+  if (imageCache[name] === undefined) {
+    try {
+      const b64 = fs.readFileSync(path.join(__dirname, 'assets', name + '.b64'), 'utf8');
+      imageCache[name] = Buffer.from(b64.replace(/\s+/g, ''), 'base64');
+    } catch { imageCache[name] = null; }
+  }
+  const buf = imageCache[name];
+  if (!buf) return res.status(404).json({ error: 'not found' });
+  res.setHeader('Content-Type', name.endsWith('.jpg') ? 'image/jpeg' : 'image/png');
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.setHeader('Content-Length', buf.length);
+  return res.end(buf);
+});
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders(res, filePath) {
     if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
