@@ -553,6 +553,7 @@ async function lookupCountry(ip, ipHash) {
 }
 function pair(a, b) {
   a.partner = b; b.partner = a;
+  a.lastPartner = b; b.lastPartner = a; a.waitingAgain = b.waitingAgain = false;
   a.state = b.state = 'chatting';
   a.history = []; b.history = []; a.digitLog = []; b.digitLog = []; a.digitBlockedUntil = 0; b.digitBlockedUntil = 0;
   const shared = a.interests.filter((i) => b.interests.includes(i));
@@ -629,10 +630,11 @@ wss.on('connection', (ws, req) => {
     lookupCountry(ip, h).then((code) => {
       if (!code) return;
       client.country = code;
+      send(client.ws, { type: 'own-country', country: code });
       if (client.partner) send(client.partner.ws, { type: 'partner-country', country: code });
     }).catch(() => {});
   }
-  send(ws, { type: 'welcome', online: onlineCount() });
+  send(ws, { type: 'welcome', online: onlineCount(), country: client.country || '' });
   broadcastOnline();
 
   const applyViolation = (reasons) => {
@@ -789,6 +791,45 @@ wss.on('connection', (ws, req) => {
         client.msgTimes.push(now);
         const payload = sanitizeGame(m.payload);
         if (payload) { send(client.partner.ws, { type: 'game', payload }); applyViolation(lastGameReasons); }
+        break;
+      }
+      case 'save-request': {
+        if (client.partner) send(client.partner.ws, { type: 'save-invite' });
+        break;
+      }
+      case 'save-accept': {
+        const p = client.partner || client.lastPartner;
+        if (p) { client.savedWith = p; p.savedWith = client;
+          send(p.ws, { type: 'save-accepted' }); send(ws, { type: 'save-accepted' }); }
+        break;
+      }
+      case 'save-decline': {
+        const p = client.partner || client.lastPartner;
+        if (p) send(p.ws, { type: 'save-declined' });
+        break;
+      }
+      case 'talk-again': {
+        const p = client.lastPartner;
+        if (!p || !clients.has(p) || p.partner || p === client || client.blocked.has(p.id) || p.blocked.has(client.id)) {
+          send(ws, { type: 'talk-again-unavailable' }); break;
+        }
+        queue = queue.filter((c) => c !== client);
+        client.state = 'waiting-again'; client.waitingAgain = true;
+        send(p.ws, { type: 'talk-again-invite' });
+        break;
+      }
+      case 'talk-again-accept': {
+        const p = client.lastPartner;
+        if (!p || !clients.has(p) || client.partner || (p.partner && p.partner !== client)) {
+          send(ws, { type: 'talk-again-unavailable' }); break;
+        }
+        queue = queue.filter((c) => c !== client && c !== p);
+        pair(p, client);
+        break;
+      }
+      case 'talk-again-decline': {
+        const p = client.lastPartner;
+        if (p) { p.waitingAgain = false; send(p.ws, { type: 'talk-again-declined' }); }
         break;
       }
       case 'kind-goodbye': {

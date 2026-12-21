@@ -242,10 +242,14 @@ html[data-theme="light"] .bubble.partner .img-act{color:#0b2e23}
 <body>
 <section id="screen-home">
  <div class="home">
-  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme">☀️</button>
-  <div class="online-pill"><span class="live-dot"></span><span><b id="online-count">–</b> online</span></div>
+  <div class="topbar"><div class="logo-lockup"><span class="logo-bubbles"><i class="lb1">S</i><i class="lb2">💬</i></span><span class="logo-name">Strangerly BD</span></div>
+  <div class="top-actions"><div class="online-pill"><span class="live-dot"></span><span><b id="online-count">–</b> online</span></div>
+  <button type="button" class="theme-toggle icon-circle" id="theme-toggle" aria-label="Switch to light theme">☀️</button></div></div>
+  <div class="hero-card">
   <h1 class="brand"><span class="text-gradient">Strangerly BD</span></h1>
   <p class="tagline">Talk to a stranger from anywhere in Bangladesh. No names. No judgment.</p>
+  <div class="hero-pills"><span>🇧🇩 64 districts</span><span>🤍 No names</span><span>🛡️ Safety Shield</span><span>18+</span></div>
+  </div>
   <p class="intent-label">What do you need right now? <span>(optional)</span></p>
   <div class="mood-chips" id="home-intents"></div>
   <details class="match-prefs" id="match-prefs">
@@ -262,16 +266,21 @@ html[data-theme="light"] .bubble.partner .img-act{color:#0b2e23}
   <label class="age-compact"><input type="checkbox" id="age-check"><span>I am 18 years old or older</span></label>
   <button class="btn-primary start-big" id="gate-start" disabled>Start chatting</button>
   <p class="home-strip" id="countdown-banner"><span class="cd-time" id="countdown-text">9 PM Bangladesh Adda…</span></p>
-  <div class="home-footer"><button type="button" id="home-confession">💌 Confession wall</button><span>·</span><button type="button" id="home-install" class="hidden">📲 Install app</button><span id="install-dot" class="hidden">·</span><button type="button" id="home-safety">Safety &amp; transparency</button><span>·</span><span>Emergency <a href="tel:999">999</a></span></div>
+  <div class="home-footer"><button type="button" id="home-confession">💌 Confession wall</button><span>·</span><button type="button" id="home-install" class="hidden">📲 Install app</button><span id="install-dot" class="hidden">·</span><button type="button" id="home-safety">🛡️ Safety</button><span>·</span><button type="button" id="home-privacy">Privacy</button><span>·</span><button type="button" id="home-terms">Terms</button><span>·</span><span>Emergency <a href="tel:999">999</a></span></div>
   <p class="home-credit">Developed by Abdul Ahad · Founder: Maria Akter Diba</p>
  </div>
 </section>
 
 <section id="screen-matching" class="screen hidden"><div class="wrap">
- <div class="match-orb"><div class="pulse-ring"></div><div class="pulse-ring r2"></div><div class="pulse-ring r3"></div><div class="orb">💬</div></div>
- <h2 id="match-title" style="margin-top:38px">Finding a partner…</h2>
- <p class="dim" id="match-sub" style="line-height:1.6">Looking for a real stranger from Bangladesh who is online now.</p>
- <p><span class="chip" id="match-online">– online</span></p>
+ <div class="topbar"><div class="logo-lockup"><span class="logo-bubbles"><i class="lb1">S</i><i class="lb2">💬</i></span><span class="logo-name">Strangerly BD</span></div>
+ <div class="top-actions"><span class="icon-circle" id="match-online-pill">● <b id="match-online">– online</b></span></div></div>
+ <div class="globe-wrap"><canvas id="globe-canvas" width="640" height="640" aria-hidden="true"></canvas><span class="globe-face gf1">💬</span><span class="globe-face gf2">🤍</span></div>
+ <p class="searching-from" id="searching-from">🇧🇩 Searching from Bangladesh, nearby first</p>
+ <div class="search-dots"><i></i><i></i><i></i></div>
+ <h2 id="match-title">Finding someone…</h2>
+ <p class="dim" id="match-sub" style="line-height:1.6">You'll connect when someone else is ready.</p>
+ <button class="btn-cancel" id="btn-match-cancel">Cancel</button>
+ <p><button class="again-link hidden" id="match-again">Left by mistake? Ask the last stranger to chat again</button></p>
  <div id="match-actions" class="hidden" style="max-width:420px;margin:26px auto 0">
   <button class="btn-primary" id="btn-manual-next" style="margin-bottom:11px">Connect with the next stranger</button>
   <button class="btn-ghost" id="btn-match-home">Back to home</button>
@@ -281,8 +290,9 @@ html[data-theme="light"] .bubble.partner .img-act{color:#0b2e23}
 <section id="screen-chat" class="hidden">
  <div class="chat-head"><div class="wrap">
   <div class="partner-row">
-   <div class="avatar">S</div>
-   <div style="min-width:0"><div class="partner-name" id="partner-name">Stranger</div><div class="partner-sub" id="partner-sub">Real person · anonymous</div></div>
+   <button class="icon-circle" id="btn-back" aria-label="Leave chat">←</button>
+   <div class="avatar-pair"><span class="avatar ap1">S</span><span class="avatar ap2">🤍</span></div>
+   <div style="min-width:0"><div class="partner-name" id="partner-name">Stranger</div><div class="partner-sub" id="partner-sub">Real person · anonymous</div><div class="chat-meta" id="chat-meta"><span class="live-dot"></span><span id="chat-online">– online</span><span>·</span><span id="chat-timer">0:00</span></div></div>
    <div class="head-actions"><button class="menu-btn" id="btn-voice" aria-label="Voice chat with disguised voice" title="Voice chat (গলা বদলে)">🎙️</button><button class="menu-btn" id="btn-menu" aria-label="More options">⋯</button></div>
   </div>
   <div class="norm-line"><span>No names</span><span>·</span><span>No judgment</span><span>·</span><span class="conn" id="conn-status">● Connected</span><span id="match-notes"></span></div>
@@ -305,6 +315,7 @@ html[data-theme="light"] .bubble.partner .img-act{color:#0b2e23}
   <div style="height:11px"></div><button class="btn-primary" id="btn-copy-feedback">Copy feedback</button>
   <p class="small dim" style="text-align:center;line-height:1.6">Nothing written here is sent or stored — it only goes if you copy and send it yourself.</p>
  </div>
+ <button class="btn-primary hidden" id="btn-talk-again" style="margin-bottom:11px">🤍 Ask the last stranger to chat again</button>
  <button class="btn-ghost" id="btn-share-card" style="margin-bottom:11px">🖼️ Share card বানান</button><button class="btn-primary" id="btn-again" style="margin-bottom:11px">Chat with a new stranger</button>
  <button class="btn-ghost" id="btn-end-home">Back to home</button>
  <p class="home-credit">Developed by Abdul Ahad · Founder: Maria Akter Diba</p>
@@ -570,7 +581,7 @@ function bump(n){}
 function bubble(text,who,quote,id){const row=document.createElement("div");row.className="msg-row "+(who==="me"?"me":"partner");
  const b=document.createElement("div");b.className="bubble "+(who==="me"?"me":"partner");b.dataset.id=id||"";
  if(quote){const q=document.createElement("span");q.className="quote";q.textContent=quote;b.appendChild(q)}
- b.appendChild(document.createTextNode(text));row.appendChild(b);$("#messages-inner").appendChild(row);scrollMsgs();
+ b.appendChild(document.createTextNode(text));const tm=document.createElement("span");tm.className="bubble-time";tm.textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});b.appendChild(tm);row.appendChild(b);$("#messages-inner").appendChild(row);scrollMsgs();
  const icon=document.createElement("span");icon.className="swipe-reply-icon";icon.textContent="↩";row.appendChild(icon);
  let lastTap=0,suppressClick=false;
  b.addEventListener("click",()=>{if(suppressClick){suppressClick=false;return}const now=Date.now();if(now-lastTap<350){setReaction(b,"🤍");send({type:"reaction",emoji:"🤍",id});bump(2)}else{selected={el:b,text,id};setTimeout(()=>{if(Date.now()-lastTap>=350&&selected&&selected.el===b)openMsgSheet()},360)}lastTap=now});
@@ -1074,4 +1085,275 @@ handle=function(m){
 })();
 </script>
 
+
+<style id="redesign-css">
+:root{--bg:#071a24;--surface:#0d2a33;--card:#102f3a;--card2:#163a45;--text:#eef7f3;--dim:#a9c2bb;--border:rgba(148,220,196,.16);--gb:rgba(148,220,196,.16);--accent:#f2b33d;--mint:#35d99a;--teal:#0ea47a;--danger:#ff7070;--glass:rgba(16,47,58,.86);--shadow:0 18px 44px rgba(0,0,0,.34)}
+html[data-theme="light"]{--bg:#f3f1fb;--surface:#ffffff;--card:#ffffff;--card2:#eef7f1;--text:#14231f;--dim:#5b6f68;--border:rgba(10,90,64,.14);--gb:rgba(10,90,64,.14);--accent:#e79a12;--mint:#047857;--teal:#0a8a68;--danger:#dc2626;--glass:rgba(255,255,255,.9);--shadow:0 16px 40px rgba(31,64,54,.13)}
+body{background:radial-gradient(720px 420px at 85% -8%,rgba(53,217,154,.16),transparent 60%),radial-gradient(620px 400px at -10% 30%,rgba(242,179,61,.10),transparent 55%),linear-gradient(175deg,#0a2230,#071a24 55%,#06161f)}
+html[data-theme="light"] body{background:radial-gradient(720px 420px at 85% -8%,rgba(53,217,154,.20),transparent 60%),radial-gradient(620px 400px at -10% 25%,rgba(167,139,250,.16),transparent 55%),linear-gradient(175deg,#f7f5ff,#eef7f1 60%,#f3f1fb)}
+.wrap{max-width:600px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 14px;text-align:left}
+.logo-lockup{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}
+.logo-bubbles{position:relative;width:46px;height:36px;flex:none}
+.logo-bubbles i{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:.85rem}
+.lb1{left:0;top:0;background:linear-gradient(135deg,#35d99a,#0a8a68);color:#fff}
+.lb2{right:0;bottom:0;background:linear-gradient(135deg,#f8c65c,#f59e0b);font-size:.72rem!important}
+.top-actions{display:flex;align-items:center;gap:8px}
+.icon-circle{width:44px;height:44px;min-height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--gb);font-size:18px;box-shadow:var(--shadow)}
+.theme-toggle{position:static}
+.online-pill{position:static;background:var(--card);border:1px solid var(--gb);padding:9px 13px;box-shadow:var(--shadow)}
+.home{padding-top:14px;text-align:left}
+.hero-card{background:linear-gradient(150deg,rgba(53,217,154,.16),rgba(242,179,61,.08)),var(--card);border:1px solid var(--gb);border-radius:28px;padding:26px 22px 22px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+.hero-card::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(148,220,196,.20) 1.2px,transparent 1.3px);background-size:22px 22px;opacity:.35;pointer-events:none}
+.hero-card>*{position:relative}
+h1.brand{font-size:2.35rem;margin:2px 0 6px;letter-spacing:-.03em}
+.tagline{font-size:.98rem;margin-bottom:16px;line-height:1.55}
+.hero-pills{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.hero-pills span{background:var(--card2);border:1px solid var(--gb);border-radius:999px;padding:6px 11px;font-size:.78rem;font-weight:700;color:var(--dim)}
+.intent-label{margin:20px 0 11px;text-align:center}
+.chip{background:var(--card);border:1px solid var(--gb);padding:10px 15px;font-size:.9rem;box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,#35d99a,#0a8a68);color:#fff}
+.match-prefs{background:var(--card);border-radius:22px;box-shadow:var(--shadow);margin-top:18px}
+.match-prefs summary{padding:17px 18px}
+.inline-form input{background:var(--card2);border-radius:14px}
+.age-compact{justify-content:flex-start;background:var(--card);border:1px solid var(--gb);border-radius:16px;padding:12px 16px;margin:14px 0}
+.btn-primary{background:linear-gradient(135deg,#f8c65c,#f59e0b);border-radius:18px;box-shadow:0 14px 30px rgba(245,158,11,.30)}
+.start-big{padding:17px;font-size:1.08rem}
+.home-strip{background:var(--card);border:1px solid var(--gb);border-radius:16px;padding:13px;text-align:center}
+.home-footer{justify-content:center;font-size:.88rem}
+.home-footer button{color:var(--mint);text-decoration:none;font-weight:700}
+.home-credit{font-size:.8rem}
+/* searching */
+#screen-matching{padding-top:14px;text-align:center}
+#match-online-pill{width:auto;border-radius:999px;padding:0 14px;font-size:.85rem;font-weight:700;color:var(--mint)}
+.globe-wrap{position:relative;width:min(78vw,330px);aspect-ratio:1;margin:18px auto 6px}
+#globe-canvas{width:100%;height:100%;display:block}
+.globe-face{position:absolute;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:var(--shadow);animation:float 4s ease-in-out infinite}
+.gf1{left:-4px;bottom:16%;background:linear-gradient(135deg,#35d99a,#0a8a68)}
+.gf2{right:-4px;top:18%;background:linear-gradient(135deg,#f8c65c,#f59e0b);animation-delay:1.2s}
+.searching-from{font-weight:700;color:var(--dim);margin:10px 0 4px}
+.search-dots{display:flex;gap:7px;justify-content:center;margin:12px 0 2px}
+.search-dots i{width:9px;height:9px;border-radius:50%;background:var(--mint);animation:sdot 1.2s infinite}
+.search-dots i:nth-child(2){animation-delay:.18s}.search-dots i:nth-child(3){animation-delay:.36s}
+@keyframes sdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-5px)}}
+#match-title{font-size:1.65rem;margin:8px 0 6px;letter-spacing:-.02em}
+.btn-cancel{margin-top:20px;padding:14px 44px;border-radius:999px;background:var(--card);border:1px solid var(--gb);font-weight:800;box-shadow:var(--shadow)}
+.again-link{color:var(--mint);font-weight:700;text-decoration:underline;min-height:44px}
+/* chat */
+#screen-chat{background-image:radial-gradient(rgba(148,220,196,.13) 1.2px,transparent 1.3px);background-size:24px 24px}
+html[data-theme="light"] #screen-chat{background-image:radial-gradient(rgba(10,90,64,.10) 1.2px,transparent 1.3px)}
+.chat-head{background:transparent;border:none;padding:10px 0 4px}
+.chat-head .wrap{background:var(--card);border:1px solid var(--gb);border-radius:24px;padding:12px 14px;box-shadow:var(--shadow);margin:0 12px;width:auto;max-width:576px}
+@media(min-width:620px){.chat-head .wrap{margin:0 auto}}
+.avatar-pair{position:relative;width:58px;height:42px;flex:none}
+.avatar-pair .avatar{position:absolute;width:38px;height:38px;font-size:.9rem;border:2px solid var(--card)}
+.ap1{left:0;top:2px;background:linear-gradient(135deg,#35d99a,#0a8a68);color:#fff}
+.ap2{right:0;top:2px;background:linear-gradient(135deg,#f8c65c,#f59e0b);font-size:.8rem!important}
+.partner-name{font-size:.92rem}.avatar-pair{width:50px}.menu-btn{width:40px;height:40px}
+.chat-meta{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:.76rem;font-weight:700;margin-top:2px}
+.chat-meta .live-dot{width:7px;height:7px}
+.menu-btn{width:44px;height:44px;border-radius:50%;background:var(--card2)}
+.norm-line{margin-top:10px;font-size:.78rem}
+.bubble{border-radius:20px;padding:10px 14px;font-size:.93rem;box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.bubble.partner{background:var(--card);border:1px solid var(--gb);border-bottom-left-radius:7px}
+.bubble.me{background:linear-gradient(135deg,#0ea47a,#077a5c);color:#fff;border-bottom-right-radius:7px}
+html[data-theme="light"] .bubble.partner{background:#fff}
+.bubble-time{display:block;text-align:right;font-size:.66rem;opacity:.65;margin-top:3px;line-height:1}
+.sys{background:var(--card);border:1px solid var(--gb);border-radius:16px;padding:11px 14px}
+.composer{background:transparent;border:none;padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.composer .wrap{gap:7px}
+.next-btn{border-radius:16px;background:var(--card);color:var(--text);border:1px solid var(--gb);box-shadow:var(--shadow)}
+.img-btn{border-radius:50%;background:var(--card)}
+#composer-input{background:var(--card);border-radius:999px;padding:13px 17px;box-shadow:var(--shadow)}
+#send-btn{border-radius:50%;background:linear-gradient(135deg,#35d99a,#0a8a68);color:#fff}
+html[data-chat-theme="violet"] .bubble.me{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+html[data-chat-theme="violet"] #send-btn{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+html[data-chat-theme="amber"] .bubble.me{background:linear-gradient(135deg,#f59e0b,#b45309)}
+html[data-chat-theme="blue"] .bubble.me{background:linear-gradient(135deg,#38bdf8,#2563eb)}
+html[data-chat-theme="blue"] #send-btn{background:linear-gradient(135deg,#38bdf8,#2563eb)}
+/* sheets */
+.sheet{background:rgba(3,14,18,.55);backdrop-filter:blur(3px);align-items:center;padding:14px}
+.sheet-box{max-width:560px;border-radius:28px;background:var(--surface);padding:22px;box-shadow:var(--shadow);max-height:90dvh}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet-head h3{margin:0;font-size:1.3rem;letter-spacing:-.02em}
+.sheet-close{width:42px;height:42px;min-height:42px;border-radius:50%;background:var(--card2);border:1px solid var(--gb);font-size:17px}
+.sheet-btn{background:var(--card2);border:1px solid transparent;border-radius:17px;padding:16px 17px;margin-bottom:9px;display:flex;align-items:center;gap:13px;font-size:.96rem}
+.sheet-btn .s-ico{font-size:1.15rem;width:26px;text-align:center;flex:none}
+.sheet-btn.danger{color:var(--danger)}
+.sheet-btn.primary-row{background:linear-gradient(135deg,#35d99a,#0a8a68);color:#fff;justify-content:center;font-weight:800}
+.exp-card,.conf-item{background:var(--card2);border-radius:19px;border:1px solid transparent}
+#conf-text{background:var(--card2);border-radius:17px}
+.ban-box{background:var(--card);border-radius:28px;box-shadow:var(--shadow)}
+.ban-meta{background:var(--card2)}
+.game-card{background:var(--card)!important;border-radius:24px;box-shadow:var(--shadow)}
+.opt{background:var(--card2);border-radius:17px}
+#voice-bar{background:var(--surface);color:var(--text);border-radius:24px;box-shadow:var(--shadow)}
+.toast{border-radius:16px}
+@media(max-width:420px){h1.brand{font-size:2.05rem}.hero-card{padding:22px 16px 18px}.bubble{max-width:84%}}
+</style>
+
+<script id="redesign-js">
+(function(){
+"use strict";
+const q=s=>document.querySelector(s);
+let ownCountry="",lastStranger=false,waitingAgain=false,queuedMsgs=[],chatStart=0,onlineNow="–";
+try{const t=localStorage.getItem("strangerly-chat-theme");if(t)document.documentElement.dataset.chatTheme=t}catch(e){}
+function flag(code){return /^[A-Z]{2}$/.test(code||"")?String.fromCodePoint(...[...code].map(c=>0x1F1E6+c.charCodeAt(0)-65)):"🌐"}
+function countryName(code){try{return new Intl.DisplayNames(["en"],{type:"region"}).of(code)||""}catch(e){return ""}}
+function setSearchingFrom(){const el=q("#searching-from");if(!el)return;
+ el.textContent=ownCountry?flag(ownCountry)+" Searching from "+countryName(ownCountry)+", nearby first":"🇧🇩 Searching from Bangladesh, nearby first";}
+setInterval(()=>{if(chatStart&&!q("#screen-chat").classList.contains("hidden")){
+ const s=Math.floor((Date.now()-chatStart)/1000);
+ q("#chat-timer").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}},1000);
+/* dotted globe */
+(function(){const cv=q("#globe-canvas");if(!cv)return;const ctx=cv.getContext("2d");let rot=0;
+ const pts=[];for(let lat=-75;lat<=75;lat+=6){const n=Math.max(6,Math.round(34*Math.cos(lat*Math.PI/180)));
+  for(let i=0;i<n;i++)pts.push([lat,i/n*360]);}
+ function draw(){const W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=W*0.42;ctx.clearRect(0,0,W,H);
+  const light=document.documentElement.dataset.theme==="light";
+  const g=ctx.createRadialGradient(cx-R*.4,cy-R*.5,R*.1,cx,cy,R);
+  g.addColorStop(0,light?"rgba(167,139,250,.20)":"rgba(53,217,154,.20)");
+  g.addColorStop(1,light?"rgba(167,139,250,.05)":"rgba(53,217,154,.04)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+  for(const[lat,lon0]of pts){const lon=(lon0+rot)*Math.PI/180,la=lat*Math.PI/180;
+   const x=Math.cos(la)*Math.sin(lon),y=-Math.sin(la),z=Math.cos(la)*Math.cos(lon);
+   if(z<0.02)continue;
+   ctx.fillStyle=light?`rgba(10,120,90,${.25+z*.65})`:`rgba(53,217,154,${.25+z*.7})`;
+   ctx.beginPath();ctx.arc(cx+x*R,cy+y*R,2.6+z*2.2,0,7);ctx.fill();}
+  /* pulse near Bangladesh (lat 24, lon 90) */
+  const lon=(90+rot)*Math.PI/180,la=24*Math.PI/180;
+  const x=Math.cos(la)*Math.sin(lon),y=-Math.sin(la),z=Math.cos(la)*Math.cos(lon);
+  if(z>0){const px=cx+x*R,py=cy+y*R,t=(Date.now()%1600)/1600;
+   ctx.strokeStyle=`rgba(242,179,61,${1-t})`;ctx.lineWidth=3;
+   ctx.beginPath();ctx.arc(px,py,8+t*30,0,7);ctx.stroke();
+   ctx.fillStyle="#f2b33d";ctx.beginPath();ctx.arc(px,py,7,0,7);ctx.fill();}
+  rot+=0.14;requestAnimationFrame(draw);}
+ draw();})();
+/* observe socket for new message types */
+function attach(){if(typeof ws==="undefined"||!ws||ws.__rd)return;ws.__rd=true;
+ ws.addEventListener("message",e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+  if(m.type==="welcome"||m.type==="online"){onlineNow=m.online??m.count??onlineNow;
+   const co=q("#chat-online");if(co)co.textContent=onlineNow+" online";}
+  if(m.type==="welcome"&&m.country){ownCountry=m.country;setSearchingFrom();}
+  if(m.type==="own-country"){ownCountry=m.country||"";setSearchingFrom();}
+  if(m.type==="matched"){lastStranger=true;chatStart=Date.now();
+   const wasWaiting=waitingAgain;waitingAgain=false;
+   if(wasWaiting&&queuedMsgs.length){const qs=queuedMsgs;queuedMsgs=[];
+    qs.forEach((t,i)=>setTimeout(()=>{try{doSend(t)}catch(_){}},350*(i+1)));}
+   const ta=q("#btn-talk-again");if(ta)ta.classList.remove("hidden");}
+  if(m.type==="partner-left"){chatStart=0;
+   const ma=q("#match-again");if(ma&&lastStranger)ma.classList.remove("hidden");}
+  if(m.type==="save-invite"){openSheet(`<div class="sheet-head"><h3>Save this chat?</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+   <p class="dim" style="line-height:1.6">Your stranger wants to save this chat so you two can talk again later. No names are shared.</p>
+   <button class="sheet-btn primary-row" id="save-yes">🤍 Yes, save us</button>
+   <button class="sheet-btn" id="save-no"><span class="s-ico">✕</span>No thanks</button>`);
+   q("#save-yes").onclick=()=>{send({type:"save-accept"});closeSheet();toast("Saved 🤍 You can ask to chat again later.");};
+   q("#save-no").onclick=()=>{send({type:"save-decline"});closeSheet();};}
+  if(m.type==="save-accepted"){try{localStorage.setItem("strangerly-saved-stranger","1")}catch(_){}
+   toast("Saved 🤍 Ask to chat again anytime from the end screen.",4000);}
+  if(m.type==="save-declined")toast("Stranger did not save this chat.");
+  if(m.type==="talk-again-invite"){openSheet(`<div class="sheet-head"><h3>Chat again?</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+   <p class="dim" style="line-height:1.6">Your last stranger is asking to talk again. Still no names.</p>
+   <button class="sheet-btn primary-row" id="again-yes">🤍 Yes, chat again</button>
+   <button class="sheet-btn" id="again-no"><span class="s-ico">✕</span>No thanks</button>`);
+   q("#again-yes").onclick=()=>{closeSheet();send({type:"talk-again-accept"});};
+   q("#again-no").onclick=()=>{closeSheet();send({type:"talk-again-decline"});};}
+  if(m.type==="talk-again-declined"){waitingAgain=false;queuedMsgs=[];
+   sys("Your last stranger said no this time.");}
+  if(m.type==="talk-again-unavailable"){waitingAgain=false;queuedMsgs=[];
+   toast("Last stranger is not available right now.",4000);
+   if(q("#screen-chat").classList.contains("hidden"))show("screen-home");}
+ });}
+setInterval(attach,400);attach();
+function askTalkAgain(){
+ waitingAgain=true;queuedMsgs=[];
+ show("screen-chat");
+ q("#partner-name").textContent="Waiting for your stranger";
+ q("#partner-sub").textContent="Asking them to chat again…";
+ q("#conn-status").textContent="● Waiting";
+ sys("You asked to chat again. Waiting for the stranger to say yes…");
+ sys("You can write now. Your messages stay on this phone and are sent if they join. Keep this page open.");
+ send({type:"talk-again"});
+ setTimeout(()=>{if(waitingAgain){waitingAgain=false;queuedMsgs=[];
+  sys("No answer this time. Tap Next to find someone new.");}},65000);
+}
+const ta=q("#btn-talk-again");if(ta)ta.onclick=()=>{connect(askTalkAgain)};
+const ma=q("#match-again");if(ma)ma.onclick=()=>{connect(askTalkAgain)};
+const cancel=q("#btn-match-cancel");if(cancel)cancel.onclick=()=>{send({type:"stop"});show("screen-home")};
+/* queue messages while waiting */
+q("#send-btn").addEventListener("click",e=>{
+ if(!waitingAgain)return;e.stopImmediatePropagation();e.preventDefault();
+ const inp=q("#composer-input"),t=inp.value.trim();if(!t)return;
+ queuedMsgs.push(t);bubble(t,"me","",null);
+ const st=document.createElement("div");st.className="msg-status";
+ st.textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" · Waiting";
+ q("#messages-inner").appendChild(st);inp.value="";scrollMsgs();
+},true);
+q("#composer-input").addEventListener("keydown",e=>{
+ if(waitingAgain&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();q("#send-btn").click();}
+},true);
+/* leave sheet */
+function openLeave(){
+ openSheet(`<div class="sheet-head"><h3>Leave this chat?</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+ <p class="dim" style="line-height:1.6">${waitingAgain?"Your saved stranger has not joined yet. What you wrote while waiting will not be sent.":"You can ask to save this stranger first, so you two can talk again later."}</p>
+ <button class="sheet-btn primary-row" id="lv-stay">Stay in chat</button>
+ <button class="sheet-btn" id="lv-save"><span class="s-ico">🔖</span>Ask to save this chat first</button>
+ <button class="sheet-btn" id="lv-yes"><span class="s-ico">↪</span>Yes, leave</button>`);
+ q("#lv-stay").onclick=closeSheet;
+ q("#lv-save").onclick=()=>{closeSheet();if(waitingAgain){toast("Already asking them to join…");return}
+  send({type:"save-request"});toast("Asking stranger to save this chat…");};
+ q("#lv-yes").onclick=()=>{closeSheet();waitingAgain=false;queuedMsgs=[];endChat();};
+}
+const back=q("#btn-back");if(back)back.onclick=openLeave;
+/* options sheet */
+function row(id,ico,label,cls){return `<button class="sheet-btn ${cls||""}" id="${id}"><span class="s-ico">${ico}</span>${label}</button>`}
+q("#btn-menu").onclick=()=>{
+ openSheet(`<div class="sheet-head"><h3>Chat options</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+ ${row("m-theme","✨","Chat theme")}
+ ${row("m-about","👥","About")}
+ ${row("m-save","🔖","Save this chat")}
+ ${row("m-games","🎲","Do something together")}
+ ${row("m-voice2","🎙️","Voice chat (গলা বদলে)")}
+ ${row("m-share","🖼️","Share card বানান")}
+ ${row("m-notify","🔔","9 PM Adda reminder")}
+ <button class="sheet-btn switch-row" id="m-auto"><span>🔁&nbsp; Auto-connect next stranger</span><span class="switch" id="auto-switch" aria-pressed="${autoConnect}"></span></button>
+ <button class="sheet-btn switch-row" id="m-sound"><span>🔊&nbsp; Chat sounds</span><span class="switch" id="sound-switch" aria-pressed="${soundOn}"></span></button>
+ ${row("m-goodbye","💛","Kind goodbye")}
+ ${row("m-report","🚩","Report stranger","danger")}
+ ${row("m-block","⛔","Block stranger","danger")}
+ ${row("m-leave","↪","Leave chat")}
+ ${row("m-safety","🛡️","Safety tips")}`);
+ q("#m-theme").onclick=()=>{const themes=["emerald","violet","amber","blue"];
+  const cur=document.documentElement.dataset.chatTheme||"emerald";
+  const next=themes[(themes.indexOf(cur)+1)%themes.length];
+  document.documentElement.dataset.chatTheme=next;
+  try{localStorage.setItem("strangerly-chat-theme",next)}catch(_){}
+  toast("Chat theme: "+next);};
+ q("#m-about").onclick=()=>openSheet(`<div class="sheet-head"><h3>About</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+  <p class="dim" style="line-height:1.65">Strangerly BD — anonymous chat with a real stranger from anywhere in Bangladesh. No names, no signup, 18+ only.</p>
+  <p class="dim" style="line-height:1.65">Developed by Abdul Ahad · Founder: Maria Akter Diba</p>
+  <button class="sheet-btn primary-row" onclick="closeSheet()">Close</button>`);
+ q("#m-save").onclick=()=>{closeSheet();send({type:"save-request"});toast("Asking stranger to save this chat…");};
+ q("#m-games").onclick=openGames;
+ q("#m-voice2").onclick=()=>{closeSheet();q("#btn-voice").click();};
+ q("#m-share").onclick=()=>{closeSheet();shareCard();};
+ q("#m-notify").onclick=async()=>{if(!("Notification" in window)){toast("এই browser-এ notification নেই।");return}
+  const p=await Notification.requestPermission().catch(()=>"denied");
+  toast(p==="granted"?"Reminder চালু — রাত ৯টার আগে জানাব (app খোলা থাকলে)।":"Notification অনুমতি দেওয়া হয়নি।",4000);closeSheet();};
+ q("#m-auto").onclick=()=>{autoConnect=!autoConnect;savePrefs();q("#auto-switch").setAttribute("aria-pressed",autoConnect);toast("Auto-connect "+(autoConnect?"on":"off"));};
+ q("#m-sound").onclick=()=>{soundOn=!soundOn;if(!soundOn){stopWarnAudio();stopCarpetSfx(0.1)}
+  try{localStorage.setItem("strangerly-sound",soundOn?"on":"off")}catch(_){}
+  q("#sound-switch").setAttribute("aria-pressed",soundOn);
+  if(soundOn){initAudio();playSound("received")}toast("Chat sounds "+(soundOn?"on":"off"));};
+ q("#m-goodbye").onclick=()=>{send({type:"kind-goodbye"});sys("You said a kind goodbye. 🤍");closeSheet();};
+ q("#m-report").onclick=openReport;
+ q("#m-block").onclick=()=>{closeSheet();show("screen-matching");send({type:"block"});};
+ q("#m-leave").onclick=openLeave;
+ q("#m-safety").onclick=openSafety;
+};
+const hp=q("#home-privacy");if(hp)hp.onclick=openSafety;
+const ht=q("#home-terms");if(ht)ht.onclick=openSafety;
+setSearchingFrom();
+})();
+</script>
 </body></html>
