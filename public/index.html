@@ -220,11 +220,18 @@ html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.8)}
 .msg-row.swipe-ready .swipe-reply-icon{opacity:1;transform:translateY(-50%) scale(1)}
 
 .img-btn{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--gb);font-size:19px;flex:none;display:flex;align-items:center;justify-content:center;padding:0}
-.chat-img{max-width:230px;width:100%;border-radius:14px;display:block;filter:blur(26px) saturate(1.2);transform:scale(1.04);transition:filter .5s}
+.chat-img{width:230px;max-width:100%;height:auto;max-height:42vh;object-fit:cover;border-radius:14px;display:block;filter:blur(26px) saturate(1.2);transform:scale(1.04);transition:filter .5s}
 .chat-img.revealed{filter:none;transform:none}
 .img-wrap{overflow:hidden;border-radius:14px;position:relative}
-.img-note{font-size:.78rem;color:var(--dim);margin-top:6px;line-height:1.45}
-.img-act{margin-top:7px;padding:9px 13px;border-radius:11px;background:rgba(246,183,60,.16);border:1px solid var(--accent);font-weight:700;font-size:.85rem}
+.img-note{font-size:.82rem;font-weight:600;color:var(--text);opacity:.88;margin-top:7px;line-height:1.45}
+.bubble.me .img-note{color:#eafff5;opacity:1}
+.img-actions{display:flex;gap:8px;margin-top:9px}
+.img-actions .img-act{margin-top:0}
+.img-approve{flex:1;background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important}
+.img-decline{flex:0 0 76px;background:rgba(255,255,255,.12)!important;color:inherit!important}
+html[data-theme="light"] .img-decline{background:rgba(4,90,64,.14)!important;color:#0b2e23!important}
+html[data-theme="light"] .bubble.partner .img-act{color:#0b2e23}
+.img-act{margin-top:9px;width:100%;min-height:48px;padding:12px 14px;border-radius:12px;background:rgba(246,183,60,.2);border:1.5px solid var(--accent);font-weight:800;font-size:.92rem;color:inherit}
 .conf-item{background:rgba(255,255,255,.05);border:1px solid var(--gb);border-radius:16px;padding:14px;margin-bottom:10px;text-align:left}
 .conf-item p{margin:0 0 9px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .conf-meta{display:flex;gap:12px;align-items:center;color:var(--dim);font-size:.82rem}
@@ -760,9 +767,17 @@ handle = function(m){
   if(m.type==="partner-country"){ __partnerCountry = m.country||__partnerCountry; }
   if(m.type==="cooldown"){ toast(m.message||"একটু ধীরে চেষ্টা করুন।", 4000, true); return; }
   if(m.type==="image"){ addImageBubble(m.data, "partner", m.id); playSound("received"); partnerMsgs++; return; }
-  if(m.type==="image-reveal-request"){ const b=document.querySelector(`[data-img-id="${CSS.escape(m.id||"")}"] .img-act`);
-    if(b){ b.textContent="✅ পরিষ্কার দেখতে দিতে রাজি"; b.onclick=()=>{ send({type:"image-reveal-approve",id:m.id}); revealImage(m.id); b.remove(); }; }
+  if(m.type==="image-reveal-request"){ const bub=document.querySelector(`[data-img-id="${CSS.escape(m.id||"")}"]`);
+    const act=bub&&bub.querySelector(".img-actions");
+    if(act){ act.classList.remove("hidden");
+      act.querySelector(".img-approve").onclick=()=>{ send({type:"image-reveal-approve",id:m.id}); revealImage(m.id); act.remove(); };
+      act.querySelector(".img-decline").onclick=()=>{ send({type:"image-reveal-decline",id:m.id}); act.remove();
+        const n=bub.querySelector(".img-note"); if(n)n.textContent="পরিষ্কার দেখাতে রাজি হননি · ছবিটা ঝাপসাই থাকবে"; };
+      setTimeout(()=>bub.scrollIntoView({block:"end",behavior:"smooth"}),60); }
     sys("আপনার stranger ছবিটা পরিষ্কার দেখতে চাইছে — ছবির নিচের button-এ রাজি হলেই দেখতে পাবে।"); return; }
+  if(m.type==="image-reveal-decline"){ const bub=document.querySelector(`[data-img-id="${CSS.escape(m.id||"")}"]`);
+    const btn=bub&&bub.querySelector(".img-act"); if(btn){btn.textContent="রাজি হননি · ঝাপসাই থাকবে";btn.disabled=true;}
+    sys("stranger ছবিটা পরিষ্কার দেখাতে রাজি হননি।"); return; }
   if(m.type==="image-reveal-approve"){ revealImage(m.id); sys("ছবিটা পরিষ্কার করা হলো।"); return; }
   return __origHandle(m);
 };
@@ -775,7 +790,9 @@ function addImageBubble(data, who, id){
   b.querySelector("img").src=data;
   if(who==="partner"){ const btn=document.createElement("button"); btn.className="img-act"; btn.textContent="👁️ পরিষ্কার দেখতে চাই";
     btn.onclick=()=>{ send({type:"image-reveal-request",id}); btn.textContent="অনুরোধ পাঠানো হয়েছে…"; btn.disabled=true; }; b.appendChild(btn); }
-  else { const btn=document.createElement("button"); btn.className="img-act hidden"; b.appendChild(btn); }
+  else { const act=document.createElement("div"); act.className="img-actions hidden";
+    act.innerHTML=`<button type="button" class="img-act img-approve">✅ রাজি, পরিষ্কার দেখাও</button><button type="button" class="img-act img-decline">না</button>`;
+    b.appendChild(act); }
   row.appendChild(b); document.querySelector("#messages-inner").appendChild(row); scrollMsgs();
 }
 async function processImageFile(file){

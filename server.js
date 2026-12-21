@@ -730,6 +730,10 @@ wss.on('connection', (ws, req) => {
         if (client.partner && typeof m.id === 'string') send(client.partner.ws, { type: 'image-reveal-request', id: m.id.slice(0, 32) });
         break;
       }
+      case 'image-reveal-decline': {
+        if (client.partner && typeof m.id === 'string') send(client.partner.ws, { type: 'image-reveal-decline', id: m.id.slice(0, 32) });
+        break;
+      }
       case 'image-reveal-approve': {
         if (client.partner && typeof m.id === 'string') send(client.partner.ws, { type: 'image-reveal-approve', id: m.id.slice(0, 32) });
         break;
