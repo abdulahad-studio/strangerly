@@ -5,6 +5,7 @@ const http = require('http');
 const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
+const zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
@@ -68,14 +69,69 @@ app.get('/assets/:name(og-image\\.jpg|icon-512\\.png|apple-touch-icon\\.png)', (
   res.setHeader('Content-Length', buf.length);
   return res.end(buf);
 });
+/* ---- speed: gzip text responses (HTML 483KB -> ~130KB after extracting
+   embedded warning audio/stills to lazy /assets; gzip cuts it further) ---- */
+const gzipCache = new Map();
+function sendGz(req, res, body, type, cache) {
+  const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
+  res.setHeader('Content-Type', type);
+  res.setHeader('Cache-Control', cache);
+  if (/\bgzip\b/.test(req.headers['accept-encoding'] || '') && buf.length > 512) {
+    const key = type + ':' + buf.length + ':' + crypto.createHash('sha1').update(buf).digest('hex');
+    if (!gzipCache.has(key)) { if (gzipCache.size > 8) gzipCache.clear(); gzipCache.set(key, zlib.gzipSync(buf, { level: 9 })); }
+    const gz = gzipCache.get(key);
+    res.setHeader('Content-Encoding', 'gzip'); res.setHeader('Vary', 'Accept-Encoding');
+    res.setHeader('Content-Length', gz.length); return res.end(gz);
+  }
+  res.setHeader('Content-Length', buf.length); return res.end(buf);
+}
+app.get(['/', '/index.html'], (req, res) => {
+  try { sendGz(req, res, fs.readFileSync(path.join(__dirname, 'public', 'index.html')), 'text/html; charset=utf-8', 'no-cache'); }
+  catch { res.status(500).send('error'); }
+});
+/* ---- PWA: manifest + service worker (shell cache, offline fallback) ---- */
+app.get('/manifest.webmanifest', (req, res) => sendGz(req, res, JSON.stringify({
+  name: 'Strangerly BD', short_name: 'Strangerly BD', start_url: '/', scope: '/', display: 'standalone',
+  background_color: '#05231b', theme_color: '#05231b', lang: 'en', dir: 'ltr',
+  description: 'Anonymous chat with a stranger from anywhere in Bangladesh. 18+ only.',
+  icons: [
+    { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/assets/apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+  ],
+}), 'application/manifest+json', 'public, max-age=86400'));
+app.get('/sw.js', (req, res) => sendGz(req, res, `
+const C='strangerly-v7';const SHELL=['/','/manifest.webmanifest','/assets/icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
+ if(e.request.method!=='GET'||u.pathname.startsWith('/api/')||u.pathname==='/health')return;
+ if(u.pathname.startsWith('/assets/')){e.respondWith(caches.match(e.request).then(h=>h||fetch(e.request).then(r=>{const cl=r.clone();caches.open(C).then(c=>c.put(e.request,cl));return r})));return;}
+ e.respondWith(fetch(e.request).then(r=>{const cl=r.clone();caches.open(C).then(c=>c.put('/',cl));return r}).catch(()=>caches.match('/')));});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(ws=>ws[0]?ws[0].focus():clients.openWindow('/')))});`,
+  'text/javascript; charset=utf-8', 'no-cache'));
+/* lazy warning audio + stills (were embedded base64 in HTML) */
+app.get('/assets/:name(warn-audio[1-6]\.mp3|warn-girl\.webp|warn-boy\.webp)', (req, res) => {
+  const name = req.params.name;
+  if (imageCache[name] === undefined) {
+    try { imageCache[name] = Buffer.from(fs.readFileSync(path.join(__dirname, 'assets', name + '.b64'), 'utf8').replace(/\s+/g, ''), 'base64'); }
+    catch { imageCache[name] = null; }
+  }
+  const buf = imageCache[name];
+  if (!buf) return res.status(404).json({ error: 'not found' });
+  res.setHeader('Content-Type', name.endsWith('.mp3') ? 'audio/mpeg' : 'image/webp');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.setHeader('Content-Length', buf.length);
+  return res.end(buf);
+});
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders(res, filePath) {
-    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    else res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
   }
 }));
 app.get('/health', (req, res) => res.json({ ok: true, online: clients.size, queued: queue.length }));
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8192 });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 420000 });
 
 /* ---------- contact masking ---------- */
 const BN = '০১২৩৪৫৬৭৮৯';
@@ -286,12 +342,29 @@ const PROFANITY_PHRASES = [
   /\bkys\b/gi,
   /\bgo\s+(?:die|hang\s+yourself)\b/gi,
   /\b(?:tor|tomar|apnar)\s+(?:ma|maa|bon|bap|baap)\s*(?:ke|re)?\s*(?:chudi|chodi|lagabo|marbo)?\b/gi,
+  // semantic-ish solicitation / identity-probing context (EN + Banglish)
+  /\b(?:send|dao|pathao|de|den)\b[^.!?]{0,24}\b(?:pic|photo|chobi|selfie|video)\b/gi,
+  /\b(?:pic|photo|chobi|selfie)\s*(?:dao|pathao|de|den|send)\b/gi,
+  /\bvideo\s*call\s*(?:e|a)?\s*(?:aso|asho|come|koro|korbo)\b/gi,
+  /\b(?:rate|dam|price)\s*(?:koto|bolo|bolen)\b/gi,
+  /\b(?:taka|tk|money)\s*(?:dibo|dibo\s*ne|pathabo|offer)\b/gi,
+  /\b(?:meet|dekha)\s*(?:koro|korbo|kori|korben|hobe)\b[^.!?]{0,20}\b(?:kothay|where|hotel|basha|basa|room)\b/gi,
+  /\b(?:fb|facebook|insta|instagram|imo|whatsapp|telegram|tiktok)\s*(?:id|account|profile|link)?\s*(?:dao|de|den|bolo|bolen|ki)\b/gi,
+  /\b(?:number|num|phone|mobile|sim)\s*(?:dao|de|den|bolo|bolen|ki|ta)\b/gi,
+  /\b(?:basha|basa|address|thikana|location)\s*(?:dao|de|den|bolo|bolen|kothay|ki)\b/gi,
+  /\b(?:tumi|apni|tui)\s+(?:chele|meye|male|female|boy|girl)\s*(?:na|naki|\?)/gi,
+  /\b(?:boyos|age|boyosh)\s*(?:koto|ki)\b/gi,
+  /\b(?:single|biye|married|bf|gf|boyfriend|girlfriend)\s*(?:acho|achen|ase|ache|naki|\?)/gi,
 ];
 function maskProfanity(text) {
-  let t = String(text);
+  let t = String(text).normalize('NFKC').replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '');
   for (const re of PROFANITY_PHRASES) t = t.replace(re, '•••');
   t = t.replace(PROFANITY_RE, '•••');
   for (const w of [...PROFANITY_BN].sort((a,b)=>b.length-a.length)) t = t.split(w).join('•••');
+  t = t.replace(/(ছবি|সেলফি|ভিডিও)\s*(দাও|পাঠাও|দে|দেন)/g, '•••')
+       .replace(/(নম্বর|নাম্বার|ফোন|ফেসবুক|আইডি|ঠিকানা|বাসা)\s*(দাও|দে|দেন|বলো|বলেন|কী|কি|কোথায়)/g, '•••')
+       .replace(/ভিডিও\s*কলে?\s*(আসো|আসেন|করো)/g, '•••')
+       .replace(/(তুমি|আপনি)\s*(ছেলে|মেয়ে)\s*(না|নাকি)/g, '•••');
   return t;
 }
 function maskTextDetailed(text) {
@@ -542,10 +615,16 @@ wss.on('connection', (ws, req) => {
   const client = {
     id: crypto.randomBytes(8).toString('hex'), ws, ipHash: h, cidHash,
     state: 'idle', partner: null, intent: '', district: '', interests: [],
-    blocked: new Set(), history: [], msgTimes: [], digitLog: [], queuedAt: 0, fallbackTimer: null, alive: true,
+    blocked: new Set(), history: [], msgTimes: [], digitLog: [], queuedAt: 0, fallbackTimer: null, alive: true, actionTimes: [], suspicious: 0, dupMap: new Map(), imgTimes: [], uaHash: hashIp('ua:' + (req.headers['user-agent'] || '')),
     country: headerCountry(req),
   };
   clients.add(client);
+  { const fp = h + ':' + client.uaHash; const now = Date.now();
+    const arr = (global.__fpHits || (global.__fpHits = new Map())).get(fp) || [];
+    const recent = arr.filter((t) => now - t < 600000); recent.push(now);
+    global.__fpHits.set(fp, recent);
+    if (recent.length > 40) client.suspicious += 3; // shared IP alone never blocks; only adds scrutiny
+  }
   if (!client.country) {
     lookupCountry(ip, h).then((code) => {
       if (!code) return;
@@ -583,6 +662,7 @@ wss.on('connection', (ws, req) => {
     switch (m.type) {
       case 'find': {
         if (checkBanned()) return;
+        { const cd = botGate(client, m, 'find'); if (cd) { send(ws, { type: 'cooldown', seconds: cd, message: 'একটু ধীরে — ' + cd + ' সেকেন্ড পর আবার চেষ্টা করুন।' }); return; } }
         if (client.state === 'chatting') leavePartner(client, 'partner-left');
         applyPrefs(client, m);
         enqueue(client);
@@ -590,6 +670,7 @@ wss.on('connection', (ws, req) => {
       }
       case 'next': {
         if (checkBanned()) return;
+        { const cd = botGate(client, m, 'next'); if (cd) { send(ws, { type: 'cooldown', seconds: cd, message: 'একটু ধীরে — ' + cd + ' সেকেন্ড পর আবার চেষ্টা করুন।' }); return; } }
         queue = queue.filter((c) => c !== client);
         leavePartner(client, 'partner-left');
         applyPrefs(client, m);
@@ -610,6 +691,10 @@ wss.on('connection', (ws, req) => {
         client.msgTimes.push(now);
         let text = typeof m.text === 'string' ? m.text.trim().slice(0, 1000) : '';
         if (!text) return;
+        { const key = text.toLowerCase().replace(/\s+/g, ' ');
+          const arr = (client.dupMap.get(key) || []).filter((t) => now - t < 30000);
+          arr.push(now); client.dupMap.set(key, arr);
+          if (arr.length >= 4) { send(ws, { type: 'error', message: 'একই message বারবার পাঠানো যাবে না।' }); return; } }
         const detailed = maskTextDetailed(text);
         const guarded = guardSplitDigits(client, text, detailed.text);
         text = guarded.text;
@@ -621,6 +706,32 @@ wss.on('connection', (ws, req) => {
         send(client.partner.ws, { type: 'message', text, quote: quote || undefined, id: m.id });
         send(ws, { type: 'sent', id: m.id, text });
         applyViolation(reasons);
+        break;
+      }
+      case 'image': {
+        if (!client.partner) return;
+        const now = Date.now();
+        client.imgTimes = client.imgTimes.filter((t) => now - t < 60000);
+        if (client.imgTimes.length >= 6) { send(ws, { type: 'error', message: 'ছবি পাঠানোর সীমা শেষ, একটু পর আবার।' }); return; }
+        const data = typeof m.data === 'string' ? m.data : '';
+        // JPEG only (client re-encodes via canvas: EXIF stripped), size capped
+        if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > 360000) {
+          send(ws, { type: 'error', message: 'ছবিটা পাঠানো গেল না (বড় বা ভুল ধরন)।' }); return;
+        }
+        const buf = Buffer.from(data.slice(23), 'base64');
+        if (buf.length < 100 || buf[0] !== 0xFF || buf[1] !== 0xD8) { send(ws, { type: 'error', message: 'ছবিটা ঠিক নেই।' }); return; }
+        client.imgTimes.push(now);
+        const id = typeof m.id === 'string' ? m.id.slice(0, 32) : '';
+        send(client.partner.ws, { type: 'image', data, id });
+        send(ws, { type: 'image-sent', id });
+        break;
+      }
+      case 'image-reveal-request': {
+        if (client.partner && typeof m.id === 'string') send(client.partner.ws, { type: 'image-reveal-request', id: m.id.slice(0, 32) });
+        break;
+      }
+      case 'image-reveal-approve': {
+        if (client.partner && typeof m.id === 'string') send(client.partner.ws, { type: 'image-reveal-approve', id: m.id.slice(0, 32) });
         break;
       }
       case 'seen': {
@@ -680,6 +791,67 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('error', () => {});
 });
+
+/* ---------- confession wall (in-memory; restart clears until a DB) ---------- */
+const confessions = []; // {id,text,at,hearts:Set(cidHash),reports:Set,hidden}
+const confessionHits = new Map();
+function confessionRate(key, limit, windowMs) {
+  const now = Date.now(); const arr = (confessionHits.get(key) || []).filter((t) => now - t < windowMs);
+  if (arr.length >= limit) { confessionHits.set(key, arr); return false; }
+  arr.push(now); confessionHits.set(key, arr); return true;
+}
+function pruneConfessions() {
+  const cut = Date.now() - 7 * 24 * 3600 * 1000;
+  for (let i = confessions.length - 1; i >= 0; i--) if (confessions[i].at < cut) confessions.splice(i, 1);
+  if (confessions.length > 300) confessions.splice(0, confessions.length - 300);
+}
+app.use('/api', (req,res,next)=>{res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Access-Control-Allow-Headers','Content-Type');res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');if(req.method==='OPTIONS')return res.sendStatus(204);next();});
+app.use('/api', express.json({ limit: '8kb' }));
+app.get('/api/confessions', (req, res) => {
+  pruneConfessions();
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ items: confessions.filter((c) => !c.hidden).slice(-60).reverse()
+    .map((c) => ({ id: c.id, text: c.text, at: c.at, hearts: c.hearts.size })) });
+});
+app.post('/api/confessions', (req, res) => {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const cid = String((req.body && req.body.cid) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  if (!cid) return res.status(400).json({ error: 'missing id' });
+  if (req.body.hp) return res.status(400).json({ error: 'rejected' }); // honeypot
+  if (!confessionRate(hashIp(ip) + ':' + hashIp('cid:' + cid), 3, 3600000))
+    return res.status(429).json({ error: 'এক ঘণ্টায় সর্বোচ্চ ৩টা confession দেওয়া যাবে।' });
+  let text = String((req.body && req.body.text) || '').trim().slice(0, 400);
+  if (text.length < 3) return res.status(400).json({ error: 'আরেকটু লিখুন।' });
+  const d = maskTextDetailed(text);
+  if (d.reasons.length || d.text !== text)
+    return res.status(400).json({ error: 'নম্বর, লিংক, পরিচয় বা খারাপ ভাষা confession-এ দেওয়া যাবে না।' });
+  pruneConfessions();
+  const item = { id: crypto.randomBytes(6).toString('hex'), text, at: Date.now(), hearts: new Set(), reports: new Set(), hidden: false };
+  confessions.push(item);
+  res.json({ item: { id: item.id, text: item.text, at: item.at, hearts: 0 } });
+});
+app.post('/api/confessions/:id/:action(heart|report)', (req, res) => {
+  const cid = String((req.body && req.body.cid) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  const item = confessions.find((c) => c.id === req.params.id);
+  if (!cid || !item) return res.status(404).json({ error: 'not found' });
+  const key = hashIp('cid:' + cid);
+  if (req.params.action === 'heart') { item.hearts.has(key) ? item.hearts.delete(key) : item.hearts.add(key); }
+  else { item.reports.add(key); if (item.reports.size >= 3) item.hidden = true; }
+  res.json({ hearts: item.hearts.size, hidden: item.hidden });
+});
+
+/* ---------- bot / fake-user graduated limits ---------- */
+function botGate(client, m, kind) {
+  const now = Date.now();
+  if (m && m.hp) return 60; // honeypot filled = bot
+  if (m && typeof m.t0 === 'number' && m.t0 > 0 && now - m.t0 < 700) client.suspicious = (client.suspicious || 0) + 1;
+  client.actionTimes = (client.actionTimes || []).filter((t) => now - t < 60000);
+  client.actionTimes.push(now);
+  const limit = kind === 'next' ? 10 : 12;
+  if (client.actionTimes.length > limit) return 20;
+  if ((client.suspicious || 0) >= 5) return 30;
+  return 0;
+}
 
 setInterval(() => {
   for (const c of clients) {
