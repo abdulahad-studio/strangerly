@@ -92,6 +92,9 @@ h1.brand{font-size:2.7rem;margin:64px 0 4px;line-height:1.15}
 .bubble.me{background:linear-gradient(135deg,#0d9488,#065f46);border-bottom-right-radius:6px}
 .quote{display:block;font-size:.85rem;opacity:.8;border-left:3px solid var(--accent);padding-left:8px;margin-bottom:6px}
 .react-badge{position:absolute;bottom:-11px;right:7px;background:#0a2f24;border:1px solid var(--gb);border-radius:999px;padding:1px 7px;font-size:.85rem}
+.msg-status{text-align:right;font-size:.72rem;color:var(--dim);margin:-3px 4px 7px;line-height:1}
+.msg-status.seen{color:#34d399;font-weight:700}
+html[data-theme="light"] .msg-status.seen{color:#059669}
 .sys{text-align:center;color:var(--dim);font-size:.88rem;margin:14px 20px;line-height:1.5}
 .game-card{margin:14px auto;max-width:560px;border-radius:20px;padding:18px}
 .game-card h3{margin:0 0 6px}.game-card p{color:var(--dim);line-height:1.55}
@@ -311,7 +314,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const INTENTS=[["listen","Just listen"],["vent","I need to vent"],["adda","Light chat"],["deep","Deep talk"]];
 const INTERESTS=["Music","Football","Cricket","Tech","Film","Series","K-Drama","Anime","Books","Gaming","Travel","Food","Study","Work","Life"];
-let ws=null,matched=false,intent="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,replyTarget=null,selected=null,typingTimer=null,game=null,pendingInvite=null,rating="";
+let ws=null,matched=false,intent="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,replyTarget=null,selected=null,typingTimer=null,game=null,pendingInvite=null,rating="",lastOwnId=null,ownSeenId=null,pendingSeen=[];
 /* Chat sounds (WebAudio, no files) */
 let soundOn=true;try{soundOn=localStorage.getItem("strangerly-sound")!=="off"}catch{}
 let audioCtx=null,partnerTyping=false,lastTypingSound=0;
@@ -530,7 +533,7 @@ function connect(cb){if(banned)return;if(ws&&ws.readyState===1)return cb&&cb();w
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
 connect();
 $("#gate-start").onclick=()=>{initAudio();preloadWarn(1);show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
-function find(){matched=false;game=null;pendingInvite=null;$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;send({type:"find",intent,interests:[...interests],district})}
+function find(){matched=false;game=null;pendingInvite=null;lastOwnId=null;ownSeenId=null;pendingSeen=[];$("#messages-inner").innerHTML="";totalMsgs=0;partnerMsgs=0;send({type:"find",intent,interests:[...interests],district})}
 function scrollMsgs(){const m=$("#messages");m.scrollTop=m.scrollHeight}
 function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;$("#messages-inner").appendChild(d);scrollMsgs()}
 function bump(n){}
@@ -571,7 +574,15 @@ function openMsgSheet(){openSheet(`<h3>React or reply</h3><div class="react-row"
  $("#sh-copy").onclick=async()=>{try{await navigator.clipboard.writeText(selected?selected.text:"");toast("Copied")}catch{toast("Copy not available")}closeSheet()};
  $("#sh-close").onclick=closeSheet}
 $("#reply-cancel").onclick=()=>{replyTarget=null;$("#reply-preview").classList.add("hidden")};
-function doSend(text){text=(text??$("#composer-input").value).trim();if(!text||!matched)return;const id="m"+(++msgSeq);bubble(text,"me",replyTarget?replyTarget.text:"",id);playSound("sent");send({type:"message",text,quote:replyTarget?replyTarget.text:"",id});$("#composer-input").value="";replyTarget=null;$("#reply-preview").classList.add("hidden");totalMsgs++;bump(4);send({type:"typing",typing:false})}
+/* Sent/Seen: one clean status label under the latest own message. */
+function showMsgStatus(id,state){if(id!==lastOwnId)return;document.querySelectorAll(".msg-status").forEach(e=>e.remove());
+ const el=document.querySelector(`.bubble.me[data-id="${CSS.escape(id)}"]`);if(!el)return;
+ const d=document.createElement("div");d.className="msg-status"+(state==="seen"?" seen":"");
+ d.textContent=state==="seen"?"Seen \u2713\u2713":state==="sent"?"Sent \u2713":"Sending\u2026";
+ el.closest(".msg-row").after(d);scrollMsgs()}
+function ackSeen(id){if(!id)return;if(document.visibilityState==="visible"){requestAnimationFrame(()=>send({type:"seen",id}))}else if(!pendingSeen.includes(id))pendingSeen.push(id)}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&pendingSeen.length){const ids=pendingSeen;pendingSeen=[];ids.forEach(id=>send({type:"seen",id}))}});
+function doSend(text){text=(text??$("#composer-input").value).trim();if(!text||!matched)return;const id="m"+(++msgSeq);lastOwnId=id;bubble(text,"me",replyTarget?replyTarget.text:"",id);showMsgStatus(id,"sending");playSound("sent");send({type:"message",text,quote:replyTarget?replyTarget.text:"",id});$("#composer-input").value="";replyTarget=null;$("#reply-preview").classList.add("hidden");totalMsgs++;bump(4);send({type:"typing",typing:false})}
 $("#send-btn").onclick=()=>doSend();
 $("#composer-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();doSend()}});
 $("#composer-input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(110,e.target.scrollHeight)+"px";send({type:"typing",typing:true});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:"typing",typing:false}),1500)});
@@ -580,7 +591,7 @@ function handle(m){
  if(m.type==="queued"){$("#match-online").textContent=(m.online||"–")+" online"}
  if(m.type==="matched"){matched=true;partnerTyping=false;show("screen-chat");playSound("matched");$("#conn-status").textContent="● Connected";  $("#partner-sub").textContent="Real person · anonymous";$("#match-notes").textContent=m.sameDistrict?"· Same district":(m.shared&&m.shared.length?"· Both like "+m.shared.join(", "):"");
   sys("You are now chatting with a real stranger from Bangladesh. Be kind — no names needed.");if(m.sameDistrict)sys("Quiet note: you may be from the same district.")}
- if(m.type==="message"){$("#typing").textContent="";partnerTyping=false;bubble(m.text,"partner",m.quote,m.id);playSound("received");totalMsgs++;partnerMsgs++;bump(4);}
+ if(m.type==="message"){$("#typing").textContent="";partnerTyping=false;bubble(m.text,"partner",m.quote,m.id);ackSeen(m.id);playSound("received");totalMsgs++;partnerMsgs++;bump(4);}
  if(m.type==="typing"){if(m.typing&&!partnerTyping)playSound("typing");partnerTyping=!!m.typing;$("#typing").textContent=m.typing?"Stranger is typing…":""}
  if(m.type==="reaction"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el)setReaction(el,m.emoji);bump(2)}
  if(m.type==="game")onGame(m.payload||{});
@@ -593,7 +604,8 @@ function handle(m){
  if(m.type==="reported")sys("Reported. Thank you — finding someone new…");
  if(m.type==="warning"){warnPopup(m.count)}
  if(m.type==="banned"){showBan(m);if(!window.__banSpoken){window.__banSpoken=true;const bm=$("#ban-mascot");if(bm){bm.innerHTML=warnVideoHTML(6,true);initWarnVideo(bm,6,{loop:true,onSpeak:()=>speakWarning(6)})}}}
- if(m.type==="sent"){const el=document.querySelector(`[data-id="${CSS.escape(m.id||"")}"]`);if(el&&typeof m.text==="string"){const nodes=[...el.childNodes].filter(n=>n.nodeType===3);if(nodes.length)nodes[nodes.length-1].textContent=m.text;else el.appendChild(document.createTextNode(m.text))}}
+ if(m.type==="seen"){ownSeenId=m.id;showMsgStatus(m.id,"seen")}
+ if(m.type==="sent"){showMsgStatus(m.id,ownSeenId===m.id?"seen":"sent");const el=document.querySelector(`.bubble.me[data-id="${CSS.escape(m.id||"")}"]`);if(el&&typeof m.text==="string"){const nodes=[...el.childNodes].filter(n=>n.nodeType===3);if(nodes.length)nodes[nodes.length-1].textContent=m.text;else el.appendChild(document.createTextNode(m.text))}}
  if(m.type==="error"){toast(m.message||"Something went wrong");sys(m.message||"")}
 }
 $("#btn-next").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(()=>send({type:"next",intent,interests:[...interests],district}))};

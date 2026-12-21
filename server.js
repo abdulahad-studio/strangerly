@@ -582,6 +582,11 @@ wss.on('connection', (ws, req) => {
         applyViolation(reasons);
         break;
       }
+      case 'seen': {
+        if (client.partner && typeof m.id === 'string' && m.id.length <= 32)
+          send(client.partner.ws, { type: 'seen', id: m.id });
+        break;
+      }
       case 'typing': {
         if (client.partner) send(client.partner.ws, { type: 'typing', typing: !!m.typing });
         break;
