@@ -311,7 +311,7 @@ const DATA={"quiz": [{"id": 0, "category": "riddle", "difficulty": 1, "question"
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const INTENTS=[["listen","Just listen"],["vent","I need to vent"],["adda","Light chat"],["deep","Deep talk"]];
-const INTERESTS=["Music","Football","Tech","Film","Study","Life"];
+const INTERESTS=["Music","Football","Cricket","Tech","Film","Series","K-Drama","Anime","Books","Gaming","Travel","Food","Study","Work","Life"];
 let ws=null,matched=false,intent="",interests=new Set(),autoConnect=true,msgSeq=0,totalMsgs=0,partnerMsgs=0,replyTarget=null,selected=null,typingTimer=null,game=null,pendingInvite=null,rating="";
 /* Chat sounds (WebAudio, no files) */
 let soundOn=true;try{soundOn=localStorage.getItem("strangerly-sound")!=="off"}catch{}

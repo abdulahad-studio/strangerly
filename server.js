@@ -477,7 +477,7 @@ function applyPrefs(client, m) {
   if (!m || typeof m !== 'object') return;
   if (typeof m.intent === 'string') client.intent = ['listen', 'vent', 'adda', 'deep'].includes(m.intent) ? m.intent : '';
   // mood removed from UI; ignore it from old clients
-  if (Array.isArray(m.interests)) client.interests = m.interests.filter((x) => ['Music','Football','Tech','Film','Study','Life'].includes(x)).slice(0, 3);
+  if (Array.isArray(m.interests)) client.interests = m.interests.filter((x) => ['Music','Football','Cricket','Tech','Film','Series','K-Drama','Anime','Books','Gaming','Travel','Food','Study','Work','Life'].includes(x)).slice(0, 3);
   if (typeof m.district === 'string') client.district = DISTRICTS.includes(m.district) ? m.district : '';
 }
 const GAME_KINDS = new Set(['invite', 'accept', 'decline', 'story-line', 'match-choice', 'quiz-answer']);
