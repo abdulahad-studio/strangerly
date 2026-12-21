@@ -734,6 +734,35 @@ wss.on('connection', (ws, req) => {
         if (client.partner && typeof m.id === 'string') send(client.partner.ws, { type: 'image-reveal-approve', id: m.id.slice(0, 32) });
         break;
       }
+      case 'voice-request':
+      case 'voice-accept':
+      case 'voice-decline':
+      case 'voice-cancel':
+      case 'voice-end': {
+        if (!client.partner) return;
+        const now = Date.now();
+        client.voiceTimes = (client.voiceTimes || []).filter((t) => now - t < 60000);
+        if (client.voiceTimes.length >= 20) return;
+        client.voiceTimes.push(now);
+        send(client.partner.ws, { type: m.type });
+        break;
+      }
+      case 'voice-signal': {
+        if (!client.partner) return;
+        const now = Date.now();
+        client.sigTimes = (client.sigTimes || []).filter((t) => now - t < 60000);
+        if (client.sigTimes.length >= 120) return;
+        client.sigTimes.push(now);
+        const sig = m.signal;
+        if (!sig || typeof sig !== 'object') return;
+        const raw = JSON.stringify(sig);
+        if (raw.length > 24000) return;
+        const ok = (sig.sdp && (sig.sdp.type === 'offer' || sig.sdp.type === 'answer') && typeof sig.sdp.sdp === 'string')
+          || (sig.ice && typeof sig.ice.candidate === 'string' && sig.ice.candidate.length < 1000);
+        if (!ok) return;
+        send(client.partner.ws, { type: 'voice-signal', signal: sig });
+        break;
+      }
       case 'seen': {
         if (client.partner && typeof m.id === 'string' && m.id.length <= 32)
           send(client.partner.ws, { type: 'seen', id: m.id });

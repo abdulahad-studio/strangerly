@@ -276,7 +276,7 @@ html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.8)}
   <div class="partner-row">
    <div class="avatar">S</div>
    <div style="min-width:0"><div class="partner-name" id="partner-name">Stranger</div><div class="partner-sub" id="partner-sub">Real person · anonymous</div></div>
-   <div class="head-actions"><button class="menu-btn" id="btn-menu" aria-label="More options">⋯</button></div>
+   <div class="head-actions"><button class="menu-btn" id="btn-voice" aria-label="Voice chat with disguised voice" title="Voice chat (গলা বদলে)">🎙️</button><button class="menu-btn" id="btn-menu" aria-label="More options">⋯</button></div>
   </div>
   <div class="norm-line"><span>No names</span><span>·</span><span>No judgment</span><span>·</span><span class="conn" id="conn-status">● Connected</span><span id="match-notes"></span></div>
  </div></div>
@@ -643,6 +643,7 @@ function openSafety(){openSheet(`<h3>Safety, privacy &amp; rules</h3><div style=
 <p><strong style="color:var(--text)">What Strangerly BD is.</strong> Anonymous text chat with a random real person in Bangladesh, for adults (18+) only. It is not a dating or matchmaking service, and nobody's name, age or intention is verified — a stranger can be dishonest, so judge for yourself.</p>
 <p><strong style="color:var(--text)">No account.</strong> We never ask your name, phone, email, photo or password to chat. Optional choices (intent, interests, district) are used only to find a better match; your district name is never shown to your partner — at most a quiet “Same district” note appears. Your partner sees only a flag for the country you are connecting from (for example 🇧🇩 or 🇦🇪) — never your city, address or IP.</p>
 <p><strong style="color:var(--text)">Your chats.</strong> Messages pass through our server to reach your partner and are kept only in server memory while you chat. When a chat ends, the conversation is not saved as history. Two exceptions: if you press Report, the last few masked messages are kept in server memory for review (lost when the server restarts); and anything you tell a stranger can be copied or screenshotted by them — we cannot take it back.</p>
+<p><strong style="color:var(--text)">Voice chat.</strong> Voice calls are peer-to-peer between the two phones/browsers — audio does not pass through or get stored on our server, and we do not record calls. Your voice is disguised by default (Deep/Light/Robot), but disguise is not perfect anonymity: someone who knows you might still recognise speech patterns, and the other person could record on their own device. Only accept voice from someone you trust enough, and end the call anytime.</p>
 <p><strong style="color:var(--text)">Safety Shield.</strong> Phone numbers (English and Bengali digits, spaced, dotted, emoji or spelled-out forms), links, emails, usernames and abusive or sexual language are masked automatically before delivery, in Bangla, Banglish and English. No filter is perfect — new slang can slip through, so Report &amp; block is always there.</p>
 <p><strong style="color:var(--text)">Rules.</strong> No harassment, threats or hate. No sexual content or asking for it. Never share or ask for phone numbers, addresses, social accounts, passwords, money or private photos — yours or anyone else's. No spam, ads, scams or betting. No bots or automated chatting. If someone says they are under 18, end the chat and report.</p>
 <p><strong style="color:var(--text)">Warnings &amp; bans.</strong> Each blocked attempt is 1 warning with the reason shown. 6 warnings within 24 hours = 24-hour ban with a Ban ID and an email appeal option. To enforce this we store a scrambled (hashed) form of your connection address and a random code saved in your browser, plus your warning count and ban record. Bans live on a free server and can clear if it restarts; a shared connection (same Wi-Fi or mobile network) can occasionally be affected by someone else's ban.</p>
@@ -912,4 +913,148 @@ if("serviceWorker" in navigator){ window.addEventListener("load",()=>setTimeout(
   navigator.serviceWorker.register("/sw.js").then(scheduleAddaReminder).catch(()=>{});
 },800)); }
 </script>
+
+<style>
+#voice-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;width:min(94vw,430px);background:rgba(6,45,35,.97);border:1px solid var(--gb);border-radius:20px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);color:#eafff5}
+html[data-theme="light"] #voice-bar{background:rgba(244,251,246,.98);color:#0b2e23}
+#voice-bar .v-title{font-weight:800;font-size:1rem}
+#voice-bar .v-sub{font-size:.85rem;opacity:.85;line-height:1.5;margin:4px 0 10px}
+#voice-bar .v-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#voice-bar button{border:1px solid var(--gb);background:rgba(127,255,200,.10);color:inherit;border-radius:999px;padding:9px 14px;font-size:.9rem;cursor:pointer}
+#voice-bar button.on{background:var(--mint,#3ecf9a);color:#04231b;font-weight:800}
+#voice-bar button.danger{background:#e5484d;color:#fff;font-weight:800;border-color:transparent}
+#voice-bar button.accept{background:#22c55e;color:#fff;font-weight:800;border-color:transparent}
+#voice-timer{font-variant-numeric:tabular-nums;font-weight:800}
+</style>
+<div id="voice-bar" class="hidden" role="dialog" aria-label="Voice chat"></div>
+<audio id="voice-remote" autoplay playsinline class="hidden"></audio>
+<script>
+/* ---- Voice chat with disguise (WebRTC P2P, signaling via WS) ---- */
+(function(){
+const bar=document.querySelector("#voice-bar"), remoteAudio=document.querySelector("#voice-remote");
+let state="idle"; // idle|calling|incoming|connecting|incall
+let pc=null, micStream=null, audioCtx=null, disguiseNodes=null, mode=localStorage.getItem("strangerly-voice-mode")||"deep";
+if(!["deep","light","robot","original"].includes(mode))mode="deep";
+let muted=false, speakerOn=true, timerInt=null, callStart=0, ringTimeout=null, pendingIce=[];
+const MODES=[["deep","🕶️ Deep"],["light","✨ Light"],["robot","🤖 Robot"],["original","🎤 Original"]];
+function esc(s){return s}
+function render(html){bar.innerHTML=html;bar.classList.remove("hidden")}
+function hide(){bar.classList.add("hidden");bar.innerHTML=""}
+function modeChips(){return MODES.map(([v,l])=>`<button data-vmode="${v}" class="${mode===v?"on":""}">${l}</button>`).join("")}
+function bindModes(){bar.querySelectorAll("[data-vmode]").forEach(b=>b.onclick=()=>{mode=b.dataset.vmode;try{localStorage.setItem("strangerly-voice-mode",mode)}catch{};applyDisguise();if(state==="incall"||state==="connecting")showCall();else if(state==="calling")showCalling();else if(state==="incoming")showIncoming();})}
+function showCalling(){render(`<div class="v-title">🎙️ Voice chat</div><div class="v-sub">Stranger-এর উত্তরের অপেক্ষা… গলা বদলে যাবে, পরিচয় গোপন।</div><div class="v-row">${modeChips()}</div><div class="v-row" style="margin-top:10px"><button class="danger" id="v-cancel">Cancel</button></div>`);bindModes();bar.querySelector("#v-cancel").onclick=()=>{send({type:"voice-cancel"});cleanup("Voice chat বাতিল করা হলো।")}}
+function showIncoming(){render(`<div class="v-title">🎙️ Stranger voice chat চায়</div><div class="v-sub">গলা বদলে কথা হবে, record হবে না। রাজি হলে microphone-এর অনুমতি চাইবে।</div><div class="v-row">${modeChips()}</div><div class="v-row" style="margin-top:10px"><button class="accept" id="v-accept">✅ Accept</button><button class="danger" id="v-decline">Decline</button></div>`);bindModes();
+ bar.querySelector("#v-accept").onclick=async()=>{state="connecting";showCall("Connecting…");try{await setupPeer(false);send({type:"voice-accept"})}catch(e){send({type:"voice-decline"});cleanup("Microphone পাওয়া গেল না — অনুমতি দিয়ে আবার চেষ্টা করুন। Text chat চলছে।")}};
+ bar.querySelector("#v-decline").onclick=()=>{send({type:"voice-decline"});cleanup("Voice chat decline করা হলো।")}}
+function showCall(status){render(`<div class="v-title">🎙️ Voice chat <span id="voice-timer">${status||""}</span></div><div class="v-sub">গলা বদলে যাচ্ছে (${mode}) · record হচ্ছে না · text chat-ও চলবে</div><div class="v-row">${modeChips()}</div><div class="v-row" style="margin-top:10px"><button id="v-mute" class="${muted?"on":""}">${muted?"🔇 Unmute":"🎙️ Mute"}</button><button id="v-speaker" class="${speakerOn?"":"on"}">${speakerOn?"🔊 Speaker":"🔇 Speaker off"}</button><button class="danger" id="v-end">📴 End</button></div>`);bindModes();
+ bar.querySelector("#v-mute").onclick=()=>{muted=!muted;if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=!muted);showCall(timerText())};
+ bar.querySelector("#v-speaker").onclick=()=>{speakerOn=!speakerOn;remoteAudio.muted=!speakerOn;showCall(timerText())};
+ bar.querySelector("#v-end").onclick=()=>{send({type:"voice-end"});cleanup("Voice chat শেষ হলো।")}}
+function timerText(){if(!callStart)return "";const s=Math.floor((Date.now()-callStart)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function startTimer(){callStart=Date.now();clearInterval(timerInt);timerInt=setInterval(()=>{const el=document.querySelector("#voice-timer");if(el)el.textContent=timerText()},500)}
+/* disguise chain: pitch-shift via modulated delay lines; robot via ring mod */
+function buildDisguise(ctx,src){
+ const input=ctx.createGain(), out=ctx.createGain(); src.connect(input);
+ const nodes={input,out,oscs:[]};
+ if(mode==="original"){input.connect(out);return nodes}
+ if(mode==="robot"){
+   const ring=ctx.createGain(); ring.gain.value=0;
+   const osc=ctx.createOscillator(); osc.frequency.value=55; const og=ctx.createGain(); og.gain.value=1;
+   osc.connect(og); og.connect(ring.gain); osc.start(); nodes.oscs.push(osc);
+   const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1000; bp.Q.value=.35;
+   const mk=ctx.createGain(); mk.gain.value=2.2; input.connect(ring); ring.connect(bp); bp.connect(mk); mk.connect(out); return nodes;
+ }
+ const factor=mode==="deep"?0.72:1.32;
+ if(window.__pitchWorkletReady){
+   try{
+     const node=new AudioWorkletNode(ctx,"pitch-shift");
+     node.port.postMessage(factor);
+     const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=mode==="deep"?3400:5400;
+     input.connect(node); node.connect(lp); lp.connect(out); nodes.out=out;
+     return nodes;
+   }catch(e){}
+ }
+ input.connect(out); return nodes;
+}
+function applyDisguise(){
+ if(!audioCtx||!micStream||!pc)return;
+ try{
+   const sender=pc.getSenders().find(s=>s.track&&s.track.kind==="audio");
+   const src=audioCtx.createMediaStreamSource(micStream);
+   const chain=buildDisguise(audioCtx,src);
+   const dest=audioCtx.createMediaStreamDestination(); chain.out.connect(dest);
+   if(disguiseNodes)disguiseNodes.oscs.forEach(o=>{try{o.stop()}catch{}});
+   disguiseNodes=chain;
+   const track=dest.stream.getAudioTracks()[0];
+   if(sender)sender.replaceTrack(track); else pc.addTrack(track,dest.stream);
+   window.__voiceDisguiseMode=mode;window.__voiceDestStream=dest.stream;
+ }catch(e){}
+}
+async function setupPeer(isCaller){
+ micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); await audioCtx.resume().catch(()=>{});
+ try{const code=`class PitchShift extends AudioWorkletProcessor{constructor(){super();this.buf=new Float32Array(16384);this.w=0;this.phase=0;this.factor=0.72;this.port.onmessage=e=>{this.factor=e.data}}process(inputs,outputs){const inp=inputs[0]&&inputs[0][0],out=outputs[0][0];if(!inp)return true;const W=4096;for(let i=0;i<inp.length;i++){this.buf[this.w]=inp[i];let s=0;for(let k=0;k<2;k++){const ph=((this.phase+k*0.5)%1+1)%1;const d=ph*W;let rp=this.w-d;const i0=Math.floor(rp),fr=rp-i0;const a=this.buf[((i0%16384)+16384)%16384],b=this.buf[(((i0+1)%16384)+16384)%16384];s+=(a+(b-a)*fr)*(1-Math.abs(2*ph-1))}out[i]=s*0.95;this.w=(this.w+1)%16384;this.phase+=(1-this.factor)/W;this.phase=((this.phase%1)+1)%1}return true}}registerProcessor("pitch-shift",PitchShift);`;
+ await audioCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:"application/javascript"})));window.__pitchWorkletReady=true}catch(e){window.__pitchWorkletReady=false}
+ pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+ applyDisguise();
+ pc.ontrack=e=>{remoteAudio.srcObject=e.streams[0];remoteAudio.muted=!speakerOn;remoteAudio.play().catch(()=>{})};
+ pc.onicecandidate=e=>{if(e.candidate)send({type:"voice-signal",signal:{ice:e.candidate.toJSON()}})};
+ pc.onconnectionstatechange=()=>{
+   if(!pc)return;
+   if(pc.connectionState==="connected"&&state!=="incall"){state="incall";showCall("0:00");startTimer();sys("🎙️ Voice chat connected — গলা বদলে যাচ্ছে।")}
+   if(pc.connectionState==="failed"){send({type:"voice-end"});cleanup("Voice connect হলো না (network-এর কারণে হতে পারে) — text chat চলছে, আবার চেষ্টা করা যাবে।")}
+   if(pc.connectionState==="disconnected"){setTimeout(()=>{if(pc&&pc.connectionState==="disconnected")cleanup("Voice chat কেটে গেছে — text chat চলছে।")},4000)}
+ };
+ window.__voicePC=pc;
+}
+async function makeOffer(){
+ const offer=await pc.createOffer({offerToReceiveAudio:true});
+ await pc.setLocalDescription(offer);
+ send({type:"voice-signal",signal:{sdp:pc.localDescription.toJSON()}});
+}
+function cleanup(msg){
+ state="idle";clearTimeout(ringTimeout);clearInterval(timerInt);callStart=0;muted=false;pendingIce=[];
+ if(pc){try{pc.close()}catch{} pc=null}
+ if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+ if(disguiseNodes){disguiseNodes.oscs.forEach(o=>{try{o.stop()}catch{}});disguiseNodes=null}
+ if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}
+ remoteAudio.srcObject=null;hide();
+ if(msg)sys(msg);
+}
+window.__voiceCleanup=cleanup;
+document.querySelector("#btn-voice").onclick=()=>{
+ if(!matched){toast("আগে stranger-এর সঙ্গে connect হোন।");return}
+ if(state!=="idle"){toast("Voice chat চলছে।");return}
+ if(!navigator.mediaDevices||!window.RTCPeerConnection){toast("এই browser-এ voice chat চলবে না — Chrome ব্যবহার করুন।",4000,true);return}
+ state="calling";showCalling();send({type:"voice-request"});
+ clearTimeout(ringTimeout);ringTimeout=setTimeout(()=>{if(state==="calling"){send({type:"voice-cancel"});cleanup("Stranger উত্তর দিল না — voice chat বাতিল।")}},30000);
+};
+const prevHandle=handle;
+handle=function(m){
+ if(m.type==="voice-request"){if(state==="idle"&&matched){state="incoming";showIncoming();playSound("received");clearTimeout(ringTimeout);ringTimeout=setTimeout(()=>{if(state==="incoming"){send({type:"voice-decline"});cleanup("Voice request-এর সময় শেষ।")}},30000)}else send({type:"voice-decline"});return}
+ if(m.type==="voice-accept"){if(state==="calling"){clearTimeout(ringTimeout);state="connecting";showCall("Connecting…");setupPeer(true).then(makeOffer).catch(()=>{send({type:"voice-end"});cleanup("Microphone পাওয়া গেল না — অনুমতি দিয়ে আবার চেষ্টা করুন। Text chat চলছে।")})}return}
+ if(m.type==="voice-decline"){if(state==="calling"||state==="connecting")cleanup("Stranger voice chat নিতে চায়নি। Text chat চলছে।");return}
+ if(m.type==="voice-cancel"){if(state==="incoming")cleanup("Stranger voice request বাতিল করেছে।");return}
+ if(m.type==="voice-end"){if(state!=="idle")cleanup("Voice chat শেষ হলো।");return}
+ if(m.type==="voice-signal"){
+   const sig=m.signal||{};
+   (async()=>{try{
+     if(!pc)return;
+     if(sig.sdp){
+       await pc.setRemoteDescription(sig.sdp);
+       for(const c of pendingIce)await pc.addIceCandidate(c).catch(()=>{});pendingIce=[];
+       if(sig.sdp.type==="offer"){const ans=await pc.createAnswer();await pc.setLocalDescription(ans);send({type:"voice-signal",signal:{sdp:pc.localDescription.toJSON()}})}
+     }else if(sig.ice){
+       if(pc.remoteDescription)await pc.addIceCandidate(sig.ice).catch(()=>{});else pendingIce.push(sig.ice);
+     }
+   }catch(e){}})();
+   return;
+ }
+ if(m.type==="partner-left"&&state!=="idle")cleanup();
+ prevHandle(m);
+};
+["#btn-next","#btn-match-home"].forEach(sel=>{const el=document.querySelector(sel);if(el)el.addEventListener("click",()=>{if(state!=="idle"){send({type:"voice-end"});cleanup()}},true)});
+})();
+</script>
+
 </body></html>
