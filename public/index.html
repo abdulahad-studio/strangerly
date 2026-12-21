@@ -3,12 +3,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light"><script>try{var __t=localStorage.getItem("strangerly-theme");if(__t==="light"||__t==="dark")document.documentElement.dataset.theme=__t}catch(e){}</script><link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <title>Strangerly BD — Anonymous Stranger Chat</title>
-<meta name="description" content="Strangerly BD — anonymous chat with a real stranger from anywhere in Bangladesh: intent matching, same-district preference, 9 PM Bangladesh Adda, Story Chain, Brain Battle and the Safety Shield. Made by Abdul Ahad.">
+<meta name="description" content="Strangerly BD — anonymous chat with a real stranger from anywhere in Bangladesh: intent matching, same-district preference, 9 PM Bangladesh Adda, Story Chain, Brain Battle and the Safety Shield. Developed by Abdul Ahad · Founder: Maria Akter Diba.">
+<meta name="author" content="Abdul Ahad">
+<meta name="creator" content="Abdul Ahad">
 <meta name="theme-color" content="#05231b">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://strangerly-bd.onrender.com/#website","url":"https://strangerly-bd.onrender.com/","name":"Strangerly BD","description":"Anonymous chat with a real stranger from anywhere in Bangladesh. No names, no signup. 18+ only.","inLanguage":["en","bn"],"founder":{"@type":"Person","name":"Maria Akter Diba"},"creator":{"@type":"Person","name":"Abdul Ahad","jobTitle":"Developer"}},{"@type":"WebApplication","@id":"https://strangerly-bd.onrender.com/#app","url":"https://strangerly-bd.onrender.com/","name":"Strangerly BD","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"founder":{"@type":"Person","name":"Maria Akter Diba"},"creator":{"@type":"Person","name":"Abdul Ahad","jobTitle":"Developer"},"author":{"@type":"Person","name":"Abdul Ahad"}}]}
+</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Strangerly BD">
 <meta property="og:title" content="Strangerly BD — Anonymous Stranger Chat">
-<meta property="og:description" content="Talk to a stranger from anywhere in Bangladesh. No names, no signup — just adda. 18+ only. Made by Abdul Ahad.">
+<meta property="og:description" content="Talk to a stranger from anywhere in Bangladesh. No names, no signup — just adda. 18+ only. Developed by Abdul Ahad · Founder: Maria Akter Diba.">
 <meta property="og:url" content="https://strangerly-bd.onrender.com/">
 <meta property="og:image" content="https://strangerly-bd.onrender.com/assets/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -59,7 +64,7 @@ h1.brand{font-size:2.7rem;margin:64px 0 4px;line-height:1.15}
 .home-strip.live .cd-time{color:var(--mint)}
 .home-footer{display:flex;gap:10px;justify-content:center;align-items:center;color:var(--dim);margin-top:10px;flex-wrap:wrap}
 .home-footer button{color:var(--mint);text-decoration:underline;min-height:44px}
-.home-credit{color:var(--dim);margin:6px 0 0}
+.home-credit{color:var(--dim);margin:6px 0 0;font-size:.82rem;line-height:1.5;text-align:center}
 .screen{padding-bottom:30px}
 #screen-matching{text-align:center;padding-top:76px}
 .match-orb{position:relative;width:130px;height:130px;margin:0 auto}
@@ -238,7 +243,7 @@ html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.8)}
   <button class="btn-primary start-big" id="gate-start" disabled>Start chatting</button>
   <p class="home-strip" id="countdown-banner"><span class="cd-time" id="countdown-text">9 PM Bangladesh Adda…</span></p>
   <div class="home-footer"><button type="button" id="home-safety">Safety &amp; transparency</button><span>·</span><span>Emergency <a href="tel:999">999</a></span></div>
-  <p class="home-credit">Made by Abdul Ahad</p>
+  <p class="home-credit">Developed by Abdul Ahad · Founder: Maria Akter Diba</p>
  </div>
 </section>
 
@@ -283,7 +288,7 @@ html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.8)}
  </div>
  <button class="btn-primary" id="btn-again" style="margin-bottom:11px">Chat with a new stranger</button>
  <button class="btn-ghost" id="btn-end-home">Back to home</button>
- <p class="home-credit">Made by Abdul Ahad</p>
+ <p class="home-credit">Developed by Abdul Ahad · Founder: Maria Akter Diba</p>
 </div></section>
 
 <section id="screen-banned" class="screen hidden"><div class="wrap"><div class="ban-box">
@@ -299,7 +304,7 @@ html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.8)}
  </div>
  <a class="btn-primary" id="ban-appeal" href="mailto:abdulahadshamim45@gmail.com">✉️ Appeal this ban</a>
  <p class="small dim" style="line-height:1.6;margin-top:14px">Appeal opens your email app with the Ban ID and reason filled in. Just explain what happened — no personal information is needed.</p>
- <p class="home-credit">Made by Abdul Ahad</p>
+ <p class="home-credit">Developed by Abdul Ahad · Founder: Maria Akter Diba</p>
 </div></div></section>
 
 <div class="sheet" id="sheet"><div class="sheet-box" id="sheet-box"></div></div>
@@ -612,7 +617,7 @@ function openSafety(){openSheet(`<h3>Safety, privacy &amp; rules</h3><div style=
 <p><strong style="color:var(--text)">You are in control.</strong> Leave anytime with Next. Report or block ends the chat and you will not be matched with that person again in this session.</p>
 <p><strong style="color:var(--text)">Emergencies.</strong> Strangerly BD is not an emergency or counselling service and cannot identify or locate anyone. In danger in Bangladesh call <a href="tel:999">999</a>. For emotional support, Kaan Pete Roi: <a href="tel:+8809612119911">+880 9612-119911</a>.</p>
 <p><strong style="color:var(--text)">Official site.</strong> The only official address is strangerly-bd.onrender.com. There is no official app. We will never ask you for money, passwords or verification codes.</p>
-<p>Made by Abdul Ahad · Rules &amp; privacy updated 21 December 2026. The service is free and provided as-is; it may be slow or unavailable at times.</p></div><button class="sheet-btn" onclick="document.querySelector('#sheet').classList.remove('open')">Close</button>`)}
+<p>Developed by Abdul Ahad · Founder: Maria Akter Diba · Rules &amp; privacy updated 21 December 2026. The service is free and provided as-is; it may be slow or unavailable at times.</p></div><button class="sheet-btn" onclick="document.querySelector('#sheet').classList.remove('open')">Close</button>`)}
 $("#home-safety").onclick=openSafety;
 $("#btn-menu").onclick=()=>{openSheet(`<h3>Chat options</h3>
 <button class="sheet-btn" id="m-games">🎲 Do something together</button>
@@ -641,7 +646,7 @@ function endChat(){send({type:"stop"});matched=false;$("#end-stats").textContent
 $("#btn-again").onclick=()=>{show("screen-matching");$("#match-actions").classList.add("hidden");connect(find)};
 $("#btn-end-home").onclick=()=>show("screen-home");
 [["😞","Not good"],["😐","Okay"],["🙂","Good"],["😄","Great"],["🤩","Loved it"]].forEach(([f,label])=>{const b=document.createElement("button");b.textContent=f;b.onclick=()=>{rating=label;$$("#faces button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#face-label").textContent=label};$("#faces").appendChild(b)});
-$("#btn-copy-feedback").onclick=async()=>{const t=`Strangerly BD feedback${rating?" ("+rating+")":""}: ${$("#feedback-text").value.trim()||"—"} — Made by Abdul Ahad`;try{await navigator.clipboard.writeText(t);toast("Feedback copied")}catch{toast("Copy not available")}};
+$("#btn-copy-feedback").onclick=async()=>{const t=`Strangerly BD feedback${rating?" ("+rating+")":""}: ${$("#feedback-text").value.trim()||"—"} — Developed by Abdul Ahad · Founder: Maria Akter Diba`;try{await navigator.clipboard.writeText(t);toast("Feedback copied")}catch{toast("Copy not available")}};
 /* ---------- Games (real partner, relayed) ---------- */
 function gameSend(payload){send({type:"game",payload})}
 function openGames(){if(!matched){toast("Wait for a partner first");return}
@@ -679,7 +684,7 @@ function renderStory(){$$(".story-live").forEach(e=>e.remove());
  const card=gameCard(`<h3>📖 Story Chain — ${esc(game.title)}</h3><div class="story-lines">${game.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div><p>${game.lines.length}/8 lines · ${game.myTurn?"Your turn — add one line below.":"Waiting for your stranger's line…"}</p>${game.myTurn?`<div class="inline-form"><input id="story-input" maxlength="220" placeholder="Your line…"><button id="story-add">Add</button></div>`:""}`);
  card.classList.add("story-live");
  const add=card.querySelector("#story-add");if(add)add.onclick=()=>{const t=card.querySelector("#story-input").value.trim();if(!t)return;game.lines.push(t);game.myTurn=false;gameSend({kind:"story-line",text:t});if(game.lines.length>=8)finishStory();else renderStory()}}
-function finishStory(){const text=`📖 ${game.title}\n\n${game.lines.join("\n")}\n\nWritten together on Strangerly BD — Made by Abdul Ahad`;
+function finishStory(){const text=`📖 ${game.title}\n\n${game.lines.join("\n")}\n\nWritten together on Strangerly BD — Developed by Abdul Ahad · Founder: Maria Akter Diba`;
  const card=gameCard(`<h3>📖 Story complete!</h3><div class="story-lines">${game.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div><button class="btn-primary" id="story-copy">Copy story card</button>`);
  card.querySelector("#story-copy").onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Story copied")}catch{toast("Copy not available")}};game=null;bump(10)}
 function renderMatch(){if(game.round>=game.pairs.length)return finishMatch();
@@ -694,7 +699,7 @@ function maybeRevealMatch(){if(!game||game.type!=="match")return;const r=game.ro
  game.round++;setTimeout(renderMatch,900)}
 function finishMatch(){const pct=Math.round(game.matches/5*100);
  const card=gameCard(`<h3>💛 You match ${pct}%</h3><p>${game.matches} of 5 choices were the same. ${pct>=80?"Rare connection!":pct>=50?"More alike than different.":"Opposites attract, maybe."}</p><button class="btn-primary" id="match-copy">Copy result card</button>`);
- card.querySelector("#match-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`💛 We matched ${pct}% on Strangerly BD (${game.matches}/5) — Made by Abdul Ahad`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
+ card.querySelector("#match-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`💛 We matched ${pct}% on Strangerly BD (${game.matches}/5) — Developed by Abdul Ahad · Founder: Maria Akter Diba`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
 function renderQuiz(){if(game.round>=game.qs.length)return finishQuiz();
  const q=game.qs[game.round];
  const card=gameCard(`<h3>🧠 Brain Battle · ${game.round+1}/5</h3><p style="color:var(--text);font-size:1.08rem;font-weight:700">${esc(q.question)}</p><div class="opt-grid">${q.options.map((o,i)=>`<button class="opt" data-c="${i}">${esc(o)}</button>`).join("")}</div><p class="quiz-wait"></p>`);
@@ -708,5 +713,5 @@ function maybeRevealQuiz(){if(!game||game.type!=="quiz")return;const r=game.roun
  game.round++;setTimeout(renderQuiz,1800)}
 function finishQuiz(){const verdict=game.myScore>game.theirScore?"You win! 🏆":game.myScore<game.theirScore?"Stranger wins this time.":"It's a draw!";
  const card=gameCard(`<h3>🧠 Brain Battle finished</h3><p style="font-size:1.15rem;color:var(--text)"><strong>You ${game.myScore} · Stranger ${game.theirScore}</strong></p><p>${verdict}</p><button class="btn-primary" id="quiz-copy">Copy result card</button>`);
- card.querySelector("#quiz-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`🧠 Brain Battle on Strangerly BD: Me ${game.myScore} — Stranger ${game.theirScore}. Made by Abdul Ahad`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
+ card.querySelector("#quiz-copy").onclick=async()=>{try{await navigator.clipboard.writeText(`🧠 Brain Battle on Strangerly BD: Me ${game.myScore} — Stranger ${game.theirScore}. Developed by Abdul Ahad · Founder: Maria Akter Diba`);toast("Result copied")}catch{toast("Copy not available")}};game=null;bump(10)}
 </script></body></html>
