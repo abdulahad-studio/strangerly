@@ -3,6 +3,9 @@
 Anonymous stranger text chat for Bangladesh (18+). Optional same-district matching across all 64 districts — district name never shown to the partner, only a quiet "Same district" note. 9 PM Bangladesh Adda daily (BD time). Warning voices in standard Bengali. No names · No judgment · Leave anytime.
 Made by Abdul Ahad.
 
+**Live site:** https://strangerly-bd.onrender.com
+**Demo:** https://github.com/abdulahad-studio/strangerly-demo
+
 ## What it does
 - Real-time random matchmaking over WebSocket (no simulated partner)
 - Optional intent matching (Just listen / Vent / Light adda / Deep talk — Vent pairs with Listen) and interest matching, with fallback to anyone after ~8 seconds
